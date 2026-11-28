@@ -522,7 +522,10 @@ def _file_ma_nguon():
 #: của Lát 1. Danh sách ĐÓNG: file mới nào nhập mô-đun đều đỏ.
 #: BƯỚC 307 (Dow phần 2, Lát 1; người dùng "duyệt" 25/11/2026, khuyến nghị 5): thêm đúng MỘT dòng, tên mô-đun
 #: của Lát 2. Chưa file nào nhập nó ở Lát 1, nên dòng này chưa có phát đột biến nào canh được.
-CHO_PHEP_NHAP = {"app.py", "tools/do_dow_cau_truc.py", "tools/mo_ta_cau_truc_gia.py", "dow_hai_chi_so.py"}
+#: BƯỚC 309 (Dow phần 2, Lát 3a; QUYẾT ĐỊNH CỦA LEADER 28/11/2026, câu 1 của vòng hỏi): thêm đúng MỘT dòng, dụng cụ ĐO 39 — nó
+#: phải gọi `doc_cau_truc` (chế độ chỉ số) trên ba chuỗi; nó không nhập `tools/do_dow_cau_truc.py` (gác ở `tests/test_mo_ta_dow_hai_chi_so.py`).
+CHO_PHEP_NHAP = {"app.py", "tools/do_dow_cau_truc.py", "tools/mo_ta_cau_truc_gia.py", "dow_hai_chi_so.py",
+                 "tools/mo_ta_dow_hai_chi_so.py"}
 #: Đường chấm điểm, sổ lệnh và đo: CẤM nhập (đặc tả 8.3).
 CAM_NHAP = ["paper_trading.py", "paper_runner.py", "paper_metrics.py", "master_agent.py",
             "analysis_agents.py", "debate_agents.py", "news_sentiment_agent.py", "fundamental_agent.py",

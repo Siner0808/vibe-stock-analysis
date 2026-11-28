@@ -147,15 +147,16 @@ def test_mo_dun_NHAP_cau_truc_gia_nen_dong_CHO_PHEP_NHAP_la_dong_that():
     assert "cau_truc_gia" in _nhap_va_goi(NGUON)[0]
 
 
-def test_CHO_PHEP_NHAP_cua_phan_1_dung_bon_ten():
-    """Danh sách ĐÓNG ở `tests/test_cau_truc_gia.py` đúng bốn tên: ba của phần 1 + mô-đun này. Đọc bằng AST, không
-    nhập file test."""
+def test_CHO_PHEP_NHAP_cua_phan_1_dung_nam_ten():
+    """Danh sách ĐÓNG ở `tests/test_cau_truc_gia.py` đúng năm tên: ba của phần 1 + mô-đun này + dụng cụ ĐO 39 (BƯỚC 309, quyết định của
+    leader 28/11/2026). Đọc bằng AST, không nhập file test."""
     cay = ast.parse((GOC / "tests" / "test_cau_truc_gia.py").read_text(encoding="utf-8"))
     tap = None
     for n in ast.walk(cay):
         if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "CHO_PHEP_NHAP" for t in n.targets):
             tap = {e.value for e in n.value.elts}
-    assert tap == {"app.py", "tools/do_dow_cau_truc.py", "tools/mo_ta_cau_truc_gia.py", "dow_hai_chi_so.py"}
+    assert tap == {"app.py", "tools/do_dow_cau_truc.py", "tools/mo_ta_cau_truc_gia.py", "dow_hai_chi_so.py",
+                   "tools/mo_ta_dow_hai_chi_so.py"}
 
 
 def test_khoa_doc_ket_qua_that_van_False():
