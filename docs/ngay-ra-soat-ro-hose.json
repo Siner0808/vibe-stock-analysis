@@ -1,0 +1,631 @@
+{
+  "cap_nhat": "2026-11-28",
+  "ghi_chu": "Phạm vi: kỳ rà soát/cập nhật rổ HOSE-Index từ kỳ liền trước 2017-08-24 đến 2026-11-16, đủ thứ tự kỳ kể cả kỳ không tìm được (ngay_hieu_luc null); quy tắc nguồn: chỉ trang/tệp miền HOSE mới là \"hose\", không tìm được tệp nào ở miền HOSE nêu ngày hiệu lực nên mọi hàng có ngày là \"thu_cap\".",
+  "nguon_luat_hose": "https://staticfile.hsx.vn/Uploads/LocalFiles/ef15ff11e799483abd11677ad0443887/20250114_20241230_QD%20747%20HOSE%20Index%20Ground%20Rules.pdf",
+  "ky": [
+    {
+      "ky_ten": "2017-Q3",
+      "ngay_hieu_luc": "2017-07-24",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://nhadautu.vn/ky-review-cuoi-cua-hose-loai-hag-hng-ita-hose-them-vao-nvl-ros-sab-d1891.html",
+      "tieu_de": "Kỳ Review cuối của HOSE: Loại HAG, HNG, ITA, HOSE thêm vào NVL, ROS, SAB",
+      "ngay_thong_bao": null,
+      "trich": "Review kỳ 2/2017 từ ngày 24/7/2017 đến 19/1/2017",
+      "url_goc": null,
+      "ghi_chu": "KỲ LIỀN TRƯỚC cửa sổ M4 (24/08/2017). Bài báo 18/07/2017; năm cuối của khoảng ngày in sai (19/1/2017, phải là 2018). Vào NVL, ROS, SAB; ra HAG, HNG, ITA."
+    },
+    {
+      "ky_ten": "2017-Q4",
+      "ngay_hieu_luc": null,
+      "loai": "dinh_ky",
+      "ro": null,
+      "doi_thanh_phan": null,
+      "nguon_loai": "khong_tim_duoc",
+      "url": null,
+      "tieu_de": null,
+      "ngay_thong_bao": null,
+      "trich": null,
+      "url_goc": null,
+      "ghi_chu": "Không tìm được thông báo hay bài nêu ngày hiệu lực (cập nhật quý tháng 10/2017). Nằm trong cửa sổ M4."
+    },
+    {
+      "ky_ten": "2018-Q1",
+      "ngay_hieu_luc": "2018-01-22",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30",
+        "VNMidcap",
+        "VN100"
+      ],
+      "doi_thanh_phan": null,
+      "nguon_loai": "thu_cap",
+      "url": "https://static2.vietstock.vn/vietstock/2018/1/18/20180118_HOSE%20180118%20HOSE-Index%20&%20VNSI%20_%20Phase%201.2018%20-%20MN.pdf",
+      "tieu_de": "List of constituent securities of VN30 - Phase 1/2018",
+      "ngay_thong_bao": null,
+      "trich": "From 01/22/2018 to 07/20/2018",
+      "url_goc": null,
+      "ghi_chu": "[BẢN SAO VĂN BẢN HOSE đăng ở vietstock, không phải miền HOSE] tài liệu cũng có VNSmallcap, VNAllshare, VNSI; ngày tải lên 18/01/2018 theo đường dẫn; không rõ có đổi thành phần."
+    },
+    {
+      "ky_ten": "2018-Q2",
+      "ngay_hieu_luc": "2018-04-23",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://nhadautu.vn/quy-vfm-vn30-etf-co-the-mua-vao-vnm-stb-nvl-mbb-va-hpg-d8794.html",
+      "tieu_de": "Quỹ VFM VN30 ETF có thể mua vào VNM, STB, NVL, MBB và HPG",
+      "ngay_thong_bao": null,
+      "trich": "hiệu lực ngày 23/4/2018",
+      "url_goc": null,
+      "ghi_chu": "Cập nhật quý (khối lượng lưu hành, free-float), không đổi mã; bài báo 17/04/2018."
+    },
+    {
+      "ky_ten": "2018-Q3",
+      "ngay_hieu_luc": "2018-07-23",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://nhadautu.vn/vn30-don-chao-3-tan-binh-vpb-vre-va-pnj-d11577.html",
+      "tieu_de": "VN30 đón chào 3 'tân binh' VPB, VRE và PNJ",
+      "ngay_thong_bao": null,
+      "trich": "kỳ tháng 7/2018 (từ 23/7/2018 đến 25/01/2019)",
+      "url_goc": null,
+      "ghi_chu": "Bài báo 16/07/2018; vào: PNJ, VPB, VRE; ra: BID, BVH, NT2 (đọc thêm en.vietstock.vn/2018/07/hose-releases-updates-for-vn30-basket-36-327853.htm)."
+    },
+    {
+      "ky_ten": "2018-Q4",
+      "ngay_hieu_luc": null,
+      "loai": "dinh_ky",
+      "ro": null,
+      "doi_thanh_phan": null,
+      "nguon_loai": "khong_tim_duoc",
+      "url": null,
+      "tieu_de": null,
+      "ngay_thong_bao": null,
+      "trich": null,
+      "url_goc": null,
+      "ghi_chu": "Chỉ thấy VFMVN30 ETF cơ cấu 17-25/10/2018 (en.vietstock.vn), không có ngày hiệu lực của chỉ số."
+    },
+    {
+      "ky_ten": "2019-Q1",
+      "ngay_hieu_luc": "2019-02-11",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2019/01/dao-danh-muc-vn30-them-moi-eib-hdb-tcb-va-vhm-830-649313.htm",
+      "tieu_de": "Đảo danh mục VN30: Thêm mới EIB, HDB, TCB và VHM",
+      "ngay_thong_bao": "2019-01-21",
+      "trich": "Rổ danh mục VN30 mới sẽ có hiệu lực từ 11/02 tới 02/08/2019.",
+      "url_goc": null,
+      "ghi_chu": "nhadautu.vn/an-dinh-ngay-tai-co-cau-ro-co-phieu-von-hoa-lon-nhat-thi-truong-d18532.html cũng ghi 11/02/2019 (Tết 2019). Một tóm tắt tìm kiếm nói BSC ghi 4/2/2019: không đọc được bản gốc, không dùng."
+    },
+    {
+      "ky_ten": "2019-Q2",
+      "ngay_hieu_luc": "2019-05-06",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://nhadautu.vn/cap-nhat-co-cau-ro-vn30-nhom-vin-bi-giam-ty-trong-manh-d21696.html",
+      "tieu_de": "Cập nhật cơ cấu rổ VN30: Nhóm Vin bị giảm tỷ trọng mạnh",
+      "ngay_thong_bao": null,
+      "trich": "có hiệu lực từ 6/5/2019 đến ngày 2/8/2019",
+      "url_goc": null,
+      "ghi_chu": "Cập nhật quý, không đổi mã; bài báo 16/04/2019."
+    },
+    {
+      "ky_ten": "2019-Q3",
+      "ngay_hieu_luc": "2019-08-05",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30",
+        "VNMidcap",
+        "VN100"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "http://static2.vietstock.vn/vietstock/2019/7/18/20190718_HOSE%20190718%20List%20of%20constituents%20of%20HOSE-Indexes,%20VNSI%20_%20Jul%202019%20-%20MN.pdf",
+      "tieu_de": "List of constituent securities of VN30 - Phase of July 2019",
+      "ngay_thong_bao": "2019-07-15",
+      "trich": "From 05/8/2019 to 31/01/2020",
+      "url_goc": null,
+      "ghi_chu": "[BẢN SAO VĂN BẢN HOSE đăng ở vietstock, không phải miền HOSE] ngày thông báo theo bài vietstock.vn/2019/07/dao-danh-muc-vn30-bid-bvh-thay-the-cii-va-dhg-830-690674.htm (15/07/2019); vào BID, BVH; ra CII, DHG."
+    },
+    {
+      "ky_ten": "2019-Q4",
+      "ngay_hieu_luc": "2019-11-04",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2019/10/nang-ty-trong-cua-bo-ba-vingroup-ros-va-stb-trong-ro-vn30-830-711016.htm",
+      "tieu_de": "Nâng tỷ trọng của bộ ba Vingroup, ROS và STB trong rổ VN30",
+      "ngay_thong_bao": "2019-10-21",
+      "trich": "Thông tin cập nhật có hiệu lực từ hiệu lực ngày 04/11/2019.",
+      "url_goc": null,
+      "ghi_chu": "Cập nhật quý, không đổi mã."
+    },
+    {
+      "ky_ten": "2020-Q1",
+      "ngay_hieu_luc": "2020-02-03",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2020/01/dao-danh-muc-vn30-ky-thang-12020-hai-co-phieu-ho-dau-khi-duoc-them-vao-830-725834.htm",
+      "tieu_de": "Đảo danh mục VN30 kỳ tháng 1/2020: Hai cổ phiếu họ dầu khí được thêm vào",
+      "ngay_thong_bao": null,
+      "trich": "Rổ danh mục mới sẽ có hiệu lực từ ngày 03/02/2020 đến 31/07/2020.",
+      "url_goc": null,
+      "ghi_chu": "Bài báo 20/01/2020; vào PLX, POW; ra DPM, GMD."
+    },
+    {
+      "ky_ten": "2020-Q2",
+      "ngay_hieu_luc": "2020-05-04",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietnamnews.vn/economy/715603/hose-adjusts-large-cap-basket-banks-total-weight-increases.html",
+      "tieu_de": "HoSE adjusts large-cap basket, banks' total weight increases",
+      "ngay_thong_bao": null,
+      "trich": "changes will become valid on May 4",
+      "url_goc": null,
+      "ghi_chu": "Cập nhật quý, chỉ đổi tỷ trọng; bài báo 21/04/2020."
+    },
+    {
+      "ky_ten": "2020-Q3",
+      "ngay_hieu_luc": "2020-08-03",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2020/07/dao-danh-muc-vn30-ky-thang-72020-them-tch-va-kdh-830-777625.htm",
+      "tieu_de": "Đảo danh mục VN30 kỳ tháng 7/2020: Thêm TCH và KDH",
+      "ngay_thong_bao": null,
+      "trich": "Rổ danh mục mới sẽ có hiệu lực từ ngày 03/08/2020.",
+      "url_goc": null,
+      "ghi_chu": "Bài báo 20/07/2020; vào TCH, KDH; ra CTD, BVH."
+    },
+    {
+      "ky_ten": "2020-Q4",
+      "ngay_hieu_luc": "2020-11-02",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": null,
+      "nguon_loai": "thu_cap",
+      "url": "https://www.kbsec.com.vn/pic/Service/Cơ_cấu_tháng_10_2020_VNI.pdf",
+      "tieu_de": "KBSV - Cơ cấu tháng 10 2020 (báo cáo dự báo ngày 14/10/2020)",
+      "ngay_thong_bao": null,
+      "trich": "hiệu lực vào ngày 02/11/2020",
+      "url_goc": null,
+      "ghi_chu": "Báo cáo của CTCK đăng TRƯỚC thông báo HOSE (HOSE dự kiến công bố 19/10/2020); văn bản trong PDF mất dấu tiếng Việt khi trích, trích đã dựng lại; là ngày DỰ KIẾN."
+    },
+    {
+      "ky_ten": "2021-Q1",
+      "ngay_hieu_luc": "2021-02-01",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2021/01/dao-danh-muc-vn30-khong-con-co-phieu-8216gia-tra-da8217-830-820048.htm",
+      "tieu_de": "Đảo danh mục VN30: Không còn cổ phiếu 'giá trà đá'",
+      "ngay_thong_bao": "2021-01-18",
+      "trich": "sẽ chính thức có hiệu lực kể từ ngày 01/02",
+      "url_goc": null,
+      "ghi_chu": "Bài không ghi năm cho ngày 01/02 (suy từ ngày bài 18/01/2021); vào BVH, PDR, TPB; ra SAB, EIB, ROS. Có bản sao văn bản HOSE tại static2.vietstock.vn/vietstock/2021/1/18/ nhưng không ghi ngày hiệu lực."
+    },
+    {
+      "ky_ten": "2021-Q2",
+      "ngay_hieu_luc": null,
+      "loai": "dinh_ky",
+      "ro": null,
+      "doi_thanh_phan": null,
+      "nguon_loai": "khong_tim_duoc",
+      "url": null,
+      "tieu_de": null,
+      "ngay_thong_bao": null,
+      "trich": null,
+      "url_goc": null,
+      "ghi_chu": "HOSE công bố 19/04/2021 và ETF hoàn tất 29/04/2021 (vneconomy, KBSV) nhưng không bài nào nêu ngày hiệu lực."
+    },
+    {
+      "ky_ten": "2021-Q3",
+      "ngay_hieu_luc": "2021-08-02",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2021/07/dao-danh-muc-vn30-them-acb-sab-gvr-830-876138.htm",
+      "tieu_de": "Đảo danh mục VN30: Thêm ACB, SAB, GVR",
+      "ngay_thong_bao": "2021-07-19",
+      "trich": "Danh mục có hiệu lực vào ngày 02/08/2021.",
+      "url_goc": null,
+      "ghi_chu": "Vào ACB, SAB, GVR; ra TCH, SBT, REE."
+    },
+    {
+      "ky_ten": "2021-Q4",
+      "ngay_hieu_luc": "2021-11-01",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": null,
+      "nguon_loai": "thu_cap",
+      "url": "https://vneconomy.vn/hose-dao-danh-muc-cac-chi-so-ky-4-quy-etfs-se-mua-ban-the-nao.htm",
+      "tieu_de": "HOSE đảo danh mục các chỉ số kỳ 4: Quỹ ETFs sẽ mua bán thế nào?",
+      "ngay_thong_bao": null,
+      "trich": "Các chỉ số mới sẽ có hiệu lực từ ngày 1/11",
+      "url_goc": null,
+      "ghi_chu": "Bài báo 20/10/2021; chưa đọc phần đổi thành phần; chỉ số cụ thể mà 'các chỉ số' nói tới chưa đối chiếu."
+    },
+    {
+      "ky_ten": "2022-Q1",
+      "ngay_hieu_luc": "2022-02-07",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://nguoiquansat.vn/ro-vn30-bien-dong-ra-sao-trong-ky-co-cau-quy-i-2022-49426.html",
+      "tieu_de": "Rổ VN30 biến động ra sao trong kỳ cơ cấu quý I/2022?",
+      "ngay_thong_bao": "2022-01-17",
+      "trich": "Ngày có hiệu lực của rổ chỉ số mới là 7/2/2022.",
+      "url_goc": null,
+      "ghi_chu": "Bài viết 07/01/2022 là LỊCH DỰ KIẾN; ngày công bố 17/01/2022 và không đổi mã theo vietstock.vn/2022/01/dao-vn30-ky-thang-12022-giu-nguyen-danh-muc-830-925174.htm (bài đó không nêu ngày hiệu lực)."
+    },
+    {
+      "ky_ten": "2022-Q2",
+      "ngay_hieu_luc": "2022-05-04",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": null,
+      "nguon_loai": "thu_cap",
+      "url": "https://vneconomy.vn/mot-ma-ngan-hang-duoc-6-etf-mua-nhieu-nhat-6-2-trieu-co-phieu-ky-co-cau-thang-4.htm",
+      "tieu_de": "Một mã ngân hàng được 6 ETF mua nhiều nhất 6,2 triệu cổ phiếu kỳ cơ cấu tháng 4",
+      "ngay_thong_bao": null,
+      "trich": "Các chỉ số mới sẽ có hiệu lực từ ngày 4/5",
+      "url_goc": null,
+      "ghi_chu": "Thứ Tư. Thứ Hai đầu tiên 02/05/2022 rơi vào kỳ nghỉ lễ 30/04-03/05/2022 theo lịch nghỉ lao động (kết quả tìm kiếm thuvienphapluat); KHÔNG xác nhận được bằng thông báo lịch nghỉ của HOSE (không tìm thấy bản 2022). Nên là phiên đầu tiên sau nghỉ, chưa kiểm."
+    },
+    {
+      "ky_ten": "2022-Q3",
+      "ngay_hieu_luc": "2022-08-01",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2022/07/dao-danh-muc-vn30-loai-pnj-them-moi-vib-830-981812.htm",
+      "tieu_de": "Đảo danh mục VN30: Loại PNJ, thêm mới VIB",
+      "ngay_thong_bao": "2022-07-18",
+      "trich": "Bộ chỉ số có hiệu lực từ 01/08.",
+      "url_goc": null,
+      "ghi_chu": "Vào VIB; ra PNJ."
+    },
+    {
+      "ky_ten": "2022-Q4",
+      "ngay_hieu_luc": "2022-11-07",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": null,
+      "nguon_loai": "thu_cap",
+      "url": "https://vneconomy.vn/cac-quy-etf-vn30-diamond-se-mua-ban-co-phieu-ra-sao-trong-ky-quy-4-2022.htm",
+      "tieu_de": "Các quỹ ETF VN30, Diamond sẽ mua bán cổ phiếu ra sao trong kỳ quý 4/2022",
+      "ngay_thong_bao": null,
+      "trich": "các chỉ số này sẽ có hiệu lực từ ngày 7/11.",
+      "url_goc": null,
+      "ghi_chu": "Bài báo 23/10/2022."
+    },
+    {
+      "ky_ten": "2023-Q1",
+      "ngay_hieu_luc": "2023-02-06",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2023/01/dao-danh-muc-vn30-thang-12023-them-bcm-loai-kdh-3358-1031504.htm",
+      "tieu_de": "Đảo danh mục VN30 tháng 1/2023: Thêm BCM, loại KDH",
+      "ngay_thong_bao": "2023-01-16",
+      "trich": "Danh mục có hiệu lực từ ngày 06/02 - 04/08/2023.",
+      "url_goc": null,
+      "ghi_chu": "Vào BCM; ra KDH."
+    },
+    {
+      "ky_ten": "2023-Q2",
+      "ngay_hieu_luc": "2023-05-04",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://thitruongtaichinhtiente.vn/ket-qua-tai-co-cau-danh-muc-etf-ky-quy-ii-2023-vn-diamond-loai-eib-vn30-khong-co-thay-doi-ve-thanh-phan-45287.html",
+      "tieu_de": "Kết quả tái cơ cấu danh mục ETF kỳ quý II/2023: VN Diamond loại EIB, VN30 không có thay đổi về thành phần",
+      "ngay_thong_bao": null,
+      "trich": "Các chỉ số mới sẽ có hiệu lực từ ngày 4/5",
+      "url_goc": null,
+      "ghi_chu": "Thứ Năm. Thứ Hai đầu tiên 01/05/2023 nằm trong kỳ nghỉ giao dịch HOSE 'From Monday, May 01, 2023 to the end of Wednesday, May 03, 2023' (en.vietstock.vn/2022/12/hose-notice-of-holiday-schedule-2023-36-496898.htm, bản sao thông báo HOSE); 04/05 là phiên đầu tiên sau nghỉ (suy từ thông báo, không có câu nói thẳng)."
+    },
+    {
+      "ky_ten": "2023-Q3",
+      "ngay_hieu_luc": "2023-08-07",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2023/07/dao-danh-muc-vn30-them-2-ma-ngan-hang-shb-ssb-830-1088399.htm",
+      "tieu_de": "Đảo danh mục VN30: Thêm 2 mã ngân hàng SHB, SSB",
+      "ngay_thong_bao": "2023-07-17",
+      "trich": "Danh mục có hiệu lực từ ngày 07/08/2023 - 02/02/2024.",
+      "url_goc": null,
+      "ghi_chu": "Vào SHB, SSB; ra NVL, PDR."
+    },
+    {
+      "ky_ten": "2023-Q4",
+      "ngay_hieu_luc": "2023-11-06",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": null,
+      "nguon_loai": "thu_cap",
+      "url": "https://thitruongtaichinhtiente.vn/sau-khi-da-cong-bo-ro-vn-diamond-hose-lai-bat-ngo-them-vre-51757.html",
+      "tieu_de": "Sau khi đã công bố rổ VN Diamond, HOSE lại bất ngờ thêm VRE",
+      "ngay_thong_bao": "2023-10-16",
+      "trich": "chỉ số sẽ có hiệu lực từ ngày 6/11",
+      "url_goc": null,
+      "ghi_chu": "Trích là mảnh câu; bài báo 17/10/2023 nói về VNDiamond; chưa đối chiếu VN30."
+    },
+    {
+      "ky_ten": "2024-Q1",
+      "ngay_hieu_luc": "2024-02-05",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2024/01/dao-danh-muc-vn30-ky-thang-12024-khong-co-thay-doi-trong-ro-chi-so-chinh-3358-1145998.htm",
+      "tieu_de": "Đảo danh mục VN30 kỳ tháng 1/2024: Không có thay đổi trong rổ chỉ số chính",
+      "ngay_thong_bao": "2024-01-15",
+      "trich": "Danh mục có hiệu lực từ 05/02 - 02/08/2024.",
+      "url_goc": null,
+      "ghi_chu": null
+    },
+    {
+      "ky_ten": "2024-Q2",
+      "ngay_hieu_luc": "2024-05-03",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": null,
+      "nguon_loai": "thu_cap",
+      "url": "https://vneconomy.vn/uoc-tinh-mwg-bi-ban-ra-50-trieu-co-phieu-boi-ba-quy-etf.htm",
+      "tieu_de": "Ước tính MWG bị bán ra 50 triệu cổ phiếu bởi ba quỹ ETF",
+      "ngay_thong_bao": "2024-04-15",
+      "trich": "có hiệu lực vào ngày 03/05/2024",
+      "url_goc": null,
+      "ghi_chu": "LỆCH QUY TẮC: thứ Sáu 03/05/2024; thứ Hai đầu tháng là 06/05/2024 và là ngày giao dịch thường (HOSE nghỉ 29/04-01/05/2024 theo bản sao thông báo static2.vietstock.vn/vietstock/2024/4/22/20240422_hose_240422_update_on_holiday_schedule_in_2024__tl_2.pdf), nên nghỉ lễ KHÔNG giải thích được 03/05. Nguồn là bài dự kiến (08/04/2024, công bố 15/04), chưa thấy bài kết quả nêu ngày."
+    },
+    {
+      "ky_ten": "2024-Q3",
+      "ngay_hieu_luc": "2024-08-05",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30",
+        "VNMidcap",
+        "VN100"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://static2.vietstock.vn/vietstock/2024/7/15/20240715_20240715_cbtt___danh_sach_thanh_phan_hose_index_thang_7_2024_1.pdf",
+      "tieu_de": "CÔNG BỐ THÔNG TIN DANH MỤC THÀNH PHẦN CHỈ SỐ VN30 - Kỳ: tháng 7/2024",
+      "ngay_thong_bao": "2024-07-15",
+      "trich": "Từ: 05/08/2024 đến 24/01/2025",
+      "url_goc": null,
+      "ghi_chu": "[BẢN SAO VĂN BẢN HOSE đăng ở vietstock, không phải miền HOSE] mục VN30, VNMidcap, VN100 đều ghi cùng khoảng ngày (cả VNSmallcap, VNAllshare); văn bản mất dấu khi trích, trích dựng lại; không đổi mã VN30 theo vietstock.vn/2024/07/dao-danh-muc-vn30-ky-thang-72024-khong-co-thay-doi-trong-ro-chi-so-chinh-nvl-vao-danh-sach-du-phong-3358-1208140.htm."
+    },
+    {
+      "ky_ten": "2024-Q4",
+      "ngay_hieu_luc": "2024-11-04",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://thoibaotaichinhvietnam.vn/ket-qua-tai-danh-muc-etf-ky-quy-iv2024-ra-sao-162308.html",
+      "tieu_de": "Kết quả tái danh mục ETF kỳ quý IV/2024 ra sao?",
+      "ngay_thong_bao": null,
+      "trich": "Danh mục mới sẽ có hiệu lực từ ngày 4/11",
+      "url_goc": null,
+      "ghi_chu": "Bài báo 23/10/2024."
+    },
+    {
+      "ky_ten": "2025-Q1",
+      "ngay_hieu_luc": "2025-02-03",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://vietstock.vn/2025/01/dao-danh-muc-vn30-ky-thang-12025-lpb-the-cho-pow-3358-1263849.htm",
+      "tieu_de": "Đảo danh mục VN30 kỳ tháng 1/2025: LPB thế chỗ POW",
+      "ngay_thong_bao": "2025-01-20",
+      "trich": "hiệu lực từ 03/02 - 01/08/2025",
+      "url_goc": null,
+      "ghi_chu": "Vào LPB; ra POW. thoibaotaichinhvietnam.vn/ket-qua-thay-doi-danh-muc-chi-so-vn30-va-vnfin-lead-ky-quy-i2025-ra-sao-169246.html cũng ghi 03/02/2025."
+    },
+    {
+      "ky_ten": "2025-Q2",
+      "ngay_hieu_luc": "2025-04-28",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://nhandan.vn/ocop/hose-thay-doi-ngay-hieu-luc-ap-dung-cua-chi-so-dot-xem-xet-dinh-ky-va-cap-nhat-thong-tin-chi-so-thang-42025-post869600.html",
+      "tieu_de": "HOSE: Thay đổi ngày hiệu lực áp dụng của chỉ số đợt xem xét định kỳ và cập nhật thông tin chỉ số tháng 4/2025",
+      "ngay_thong_bao": "2025-04-16",
+      "trich": "từ ngày 5/5/2025 sang ngày 28/4/2025",
+      "url_goc": null,
+      "ghi_chu": "LỆCH QUY TẮC: luật tính 2025-05-05; HOSE dời sang 28/04/2025 (hệ thống KRX vận hành 5/5). Bài nhandan 02/04/2025; thoibaotaichinhvietnam.vn/ket-qua-thay-doi-danh-muc-chi-so-vndiamond-va-vnfin-lead-ky-quy-ii2025-175075.html (22/04/2025) cũng ghi 28/4. Ngày thông báo 16/04/2025 lấy từ tên tệp HOSE staticfile.hsx.vn/Uploads/News/88b97ff751554244b186d5c0323a49fe/20250416_20250416%20CBTT%20Cap%20nhat%20thong%20tin%20BCS%20HOSE-Index%20thang%2004.2025.pdf (miền HOSE, đã tải, KHÔNG có ngày hiệu lực trong văn bản)."
+    },
+    {
+      "ky_ten": "2025-Q3",
+      "ngay_hieu_luc": "2025-08-04",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://thoibaotaichinhvietnam.vn/cac-quy-etf-tai-co-cau-danh-muc-trong-ky-ra-soat-chi-so-quy-iii2025-180419.html",
+      "tieu_de": "Các quỹ ETF tái cơ cấu danh mục trong kỳ rà soát chỉ số quý III/2025",
+      "ngay_thong_bao": "2025-07-16",
+      "trich": "Các thay đổi sẽ có hiệu lực từ ngày 4/8/2025.",
+      "url_goc": null,
+      "ghi_chu": "Khớp luật (thứ Hai đầu tháng 8). Văn bản HOSE miền staticfile.hsx.vn/Uploads/UploadDocuments/2388633/20250716%20CBTT-Danh%20muc%20thanh%20phan%20HOSE-Index%20thang%207.2025.pdf (đã tải) ghi 'KỲ 7/2025' nhưng không có ngày hiệu lực; so với bản kỳ 04/2025 thì BVH ra, DGC vào VN30."
+    },
+    {
+      "ky_ten": "2025-Q4",
+      "ngay_hieu_luc": "2025-11-03",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": null,
+      "nguon_loai": "thu_cap",
+      "url": "https://thoibaotaichinhvietnam.vn/dong-von-etf-tai-dinh-vi-truoc-ky-co-cau-danh-muc-quy-iv2025-185707.html",
+      "tieu_de": "Dòng vốn ETF tái định vị trước kỳ cơ cấu danh mục quý IV/2025",
+      "ngay_thong_bao": null,
+      "trich": "các bộ chỉ số mới sẽ chính thức có hiệu lực từ ngày 3/11/2025",
+      "url_goc": null,
+      "ghi_chu": "Bài báo 25/10/2025; khớp luật."
+    },
+    {
+      "ky_ten": "2026-Q1",
+      "ngay_hieu_luc": "2026-02-02",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://baodautu.vn/danh-muc-vn30-them-vpl-sau-ky-tai-co-cau-dgc-van-an-toan-vi-the-d497877.html",
+      "tieu_de": "Danh mục VN30 thêm VPL sau kỳ tái cơ cấu, DGC vẫn an toàn vì thế",
+      "ngay_thong_bao": "2026-01-22",
+      "trich": "Các chỉ số HOSE-Index sẽ có hiệu lực vào ngày 2/2/2026.",
+      "url_goc": null,
+      "ghi_chu": "Vào VPL; ra BCM; khớp luật."
+    },
+    {
+      "ky_ten": "2026-Q2",
+      "ngay_hieu_luc": "2026-05-04",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://thitruongtaichinhtiente.vn/tai-co-cau-danh-muc-quy-etf-ky-quy-ii-2026-dgc-chinh-thuc-bi-loai-khoi-vn30-bsr-thay-the-82757.html",
+      "tieu_de": "Tái cơ cấu danh mục quỹ ETF kỳ quý II/2026: DGC chính thức bị loại khỏi VN30, BSR thay thế",
+      "ngay_thong_bao": null,
+      "trich": "có hiệu lực từ ngày 4/5/2026",
+      "url_goc": null,
+      "ghi_chu": "Trích lấy từ đoạn tóm tắt của kết quả tìm kiếm trang này; trang đọc xác nhận số liệu cập nhật VN30/VNFINLead hiệu lực 4/5/2026 (diễn giải). VNDiamond: công bố 20/4/2026 'hiệu lực từ đầu tháng 5' (tapchikinhtetaichinh.vn/co-cau-vndiamond-quy-i2026-it-bien-dong-khong-con-la-mo-vang-etf-153493.html). Khớp luật."
+    },
+    {
+      "ky_ten": "2026-ngoai-ky-05-13",
+      "ngay_hieu_luc": "2026-05-13",
+      "loai": "ngoai_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://thitruongtaichinhtiente.vn/tai-co-cau-danh-muc-quy-etf-ky-quy-ii-2026-dgc-chinh-thuc-bi-loai-khoi-vn30-bsr-thay-the-82757.html",
+      "tieu_de": "Tái cơ cấu danh mục quỹ ETF kỳ quý II/2026: DGC chính thức bị loại khỏi VN30, BSR thay thế",
+      "ngay_thong_bao": "2026-05-07",
+      "trich": "sẽ chính thức có hiệu lực từ ngày 13/5/2026",
+      "url_goc": null,
+      "ghi_chu": "NGOÀI KỲ: DGC ra (diện kiểm soát từ 06/05/2026), BSR vào; bài 08/05/2026 gọi là 'sự kiện thay thế giữa kỳ'."
+    },
+    {
+      "ky_ten": "2026-Q3",
+      "ngay_hieu_luc": "2026-08-03",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": true,
+      "nguon_loai": "thu_cap",
+      "url": "https://tapchikinhtetaichinh.vn/hose-cong-bo-danh-muc-vn30-ky-thang-7-2026-bo-sung-mch-va-tcx-161885.html",
+      "tieu_de": "HOSE công bố danh mục VN30 kỳ tháng 7/2026, bổ sung MCH và TCX",
+      "ngay_thong_bao": "2026-07-15",
+      "trich": "danh mục mới sẽ có hiệu lực từ ngày 3/8/2026",
+      "url_goc": null,
+      "ghi_chu": "Vào MCH, TCX; ra PLX, TPB; khớp luật; ngày thông báo theo bài 15/07/2026."
+    },
+    {
+      "ky_ten": "2026-Q4",
+      "ngay_hieu_luc": "2026-11-16",
+      "loai": "dinh_ky",
+      "ro": [
+        "VN30"
+      ],
+      "doi_thanh_phan": false,
+      "nguon_loai": "thu_cap",
+      "url": "https://24hmoney.vn/posts/-c55a2853594.html",
+      "tieu_de": "24hmoney: HOSE công bố kết quả kỳ xem xét định kỳ tháng 10/2026",
+      "ngay_thong_bao": null,
+      "trich": "đã chính thức công bố kết quả kỳ xem xét định kỳ tháng 10/2026",
+      "url_goc": null,
+      "ghi_chu": "LỆCH QUY TẮC: luật tính 2026-11-02; bài 03/11/2026 ghi hiệu lực 16/11/2026 (hạn ETF 13/11). Có thể do Quy tắc chỉ số chung (QĐ 67/QĐ-HĐTV 12/12/2025: công bố thứ Hai đầu, hiệu lực thứ Hai thứ ba, theo vietnamnews.vn/economy/1801373 và vcci.com.vn); ngày bắt đầu áp dụng chưa tìm được; kỳ 08/2026 vẫn hiệu lực 3/8 (thứ Hai đầu). Trích là câu của bài, ngày 16/11 là diễn giải của bài đã đọc (không phải trích nguyên). VN30 và VNFinLead không đổi mã; KDH ra khỏi VN-Diamond. ĐÃ TÌM THÊM (lượt 2): tìm trên staticfile.hsx.vn (VN và EN) không thấy tệp Quy tắc chỉ số chung / QĐ 67 nên chưa có điều khoản và ngày bắt đầu áp dụng; không có tệp HOSE nêu ngày hiệu lực kỳ 11/2026."
+    }
+  ]
+}
