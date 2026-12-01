@@ -5,8 +5,9 @@ số lật (M1), đoạn và độ trễ ở năm ô `w` (M2), tỷ lệ hàng t
 KHÔNG lợi nhuận, KHÔNG kết cục K0/A/B/C. Dụng cụ này gọi lại phần 1 (`cau_truc_gia`, chế độ chỉ số), hàm ghép (`dow_hai_chi_so`)
 và dữ liệu sạch (`chuoi_chi_so`); nó không nhập `tools/do_dow_cau_truc.py` hay đường chấm điểm (gác AST ở test).
 
-Ở BƯỚC 309 dụng cụ CHƯA từng chạy trên dữ liệu thật. Chế độ chính thức bị khoá bởi cửa `kiem_cong`, và hôm nay cửa ĐỎ theo thiết kế
-(điều 3: `docs/TIEU-CHI-DOC-TRUOC.md` ở `origin/main` chưa nêu lệnh; BƯỚC 310 sẽ thêm đoạn "Làm rõ 28/11" kèm lệnh).
+Ở BƯỚC 309 dụng cụ CHƯA từng chạy trên dữ liệu thật. Chế độ chính thức bị khoá bởi cửa `kiem_cong`; cửa ĐỎ theo thiết kế cho tới khi
+`docs/TIEU-CHI-DOC-TRUOC.md` ở `origin/main` nêu lệnh (điều 3): BƯỚC 310 thêm đoạn "Làm rõ 28/11/2026" kèm lệnh, và luật nguồn của M4
+(người dùng 28/11/2026, phương án (a)): xem `NGUON_DUOC_DEM`. Lượt chạy chính thức là BƯỚC 311.
 
 CỬA (`kiem_cong`) — chế độ chính thức chỉ chạy khi TẤT CẢ đúng, đọc bằng git lúc chạy (khuôn `tools/chay_chinh_thuc_thi_truong_gia.py`):
   1. `git fetch origin main` thành công;
@@ -84,10 +85,13 @@ LUOI_W = (0, 5, 10, 21, None)
 TEN_W = {0: "0", 5: "5", 10: "10", 21: "21", None: "khong_gioi_han"}
 CUA_SO_M4 = (1, 3, 5)
 NGAY_V4 = "2025-03-01"                    # từ ngày này luật v4.0 của HOSE: `tinh_theo_luat` đếm được
-NGUON_LOAI = ("hose", "thu_cap", "tinh_theo_luat", "khong_tim_duoc")
-#: LUẬT NGUỒN của M4 (quyết định của leader 28/11/2026, đọc chặt "từ thông báo của HOSE"): nguồn nào ĐẾM ĐƯỢC, theo ngày hiệu lực.
-#: `thu_cap` (tin báo chí) có được đếm không là QUYẾT ĐỊNH CỦA NGƯỜI DÙNG (hỏi ở BƯỚC 310); đổi chỉ là MỘT dòng này cộng kỳ vọng ở test.
-NGUON_DUOC_DEM = {"truoc_v4": ("hose",), "tu_v4": ("hose", "tinh_theo_luat")}
+NGUON_LOAI = ("hose", "thu_cap", "thu_cap_du_bao", "tinh_theo_luat", "khong_tim_duoc")
+#: LUẬT NGUỒN của M4 (BƯỚC 310; NGƯỜI DÙNG 28/11/2026, phương án (a): *"tính ngày lấy từ bài báo đưa tin kết quả, bỏ 3 bài dự báo; M4 ghi
+#: nhãn 'nguồn thứ cấp'"*). `thu_cap` (bài báo đưa tin KẾT QUẢ) đếm ở MỌI ngày; `thu_cap_du_bao` (bài chỉ DỰ BÁO ngày) và `khong_tim_duoc`
+#: KHÔNG BAO GIỜ đếm; `tinh_theo_luat` đếm từ `NGAY_V4`. Thay cho cách đọc chặt của leader (BƯỚC 309: chỉ `hose` trước 2025-03-01).
+NGUON_DUOC_DEM = {"truoc_v4": ("hose", "thu_cap"), "tu_v4": ("hose", "thu_cap", "tinh_theo_luat")}
+#: Nhãn M4 khi bất kỳ khe nào được đếm có ngày lấy từ bài báo (`thu_cap`).
+NHAN_NGUON_THU_CAP = "nguồn thứ cấp"
 RO_HOP_LE = ("VN30", "VNMidcap", "VN100")
 #: Khoá bắt buộc của mỗi dòng `ky` (đề bài của nghiên cứu); khoá thêm (`ky_ten`, `url_goc`, `ghi_chu`, ...) được dung thứ.
 KHOA_BAT_BUOC = ("ngay_hieu_luc", "loai", "ro", "doi_thanh_phan", "nguon_loai", "url", "tieu_de", "ngay_thong_bao", "trich")
@@ -266,7 +270,7 @@ def kiem_ky(ky: dict) -> None:
             raise ValueError(f"dòng {i}: ro phải là danh sách không rỗng trong {RO_HOP_LE}, nhận {ro!r}")
         if e["nguon_loai"] not in NGUON_LOAI:
             raise ValueError(f"dòng {i}: nguon_loai lạ {e['nguon_loai']!r}")
-        if e["nguon_loai"] in ("hose", "thu_cap") and not (isinstance(e.get("url"), str) and e["url"].startswith("http")):
+        if e["nguon_loai"] in ("hose", "thu_cap", "thu_cap_du_bao") and not (isinstance(e.get("url"), str) and e["url"].startswith("http")):
             raise ValueError(f"dòng {i}: nguon_loai {e['nguon_loai']!r} phải kèm url")
         if isinstance(e.get("trich"), str) and len(e["trich"].split()) > 15:
             raise ValueError(f"dòng {i}: trích dài hơn 15 từ")
@@ -277,8 +281,8 @@ def kiem_ky(ky: dict) -> None:
 
 
 def dem_duoc(nguon_loai: str, ngay_hieu_luc: str) -> bool:
-    """Luật nguồn của leader: trước `NGAY_V4` chỉ `hose` đếm; từ `NGAY_V4` thì `hose` và `tinh_theo_luat`; `thu_cap` và
-    `khong_tim_duoc` KHÔNG BAO GIỜ đếm."""
+    """Luật nguồn của người dùng (BƯỚC 310, phương án (a)): `hose` và `thu_cap` đếm ở mọi ngày; `tinh_theo_luat` đếm từ `NGAY_V4`;
+    `thu_cap_du_bao` và `khong_tim_duoc` KHÔNG BAO GIỜ đếm (đọc từ `NGUON_DUOC_DEM`)."""
     if nguon_loai not in NGUON_LOAI:
         raise ValueError(f"nguon_loai lạ {nguon_loai!r}")
     return nguon_loai in NGUON_DUOC_DEM["tu_v4" if ngay_hieu_luc >= NGAY_V4 else "truoc_v4"]
@@ -287,11 +291,14 @@ def dem_duoc(nguon_loai: str, ngay_hieu_luc: str) -> bool:
 @dataclass(frozen=True)
 class Khe:
     """Một khe kỳ rà soát đã đặt lên bảng: `row` = hàng đầu tiên có ngày ≥ ngày hiệu lực; `dem_duoc` theo luật nguồn;
-    `sau_co_thieu` = giữa khe này và khe có ngày KẾ TIẾP (theo thứ tự kỳ) còn một kỳ KHÔNG CÓ NGÀY (`ngay_hieu_luc` null)."""
+    `sau_co_thieu` = giữa khe này và khe có ngày KẾ TIẾP (theo thứ tự kỳ) còn một kỳ KHÔNG CÓ NGÀY (`ngay_hieu_luc` null).
+    `thu_cap` (BƯỚC 310) = khe ĐẾM ĐƯỢC mà có một dòng đếm được là `thu_cap` (ngày lấy từ bài báo, không phải thông báo HOSE): căn cứ của
+    nhãn `NHAN_NGUON_THU_CAP`. Khe không đếm được không bao giờ mang cờ."""
     row: int
     ngay: str
     dem_duoc: bool
     sau_co_thieu: bool = False
+    thu_cap: bool = False
 
 
 def _dong_ky_cua_m4(ky: dict):
@@ -317,18 +324,20 @@ def khe_hang(ngay: list[str], ky: dict) -> list[Khe]:
     đếm chỉ khi cả hai đếm."""
     if not ngay:
         return []
-    kho: list[list] = []                     # [ngày | None, đếm được, thiếu-sau]
+    kho: list[list] = []                     # [ngày | None, đếm được, thiếu-sau, có dòng thu_cap ĐẾM ĐƯỢC]
     for e in _dong_ky_cua_m4(ky):
         d = e["ngay_hieu_luc"]
         if d is None:
-            kho.append([None, False, False])
+            kho.append([None, False, False, False])
             continue
         dem = dem_duoc(e["nguon_loai"], d)
+        tc = dem and e["nguon_loai"] == "thu_cap"
         gop = next((x for x in kho if x[0] == d), None)
         if gop is not None:
             gop[1] = gop[1] or dem
+            gop[3] = gop[3] or tc
         else:
-            kho.append([d, dem, False])
+            kho.append([d, dem, False, tc])
     cuoi_co_ngay = None
     for x in kho:
         if x[0] is None:
@@ -336,14 +345,16 @@ def khe_hang(ngay: list[str], ky: dict) -> list[Khe]:
                 cuoi_co_ngay[2] = True
         else:
             cuoi_co_ngay = x
-    theo_hang: dict[int, tuple[str, bool, bool]] = {}
-    for d, dem, thieu in kho:
+    theo_hang: dict[int, tuple[str, bool, bool, bool]] = {}
+    for d, dem, thieu, tc in kho:
         if d is None or d < ngay[0] or d > ngay[-1]:
             continue
         row = next(i for i, x in enumerate(ngay) if x >= d)
         cu = theo_hang.get(row)
-        theo_hang[row] = (cu[0] if cu else d, (cu[1] if cu else True) and dem, (cu[2] if cu else False) or thieu)
-    return [Khe(row=r, ngay=theo_hang[r][0], dem_duoc=theo_hang[r][1], sau_co_thieu=theo_hang[r][2]) for r in sorted(theo_hang)]
+        theo_hang[row] = (cu[0] if cu else d, (cu[1] if cu else True) and dem, (cu[2] if cu else False) or thieu,
+                          (cu[3] if cu else False) or tc)
+    return [Khe(row=r, ngay=theo_hang[r][0], dem_duoc=theo_hang[r][1], sau_co_thieu=theo_hang[r][2],
+                thu_cap=theo_hang[r][1] and theo_hang[r][3]) for r in sorted(theo_hang)]
 
 
 def giu_hang(t: int, khe: list[Khe]) -> tuple[bool, int | None]:
@@ -546,8 +557,11 @@ def _m4(c: _Cap, khe: list[Khe], ky: dict) -> dict:
     n = len(c.ngay)
     nen = m4_tap(range(n), khe, c.ngay)
     tom_tat = tom_tat_khe(ky)
+    so_tc = sum(1 for k in khe if k.dem_duoc and k.thu_cap)
     return {
-        "khe": [{"hang": k.row, "ngay_hieu_luc": k.ngay, "dem_duoc": k.dem_duoc, "sau_co_thieu": k.sau_co_thieu} for k in khe],
+        "khe": [{"hang": k.row, "ngay_hieu_luc": k.ngay, "dem_duoc": k.dem_duoc, "sau_co_thieu": k.sau_co_thieu, "thu_cap": k.thu_cap}
+                for k in khe],
+        "nguon_thu_cap": so_tc > 0, "so_khe_thu_cap": so_tc, "nhan_nguon": NHAN_NGUON_THU_CAP if so_tc > 0 else None,
         "tom_tat_khe": tom_tat,
         "khong_bao_duoc": _ly_do_m4_rong(tom_tat) if nen["n_giu"] == 0 else None,
         "mau_nen": nen,
@@ -556,7 +570,8 @@ def _m4(c: _Cap, khe: list[Khe], ky: dict) -> dict:
 
 
 def _loc_m4(m4: dict, ks) -> dict:
-    return {"khe": m4["khe"], "tom_tat_khe": m4["tom_tat_khe"], "khong_bao_duoc": m4["khong_bao_duoc"],
+    return {"khe": m4["khe"], "nguon_thu_cap": m4["nguon_thu_cap"], "so_khe_thu_cap": m4["so_khe_thu_cap"],
+            "nhan_nguon": m4["nhan_nguon"], "tom_tat_khe": m4["tom_tat_khe"], "khong_bao_duoc": m4["khong_bao_duoc"],
             "mau_nen": _loc_cua_so(m4["mau_nen"], ks),
             "lat": {k: _loc_cua_so(v, ks) for k, v in m4["lat"].items()},
             "doi_trang_thai": {k: _loc_cua_so(v, ks) for k, v in m4["doi_trang_thai"].items()}}
@@ -850,6 +865,14 @@ def _tom_cap(ten: str, m: dict) -> list[str]:
     return ra
 
 
+def _nhan_nguon_m4(m4: dict) -> str:
+    """Nhãn của M4/B1 khi có khe đếm được mà ngày lấy từ bài báo (BƯỚC 310); rỗng khi không có."""
+    if not m4["nguon_thu_cap"]:
+        return ""
+    return (f" [{m4['nhan_nguon']}: ngày đổi rổ của {m4['so_khe_thu_cap']} khe lấy từ bài báo đưa tin kết quả, "
+            "không phải thông báo của HOSE]")
+
+
 def _dong_m4(ten: str, r: dict) -> str:
     kc = ", ".join(f"{x['ngay']} (d={x['d']})" for x in r["khoang_cach"]) or "không có"
     bo = "; ".join(f"{x['tu_ngay']}→{x['den_ngay']}" for x in r["khoang_bo"]) or "không có"
@@ -888,7 +911,7 @@ def ve_ba_khoi(ket: dict) -> str:
     if m4["khong_bao_duoc"]:
         d.append(f"- **M4** — không báo được vì {m4['khong_bao_duoc']}")
     else:
-        d.append(f"- **M4** dồn quanh ngày đổi rổ ở cửa sổ ±3 hàng, cặp {CAP_CHINH}; khe trong bảng: "
+        d.append(f"- **M4** dồn quanh ngày đổi rổ ở cửa sổ ±3 hàng, cặp {CAP_CHINH}{_nhan_nguon_m4(m4)}; khe trong bảng: "
                  + (", ".join(f"{k['ngay_hieu_luc']}{'' if k['dem_duoc'] else ' (KHÔNG đếm)'}{' (còn kỳ thiếu ngày sau)' if k['sau_co_thieu'] else ''}"
                               for k in m4["khe"]) or "không có"))
         d.append(_dong_m4("nền (mọi hàng)", m4["mau_nen"]))
@@ -908,7 +931,7 @@ def ve_ba_khoi(ket: dict) -> str:
     if b1["khong_bao_duoc"]:
         b.append(f"- **B1** — không báo được vì M4 không báo được: {b1['khong_bao_duoc']}")
     else:
-        b.append(f"- **B1** M4 ở ±1 và ±5 hàng, cặp {CAP_CHINH}:")
+        b.append(f"- **B1** M4 ở ±1 và ±5 hàng, cặp {CAP_CHINH}{_nhan_nguon_m4(b1)}:")
         b.append(_dong_m4("nền", b1["mau_nen"]))
         for ten, r in b1["lat"].items():
             b.append(_dong_m4(f"lật {ten}", r))

@@ -219,7 +219,7 @@
         "VN30"
       ],
       "doi_thanh_phan": null,
-      "nguon_loai": "thu_cap",
+      "nguon_loai": "thu_cap_du_bao",
       "url": "https://www.kbsec.com.vn/pic/Service/Cơ_cấu_tháng_10_2020_VNI.pdf",
       "tieu_de": "KBSV - Cơ cấu tháng 10 2020 (báo cáo dự báo ngày 14/10/2020)",
       "ngay_thong_bao": null,
@@ -297,7 +297,7 @@
         "VN30"
       ],
       "doi_thanh_phan": false,
-      "nguon_loai": "thu_cap",
+      "nguon_loai": "thu_cap_du_bao",
       "url": "https://nguoiquansat.vn/ro-vn30-bien-dong-ra-sao-trong-ky-co-cau-quy-i-2022-49426.html",
       "tieu_de": "Rổ VN30 biến động ra sao trong kỳ cơ cấu quý I/2022?",
       "ngay_thong_bao": "2022-01-17",
@@ -441,7 +441,7 @@
         "VN30"
       ],
       "doi_thanh_phan": null,
-      "nguon_loai": "thu_cap",
+      "nguon_loai": "thu_cap_du_bao",
       "url": "https://vneconomy.vn/uoc-tinh-mwg-bi-ban-ra-50-trieu-co-phieu-boi-ba-quy-etf.htm",
       "tieu_de": "Ước tính MWG bị bán ra 50 triệu cổ phiếu bởi ba quỹ ETF",
       "ngay_thong_bao": "2024-04-15",

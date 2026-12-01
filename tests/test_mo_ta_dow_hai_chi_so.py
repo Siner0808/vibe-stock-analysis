@@ -79,7 +79,7 @@ def _kq_chuan():
 
 def _khe(row, nguon_loai="hose", **ghi_de):
     e = {"ngay_hieu_luc": NGAY[row], "loai": "dinh_ky", "ro": ["VN30", "VNMidcap"], "doi_thanh_phan": True,
-         "nguon_loai": nguon_loai, "url": "https://hsx.vn/x" if nguon_loai in ("hose", "thu_cap") else None,
+         "nguon_loai": nguon_loai, "url": "https://hsx.vn/x" if nguon_loai in ("hose", "thu_cap", "thu_cap_du_bao") else None,
          "tieu_de": "Thông báo", "ngay_thong_bao": "2023-12-01", "trich": "hiệu lực ngày thứ Hai đầu tiên"}
     e.update(ghi_de)
     return e
@@ -309,6 +309,7 @@ def test_kiem_ky_nhan_mau_tot():
     lambda k: k["ky"][0].update(ro=["VN30", "VNSmallcap"]),
     lambda k: k["ky"][0].update(url=None),                       # hose phải kèm đường dẫn
     lambda k: k["ky"][0].update(nguon_loai="thu_cap", url=None),  # thu_cap cũng phải kèm đường dẫn
+    lambda k: k["ky"][0].update(nguon_loai="thu_cap_du_bao", url=None),  # thu_cap_du_bao (BƯỚC 310) cũng phải kèm đường dẫn
     lambda k: k["ky"][0].update(trich=" ".join(["chữ"] * 16)),   # trích tối đa 15 từ
     lambda k: k["ky"][0].pop("tieu_de"),                         # đủ khoá của đề bài, null được nhưng phải có mặt
     lambda k: (k["ky"][0].update(ky_ten="2024-Q3"), k["ky"][1].update(ky_ten="2024-Q1")),   # ky_ten phải xếp theo kỳ
@@ -325,10 +326,14 @@ def test_kiem_ky_bat_tung_loi(sua):
     ("hose", "2017-09-04", True), ("hose", "2025-02-28", True), ("hose", "2025-03-01", True), ("hose", "2026-05-04", True),
     ("tinh_theo_luat", "2024-11-04", False), ("tinh_theo_luat", "2025-02-28", False),
     ("tinh_theo_luat", "2025-03-01", True), ("tinh_theo_luat", "2026-05-04", True),
-    ("thu_cap", "2024-11-04", False), ("thu_cap", "2025-03-01", False), ("thu_cap", "2026-05-04", False),
+    # BƯỚC 310, người dùng 28/11/2026 phương án (a): bài báo đưa tin KẾT QUẢ đếm ở MỌI ngày; bài DỰ BÁO không bao giờ
+    ("thu_cap", "2017-09-04", True), ("thu_cap", "2024-11-04", True), ("thu_cap", "2025-02-28", True),
+    ("thu_cap", "2025-03-01", True), ("thu_cap", "2026-05-04", True),
+    ("thu_cap_du_bao", "2017-09-04", False), ("thu_cap_du_bao", "2024-05-03", False), ("thu_cap_du_bao", "2025-03-01", False),
+    ("thu_cap_du_bao", "2026-05-04", False),
     ("khong_tim_duoc", "2024-11-04", False), ("khong_tim_duoc", "2026-05-04", False),
 ])
-def test_dem_duoc_luat_nguon_cua_leader(nguon_loai, ngay, duoc):
+def test_dem_duoc_luat_nguon_phuong_an_a_cua_nguoi_dung(nguon_loai, ngay, duoc):
     assert M.dem_duoc(nguon_loai, ngay) is duoc
 
 
@@ -338,11 +343,13 @@ def test_dem_duoc_nguon_la_thi_nong():
 
 
 def test_NGUON_DUOC_DEM_la_hang_so_ten_ro_va_dem_duoc_doc_tu_no_khong_go_cung(monkeypatch):
-    """Quyết định của leader: luật nguồn là MỘT hằng số có tên; người dùng đổi `thu_cap` ở BƯỚC 310 chỉ là một dòng ấy."""
-    assert M.NGUON_DUOC_DEM == {"truoc_v4": ("hose",), "tu_v4": ("hose", "tinh_theo_luat")}
-    assert M.dem_duoc("thu_cap", "2024-02-05") is False
-    monkeypatch.setattr(M, "NGUON_DUOC_DEM", {"truoc_v4": ("hose", "thu_cap"), "tu_v4": ("hose", "tinh_theo_luat", "thu_cap")})
-    assert M.dem_duoc("thu_cap", "2024-02-05") is True and M.dem_duoc("thu_cap", "2026-05-04") is True
+    """Luật nguồn là MỘT hằng số có tên (BƯỚC 310: người dùng chọn phương án (a): `thu_cap` đếm ở mọi ngày; `thu_cap_du_bao` không)."""
+    assert M.NGUON_DUOC_DEM == {"truoc_v4": ("hose", "thu_cap"), "tu_v4": ("hose", "thu_cap", "tinh_theo_luat")}
+    assert "thu_cap_du_bao" in M.NGUON_LOAI and M.NGUON_LOAI == ("hose", "thu_cap", "thu_cap_du_bao", "tinh_theo_luat", "khong_tim_duoc")
+    assert not any("thu_cap_du_bao" in v or "khong_tim_duoc" in v for v in M.NGUON_DUOC_DEM.values())
+    assert M.dem_duoc("thu_cap", "2024-02-05") is True and M.dem_duoc("thu_cap_du_bao", "2024-02-05") is False
+    monkeypatch.setattr(M, "NGUON_DUOC_DEM", {"truoc_v4": ("hose",), "tu_v4": ("hose", "tinh_theo_luat")})
+    assert M.dem_duoc("thu_cap", "2024-02-05") is False and M.dem_duoc("thu_cap", "2026-05-04") is False
     assert M.dem_duoc("tinh_theo_luat", "2024-02-05") is False
     monkeypatch.setattr(M, "NGUON_DUOC_DEM", {"truoc_v4": (), "tu_v4": ("hose",)})
     assert M.dem_duoc("hose", "2024-02-05") is False and M.dem_duoc("tinh_theo_luat", "2026-05-04") is False
@@ -360,7 +367,7 @@ def test_khe_hang_chi_lay_dinh_ky_co_ro_VN30_hay_VNMidcap_dung_ngay_dau_hang_tro
     ky = _ky(_khe(10),
              _khe(20, loai="ngoai_ky"),                                # ngoài kỳ: bỏ
              _khe(25, ro=["VN100"]),                                   # không phủ VN30 / VNMidcap: bỏ
-             _khe(30, "thu_cap"),                                      # lấy, không đếm
+             _khe(30, "thu_cap_du_bao"),                               # lấy, không đếm
              _khe(30, "hose", ngay_hieu_luc=ngay[30], url="https://hsx.vn/y"),   # cùng ngày: đếm nếu CÓ một dòng đếm được
              _khe(40, "hose", ngay_hieu_luc="2023-12-31"),             # trước hàng đầu của bảng: bỏ
              _khe(50, "hose", ngay_hieu_luc="2024-12-31"))             # sau hàng cuối: bỏ
@@ -385,9 +392,44 @@ def test_khe_hang_ngay_nghi_roi_vao_hang_dau_tien_tro_di():
 def test_khe_hang_hai_ngay_roi_cung_mot_hang_chi_dem_khi_ca_hai_dem_duoc():
     ngay = ["2024-05-02", "2024-05-03", "2024-05-06", "2024-05-07"]
     a = _khe(0, "hose", ngay_hieu_luc="2024-05-04")
-    b = _khe(0, "thu_cap", ngay_hieu_luc="2024-05-05")                # cùng ngày phải gộp theo NGÀY, khác ngày cùng hàng thì không
+    b = _khe(0, "thu_cap_du_bao", ngay_hieu_luc="2024-05-05")         # cùng ngày phải gộp theo NGÀY, khác ngày cùng hàng thì không
     khe = M.khe_hang(ngay, _ky(a, b))
     assert [(k.row, k.dem_duoc) for k in khe] == [(2, False)]
+
+
+def test_khe_mang_co_thu_cap_chi_khi_khe_DEM_DUOC_va_co_mot_dong_thu_cap_dem_duoc():
+    """BƯỚC 310: `Khe.thu_cap` = khe đếm được mà ngày lấy từ bài báo (`thu_cap`). `hose`, `tinh_theo_luat`, `thu_cap_du_bao`,
+    và khe KHÔNG đếm được (hai ngày cùng hàng, một bên không đếm) đều không mang cờ."""
+    ngay = ["2024-05-02", "2024-05-03", "2024-05-06", "2024-05-07", "2024-05-08", "2024-05-09"]
+    def khe_cua(*dong):
+        return M.khe_hang(ngay, _ky(*dong))
+    h = _khe(0, "hose", ngay_hieu_luc="2024-05-06")
+    t = _khe(0, "thu_cap", ngay_hieu_luc="2024-05-06")
+    d = _khe(0, "thu_cap_du_bao", ngay_hieu_luc="2024-05-06")
+    assert [(k.dem_duoc, k.thu_cap) for k in khe_cua(h)] == [(True, False)]
+    assert [(k.dem_duoc, k.thu_cap) for k in khe_cua(t)] == [(True, True)]
+    assert [(k.dem_duoc, k.thu_cap) for k in khe_cua(d)] == [(False, False)]
+    assert [(k.dem_duoc, k.thu_cap) for k in khe_cua(h, t)] == [(True, True)]          # cùng ngày: có một dòng thu_cap đếm được
+    assert [(k.dem_duoc, k.thu_cap) for k in khe_cua(t, h)] == [(True, True)]          # thứ tự dòng không đổi kết quả
+    assert [(k.dem_duoc, k.thu_cap) for k in khe_cua(h, d)] == [(True, False)]
+    t2 = dict(t, ngay_hieu_luc="2024-05-04")                                            # thứ Bảy: cùng hàng với 05-06, KHÁC ngày
+    d2 = dict(d, ngay_hieu_luc="2024-05-04")
+    h2 = dict(h, ngay_hieu_luc="2024-05-04")
+    assert [(k.dem_duoc, k.thu_cap) for k in khe_cua(t2, h)] == [(True, True)]          # hai ngày cùng hàng, cả hai đếm
+    assert [(k.dem_duoc, k.thu_cap) for k in khe_cua(h2, h)] == [(True, False)]
+    assert [(k.dem_duoc, k.thu_cap) for k in khe_cua(t2, d)] == [(False, False)]        # một bên không đếm: khe không đếm, KHÔNG nhãn
+    assert [(k.dem_duoc, k.thu_cap) for k in khe_cua(d2, t)] == [(False, False)]
+
+
+def test_khe_thu_cap_khong_mang_co_khi_luat_nguon_khong_dem_thu_cap_du_cung_ngay_voi_mot_dong_hose(monkeypatch):
+    """Luật nguồn đổi (monkeypatch): `thu_cap` không đếm. Khe cùng ngày với một dòng `hose` vẫn đếm được NHƯNG nhờ `hose`, nên KHÔNG
+    được dán nhãn thứ cấp; khe chỉ có `thu_cap` thì không đếm."""
+    monkeypatch.setattr(M, "NGUON_DUOC_DEM", {"truoc_v4": ("hose",), "tu_v4": ("hose",)})
+    ngay = ["2024-05-02", "2024-05-03", "2024-05-06", "2024-05-07"]
+    h = _khe(0, "hose", ngay_hieu_luc="2024-05-06")
+    t = _khe(0, "thu_cap", ngay_hieu_luc="2024-05-06")
+    assert [(k.dem_duoc, k.thu_cap) for k in M.khe_hang(ngay, _ky(h, t))] == [(True, False)]
+    assert [(k.dem_duoc, k.thu_cap) for k in M.khe_hang(ngay, _ky(t))] == [(False, False)]
 
 
 # ═════════════════════════════ 4. QUY TẮC HAI LÁNG GIỀNG (M4) ═════════════════════════════════
@@ -791,10 +833,45 @@ def test_M4_nguon_thu_cap_khong_dem_o_hang_giua_chi_con_hai_hang_duoc_giu():
     assert [(x["hang"], x["dem_duoc"]) for x in m4["khe"]] == [(60, True), (100, False), (140, True)]
 
 
-def test_M4_thu_cap_va_khong_tim_duoc_nhu_nhau_khong_dem():
-    for loai in ("thu_cap", "khong_tim_duoc"):
+def test_M4_thu_cap_du_bao_va_khong_tim_duoc_nhu_nhau_khong_dem():
+    for loai in ("thu_cap_du_bao", "khong_tim_duoc"):
         k = _do(_ky(_khe(60), _khe(100, loai), _khe(140)))
         assert k["da_khai"]["M4"]["VN30-VNMidcap"]["mau_nen"]["n_giu"] == 2, loai
+
+
+def test_M4_thu_cap_DEM_o_moi_ngay_nhu_hose_bai_bao_ket_qua_phuong_an_a():
+    """BƯỚC 310: bài báo kết quả (`thu_cap`) ở khe giữa cho đúng cùng mẫu nền như `hose` (81 hàng giữ: 60..140)."""
+    a = _do(_ky(_khe(60), _khe(100, "thu_cap"), _khe(140)))["da_khai"]["M4"]["VN30-VNMidcap"]
+    b = _do(KY_CHUAN)["da_khai"]["M4"]["VN30-VNMidcap"]
+    assert a["mau_nen"] == b["mau_nen"] and a["mau_nen"]["n_giu"] == 81
+    assert [(x["hang"], x["dem_duoc"], x["thu_cap"]) for x in a["khe"]] == [(60, True, False), (100, True, True), (140, True, False)]
+
+
+def _doan_m4(van: str) -> str:
+    """Khối M4 trong phần *Đã khai* (từ dòng `**M4**` tới dòng `**M5**`)."""
+    return van.split("**M4**")[1].split("- **M5**")[0]
+
+
+def test_M4_nhan_nguon_thu_cap_co_khi_va_chi_khi_co_khe_dem_duoc_la_thu_cap():
+    """BƯỚC 310 (người dùng 28/11/2026): *"M4 ghi nhãn 'nguồn thứ cấp'"*. Dict, JSON và văn bản đều mang nó."""
+    co = _do(_ky(_khe(60, "thu_cap"), _khe(100), _khe(140, "thu_cap")))
+    m4 = co["da_khai"]["M4"]["VN30-VNMidcap"]
+    assert m4["nguon_thu_cap"] is True and m4["so_khe_thu_cap"] == 2 and m4["nhan_nguon"] == "nguồn thứ cấp"
+    van = M.ve_ba_khoi(co)
+    assert "nguồn thứ cấp" in _doan_m4(van) and "nguồn thứ cấp" in van.split("### Báo kèm")[1].split("**B2**")[0]
+    ghi = json.loads(M._json(co))["da_khai"]["M4"]["VN30-VNMidcap"]
+    assert ghi["nguon_thu_cap"] is True and ghi["so_khe_thu_cap"] == 2 and ghi["nhan_nguon"] == "nguồn thứ cấp"
+    assert [x["thu_cap"] for x in ghi["khe"]] == [True, False, True]
+    khong = _do(KY_CHUAN)                                       # chỉ `hose`: không nhãn
+    m4k = khong["da_khai"]["M4"]["VN30-VNMidcap"]
+    assert m4k["nguon_thu_cap"] is False and m4k["so_khe_thu_cap"] == 0 and m4k["nhan_nguon"] is None
+    van_khong = M.ve_ba_khoi(khong)
+    assert "nguồn thứ cấp" not in van_khong and "khe lấy từ bài báo" not in van_khong and "[None" not in van_khong
+    du_bao = _do(_ky(_khe(60), _khe(100, "thu_cap_du_bao"), _khe(140)))   # khe thu_cap_du_bao không đếm: không nhãn
+    m4d = du_bao["da_khai"]["M4"]["VN30-VNMidcap"]
+    assert m4d["nguon_thu_cap"] is False and "nguồn thứ cấp" not in M.ve_ba_khoi(du_bao)
+    ngoai_bang = _do(_ky(dict(_khe(0, "thu_cap"), ngay_hieu_luc="2023-12-01"), _khe(60), _khe(100), _khe(140)))
+    assert ngoai_bang["da_khai"]["M4"]["VN30-VNMidcap"]["nguon_thu_cap"] is False        # khe ngoài bảng không phải khe của M4
 
 
 def test_M4_ky_khong_co_ngay_giua_hai_khe_bo_het_hang_o_giua_ket_qua_that_su_doi():
@@ -811,8 +888,8 @@ def test_M4_ky_khong_co_ngay_giua_hai_khe_bo_het_hang_o_giua_ket_qua_that_su_doi
 
 
 def _ky_giong_tep_that_nhung_thu_cap_het(ngay_hang):
-    """Hình dạng của tệp thật hôm nay: 0 `hose`, nhiều `thu_cap` có ngày, vài kỳ không tìm được."""
-    return _ky(*[_khe(r, "thu_cap") for r in ngay_hang[:2]], _khe_thieu(), *[_khe(r, "thu_cap") for r in ngay_hang[2:]])
+    """Hình dạng kỳ rà soát mà KHÔNG kỳ nào đếm được: kỳ `thu_cap_du_bao` có ngày, một kỳ không tìm được (từ BƯỚC 310 `thu_cap` đếm)."""
+    return _ky(*[_khe(r, "thu_cap_du_bao") for r in ngay_hang[:2]], _khe_thieu(), *[_khe(r, "thu_cap_du_bao") for r in ngay_hang[2:]])
 
 
 RE_KHONG_BAO = re.compile(r"\*{0,2}M(\d+)\*{0,2}\s+—\s+không báo được vì\s+(\S.*)$", re.M)
@@ -1507,16 +1584,41 @@ def test_tep_ky_that_qua_schema_va_la_cua_BUOC_309(ky_that):
     assert all(e["url"] for e in ky_that["ky"] if e["ngay_hieu_luc"] is not None)
 
 
-def test_tep_ky_that_hom_nay_khong_co_khe_nao_dem_duoc_nen_M4_khong_bao_duoc(ky_that):
-    """Đo 28/11/2026: 0 `hose`, 0 `tinh_theo_luat`, 36 `thu_cap`, 3 `khong_tim_duoc` (lệnh: đếm `nguon_loai` trên tệp). Với luật nguồn
-    chặt của leader, KHÔNG hàng nào của bảng có hai láng giềng đếm được. Lúc tệp đổi (có `hose`), test này đỏ đúng chỗ phải đọc lại."""
+def test_tep_ky_that_ba_dong_du_bao_dung_ba_ngay_va_so_dong_theo_nguon(ky_that):
+    """BƯỚC 310 (người dùng 28/11/2026, phương án (a)): ba kỳ chỉ có bài DỰ BÁO mang `thu_cap_du_bao`; mọi `thu_cap` còn lại đếm.
+    Lệnh: đếm `nguon_loai` trên tệp (đo 01/12/2026: `thu_cap` 33 · `thu_cap_du_bao` 3 · `khong_tim_duoc` 3 · `hose` 0)."""
+    du_bao = [(e["ky_ten"], e["ngay_hieu_luc"]) for e in ky_that["ky"] if e["nguon_loai"] == "thu_cap_du_bao"]
+    assert du_bao == [("2020-Q4", "2020-11-02"), ("2022-Q1", "2022-02-07"), ("2024-Q2", "2024-05-03")]
+    theo_nguon = {n: sum(1 for e in ky_that["ky"] if e["nguon_loai"] == n) for n in M.NGUON_LOAI}
+    assert theo_nguon == {"hose": 0, "thu_cap": 33, "thu_cap_du_bao": 3, "tinh_theo_luat": 0, "khong_tim_duoc": 3}
+    assert len(ky_that["ky"]) == 39 and all(e["url"] for e in ky_that["ky"] if e["nguon_loai"] == "thu_cap_du_bao")
+
+
+def test_tep_ky_that_hom_nay_giu_dung_cac_doan_tinh_tu_ngay_va_ba_dong_du_bao_cung_ba_ky_thieu_cat_bang(ky_that):
+    """Đáp số tính TỪ NGÀY bằng tay, độc lập với `giu_hang`: khe đếm được = `thu_cap` có ngày; ba khe `thu_cap_du_bao` (2020-11-02,
+    2022-02-07, 2024-05-03) là khe có ngày NHƯNG không đếm nên hàng kề chúng bỏ; ba kỳ thiếu (2017-Q4, 2018-Q4, 2021-Q2) cắt bảng.
+    Hàng ĐÚNG ở khe đếm được kẹp giữa hai khe không đếm hay kỳ thiếu vẫn giữ (khoảng cách 0): 2021-02-01 và 2022-05-04."""
     tt = M.tom_tat_khe(ky_that)
-    assert tt["dem_duoc"] == 0 and tt["thieu_ngay"] == 3 and tt["tong"] == 38
+    assert tt == {"tong": 38, "dem_duoc": 32, "thieu_ngay": 3, "khong_dem_theo_luat_nguon": 3}
+    doan = [("2018-01-22", "2018-07-23"), ("2019-02-11", "2020-08-03"), ("2021-02-01", "2021-02-01"),
+            ("2021-08-02", "2021-11-01"), ("2022-05-04", "2024-02-05"), ("2024-08-05", "2026-11-16")]
+    mong = [t for t, d in enumerate(NGAY_DAI) if any(a <= d <= b for a, b in doan)]
     khe = M.khe_hang(NGAY_DAI, ky_that)
-    assert sum(M.giu_hang(t, khe)[0] for t in range(len(NGAY_DAI))) == 0
-    k = _do(ky_that)                            # bảng tổng hợp 2024: 36 `thu_cap` quanh đó đều không đếm
-    assert k["da_khai"]["M4"]["VN30-VNMidcap"]["khong_bao_duoc"]
-    assert RE_KHONG_BAO.search(M.ve_ba_khoi(k))
+    giu = [t for t in range(len(NGAY_DAI)) if M.giu_hang(t, khe)[0]]
+    assert giu == mong and len(giu) > 1000
+    assert all(k.thu_cap for k in khe if k.dem_duoc) and sum(1 for k in khe if not k.dem_duoc) == 3
+
+
+def test_tep_ky_that_tren_bang_tong_hop_M4_bao_duoc_va_mang_nhan_nguon_thu_cap(ky_that):
+    """Bảng tổng hợp 170 hàng từ 2024-01-01: trong cửa sổ có ba khe (2024-02-05 đếm · 2024-05-03 `thu_cap_du_bao` không đếm ·
+    2024-08-05 đếm) nên M4 BÁO được (không còn dòng *không báo được vì*) và mang nhãn *nguồn thứ cấp* với hai khe."""
+    k = _do(ky_that)
+    m4 = k["da_khai"]["M4"]["VN30-VNMidcap"]
+    assert [(x["ngay_hieu_luc"], x["dem_duoc"]) for x in m4["khe"]] == [("2024-02-05", True), ("2024-05-03", False), ("2024-08-05", True)]
+    assert m4["khong_bao_duoc"] is None and m4["mau_nen"]["n_giu"] == 2
+    assert m4["nguon_thu_cap"] is True and m4["so_khe_thu_cap"] == 2
+    van = M.ve_ba_khoi(k)
+    assert not RE_KHONG_BAO.search(van) and "nguồn thứ cấp" in _doan_m4(van)
 
 
 def test_tep_ky_that_neu_moi_ky_co_ngay_la_hose_thi_giu_dung_ba_doan_va_bo_hai_khoang_thieu(ky_that):
@@ -1524,7 +1626,7 @@ def test_tep_ky_that_neu_moi_ky_co_ngay_la_hose_thi_giu_dung_ba_doan_va_bo_hai_k
     trước bảng (2017-Q3) không làm khe. Đáp số tính TỪ NGÀY, độc lập với `giu_hang`."""
     ky = json.loads(json.dumps(ky_that))
     for e in ky["ky"]:
-        if e["ngay_hieu_luc"] is not None and e["nguon_loai"] == "thu_cap":
+        if e["ngay_hieu_luc"] is not None and e["nguon_loai"] in ("thu_cap", "thu_cap_du_bao"):
             e["nguon_loai"] = "hose"
     khe = M.khe_hang(NGAY_DAI, ky)
     doan = [("2018-01-22", "2018-07-23"), ("2019-02-11", "2021-02-01"), ("2021-08-02", "2026-11-16")]
