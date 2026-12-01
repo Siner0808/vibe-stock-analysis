@@ -472,3 +472,121 @@ def test_BUOC_164_that_cham_file_luat():
     assert cham, (files, nguon)
     assert {"docs/LO-TRINH.md", ".claude/skills/quy-trinh-lam-viec/SKILL.md",
             "CLAUDE.md"} <= set(files), files
+
+
+# ── MỘT lượt git cho nhiều BƯỚC (BƯỚC 312) ────────────────────────────────
+#
+# `tests/test_soat_notebooklm.py` từng chạy MỘT lượt `-G` cho MỖI mục
+# `khong_bat_buoc_vi` (88 mục x ~2,6 giây = 230 giây, và dài thêm mỗi BƯỚC).
+# `commit_dua_nhieu_buoc_vao` thay bằng MỘT lượt `git log -p`. Mọi test dưới đây
+# so hai đường trên CÙNG repo: đáp án của đường mới phải GIỐNG HỆT đường cũ.
+# Đường cũ (`commit_dua_buoc_vao`) không bị sửa — nó là thước đo.
+
+def _gom_le(repo, ns, **kw) -> dict:
+    return {n: b.commit_dua_buoc_vao(repo, n, **kw) for n in ns}
+
+
+def test_MOT_LUOT_16_khong_khop_164_cap_ba_khong_tinh_va_lay_commit_CU_NHAT(kho):
+    """Cùng ba bẫy của đường cũ: `16` vs `164` (dấu cách cuối mẫu), tiêu đề cấp ba
+    `###`, và sửa tiêu đề về sau không được dịch commit (lấy commit CŨ NHẤT)."""
+    _ghi(kho, STATE, _tieu_de(164, "vao truoc"), them=True)
+    c164 = _cam(kho, "BUOC 164")
+    _ghi(kho, STATE, "### BƯỚC 77 — cap ba, khong phai muc\n", them=True)
+    _cam(kho, "cap ba")
+    _ghi(kho, STATE, _tieu_de(16, "vao sau"), them=True)
+    c16 = _cam(kho, "BUOC 16")
+    p = kho / STATE
+    p.write_text(p.read_text(encoding="utf-8").replace("vao truoc", "sua tieu de"),
+                 encoding="utf-8", newline="\n")
+    _cam(kho, "sua tieu de 164 ve sau")
+    _ghi(kho, STATE, "## BƯỚC 70-73 — muc gop, khong phai BUOC 70\n", them=True)
+    _cam(kho, "muc gop")
+    ns = [16, 164, 77, 70, 1, 9999]
+    moi = b.commit_dua_nhieu_buoc_vao(kho, ns, neo=_neo(kho))
+    assert moi == _gom_le(kho, ns, neo=_neo(kho)), moi
+    assert moi == {16: c16, 164: c164, 77: None, 70: None, 1: None, 9999: None}, moi
+
+
+def test_MOT_LUOT_tieu_de_BI_XOA_cung_la_dong_doi_nhu_G(kho):
+    """`-G` khớp cả dòng BỚT. Khoảng tìm bắt đầu SAU commit đưa vào thì commit xoá
+    tiêu đề là commit duy nhất khớp — cả hai đường phải cùng trả nó; còn khi khoảng
+    gồm cả commit đưa vào thì commit cũ hơn thắng."""
+    _ghi(kho, STATE, _tieu_de(164, "se bi xoa"), them=True)
+    c_vao = _cam(kho, "BUOC 164")
+    p = kho / STATE
+    p.write_text(p.read_text(encoding="utf-8").replace(_tieu_de(164, "se bi xoa"), ""),
+                 encoding="utf-8", newline="\n")
+    c_xoa = _cam(kho, "xoa tieu de")
+    assert b.commit_dua_buoc_vao(kho, 164, neo=c_vao) == c_xoa
+    assert b.commit_dua_nhieu_buoc_vao(kho, [164], neo=c_vao) == {164: c_xoa}
+    assert b.commit_dua_nhieu_buoc_vao(kho, [164], neo=_neo(kho)) == {164: c_vao}
+
+
+def test_MOT_LUOT_hinh_dang_PR_da_gop_main__BUOC_cua_main_va_cua_PR(su_co):
+    repo, neo, hash_a, _ = su_co
+    _git(repo, "merge", "-q", "--no-ff", "-m", "gop main vao pr", "main")
+    ns = [1, 2, 3]
+    for tren in ("main", "HEAD"):
+        assert b.commit_dua_nhieu_buoc_vao(repo, ns, neo=neo, tren=tren) == \
+            _gom_le(repo, ns, neo=neo, tren=tren), tren
+    assert b.commit_dua_nhieu_buoc_vao(repo, ns, neo=neo, tren="main") == \
+        {1: hash_a, 2: None, 3: None}
+    # không neo (BƯỚC trước TU_BUOC): khoảng tìm chỉ còn là ref
+    assert b.commit_dua_nhieu_buoc_vao(repo, ns, tren="main") == \
+        _gom_le(repo, ns, tren="main")
+
+
+def test_MOT_LUOT_file_cua_cac_buoc_bang_file_cua_buoc_tung_BUOC(su_co):
+    """Cả đường `file_cua_cac_buoc` (một lượt) lẫn từng cặp (file, nguồn), gồm BƯỚC
+    ĐÃ vào gốc (so với cha đầu) và BƯỚC CHƯA vào (cây làm việc so với điểm tách)."""
+    repo, neo, hash_a, _ = su_co
+    _git(repo, "merge", "-q", "--no-ff", "-m", "gop main vao pr", "main")
+    ns = [1, 2, 3]
+    moi = b.file_cua_cac_buoc(repo, ns, neo=neo)
+    assert set(moi) == set(ns), "mot BUOC bi roi khoi ket qua"
+    for n in ns:
+        assert moi[n] == b.file_cua_buoc(repo, n, neo=neo), n
+    assert sorted(moi[1][0]) == FILE_CUA_A and hash_a[:7] in moi[1][1]
+    assert "CLAUDE.md" in moi[2][0] and "CHUA vao" in moi[2][1]
+
+
+def test_MOT_LUOT_van_NO_o_repo_nong_va_neo_la(kho, tmp_path):
+    """Hai chỗ đường cũ phải NỔ (repo nông, neo không phải tổ tiên) thì đường mới
+    cũng nổ, không im lặng trả `{n: None}`."""
+    _ghi(kho, STATE, _tieu_de(164), them=True)
+    _cam(kho)
+    nong = tmp_path / "nong"
+    _git(tmp_path, "clone", "-q", "--depth", "1", kho.resolve().as_uri(), str(nong))
+    with pytest.raises(b.LoiLichSu, match="NONG"):
+        b.file_cua_cac_buoc(nong, [164])
+    _git(kho, "checkout", "-q", "-b", "la")
+    _ghi(kho, "docs/x.md", "la\n")
+    la = _cam(kho)
+    _git(kho, "checkout", "-q", "main")
+    with pytest.raises(b.LoiLichSu, match="neo"):
+        b.commit_dua_nhieu_buoc_vao(kho, [164], neo=la)
+
+
+def test_COMMIT_da_biet_None_nghia_la_CHUA_vao_goc_khong_phai_tu_tim_lai(su_co):
+    """`file_cua_buoc(commit=None)` phán bằng cây làm việc dù BƯỚC có trong lịch sử:
+    `None` là một đáp án, không phải dấu "chưa tìm"."""
+    repo, neo, _, _ = su_co
+    _git(repo, "merge", "-q", "--no-ff", "-m", "gop main vao pr", "main")
+    _, nguon = b.file_cua_buoc(repo, 1, neo=neo, commit=None)
+    assert "CHUA vao" in nguon, nguon
+    _, nguon = b.file_cua_buoc(repo, 1, neo=neo)
+    assert "da vao" in nguon, nguon
+
+
+def test_MOT_LUOT_LICH_SU_THAT_cung_dap_an_voi_tung_BUOC():
+    """Trên lịch sử THẬT của repo (BƯỚC đã vào `main`, kèm một BƯỚC chưa tồn tại):
+    đáp án commit VÀ danh sách file của đường một lượt == đường từng BƯỚC.
+    Đường từng BƯỚC tốn ~2,6 giây mỗi BƯỚC nên chỉ lấy năm BƯỚC rải khắp khoảng."""
+    ns = [164, 200, 250, 309, 9999]
+    neo = b.NEO_LICH_SU
+    goc = b.nhanh_goc(GOC)
+    assert b.commit_dua_nhieu_buoc_vao(GOC, ns, neo=neo, tren=goc) == \
+        _gom_le(GOC, ns, neo=neo, tren=goc)
+    moi = b.file_cua_cac_buoc(GOC, ns, neo=neo)
+    for n in ns:
+        assert moi[n] == b.file_cua_buoc(GOC, n, neo=neo), n

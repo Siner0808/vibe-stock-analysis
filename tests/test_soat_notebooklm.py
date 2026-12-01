@@ -704,11 +704,17 @@ def test_O_KHONG_BAT_BUOC_chi_hop_le_khi_MAY_xac_nhan_BUOC_khong_cham_luat():
     Thứ chứng minh máy chạy là các ca dựng tay bên dưới, đi qua đúng hàm này.
     """
     sys.path.insert(0, str(GOC / "tools"))
-    from buoc_cham_luat import NEO_LICH_SU, file_cua_buoc
-    loi = _chay_gac_o_moi(
-        _so()["soat"],
-        lambda n: file_cua_buoc(GOC, n, neo=NEO_LICH_SU)[0],
-        _moc_chi_hoi())
+    from buoc_cham_luat import NEO_LICH_SU, file_cua_cac_buoc, so_buoc
+    soat = _so()["soat"]
+    # BƯỚC 312: MỘT lượt `git log -p` cho mọi BƯỚC khai ô mới (trước đó một lượt
+    # `-G` cho MỖI BƯỚC = 230 giây, và dài thêm ~2,6 giây mỗi BƯỚC). Cùng câu hỏi
+    # cho từng BƯỚC, cùng `file_luat_bi_cham` phán — tests/test_buoc_cham_luat.py
+    # ::test_MOT_LUOT_*  chứng minh hai đường cho cùng đáp án.
+    ds = sorted({n for ten, d in soat.items()
+                 if isinstance(d, dict) and "khong_bat_buoc_vi" in d
+                 and (n := so_buoc(ten)) is not None and n >= _moc_chi_hoi()})
+    file_cua = file_cua_cac_buoc(GOC, ds, neo=NEO_LICH_SU)
+    loi = _chay_gac_o_moi(soat, lambda n: file_cua[n][0], _moc_chi_hoi())
     assert not loi, "\n".join(loi)
     print("PASS  moi o khong_bat_buoc_vi duoc may git xac nhan")
 

@@ -235,9 +235,26 @@ def chup():
         return json.load(f)
 
 
+GIO_CHUP = "T11:40:00"     # giờ VN lúc chụp JSON thô (ghi_chu của chup: "tai 20/11/2026 ~11:40")
+
+
+def _dong_bang_dong_ho(monkeypatch, chup):
+    """LỖI 209 (BƯỚC 312, 01/12/2026): golden đóng băng DỮ LIỆU ở 20/11/2026 nhưng để ĐỒNG HỒ chạy thật —
+    `data_quality.validate` (mốc `as_of` rỗng) so nến cuối với `today_vn()`, nên 11 ngày sau golden báo STALE
+    ("dữ liệu cũ 11 ngày") và `collect` trả FAILED: 7 test đỏ trên `main` chỉ vì thời gian trôi. Dữ liệu chụp thì
+    đồng hồ phải chụp: `now_vn` (`data_quality.py`, mọi đường đọc 'hôm nay' đi qua nó) trả đúng thời điểm chụp."""
+    import datetime as dt
+
+    import data_quality as dq
+    luc_chup = dt.datetime.fromisoformat(chup["den"] + GIO_CHUP).replace(tzinfo=dq.VN_TZ)
+    monkeypatch.setattr(dq, "now_vn", lambda: luc_chup)
+
+
 def _phat_lai(monkeypatch, chup, them_trung_muon=None):
     """Thay `ngk._http_json` bằng máy chủ GIẢ phát lại JSON thô, lọc theo `from`/`to` của URL như máy chủ thật
-    (không lọc thì kiểm 'trùng ngày' của `dung_khung` chạy trên cả lịch sử cũ ở mọi cửa sổ — kết quả sai do máy đo)."""
+    (không lọc thì kiểm 'trùng ngày' của `dung_khung` chạy trên cả lịch sử cũ ở mọi cửa sổ — kết quả sai do máy đo).
+    Cũng đóng băng đồng hồ ở thời điểm chụp (lỗi 209, xem `_dong_bang_dong_ho`)."""
+    _dong_bang_dong_ho(monkeypatch, chup)
     monkeypatch.setattr(ngk, "NGHI_GIUA_LAN_GOI_GIAY", 0.0)
     dem = []
 
