@@ -29502,7 +29502,7 @@ Leader đã đổi sổ trước khi hỏi, với sự đồng ý của người
 - **LEADER (không phải người dùng), QUYẾT ĐỊNH CỦA LEADER 02/12/2026:** bản kiểm tay phải kéo hàng thô của VNDirect bằng một lời gọi HTTP thẳng (không qua `chuoi_chi_so.lay_chuoi`, vì dùng chung đường với dụng cụ chỉ thử được tính lặp lại, không bắt được lỗi xử lý như dịch ngày hay hiệu chỉnh); lệnh chạy, đọc kiểm tay và dựng lại mốc độc lập (mục B, C).
 - **PHIÊN CON (BƯỚC này):** chạy `--kiem-cua` rồi `--chinh-thuc` đúng MỘT lần; viết khối STATE bằng hàm `ve_ba_khoi` của chính dụng cụ từ JSON; KHÔNG sửa dụng cụ, tiêu chí hay `app.py`; không tự đọc phần kiểm tay thay con người.
 
-**Đánh số:** BƯỚC 311; **không có ĐO mới** (`grep -o '^## ĐO [0-9]*' docs/TIEU-CHI-DOC-TRUOC.md | sed 's/## ĐO //' | sort -n | tail -1` → 39); **không mở lỗi mới** (lỗi kế **211**: `grep -oE "^\| *[0-9]+ " .claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md | tr -d '| ' | sort -n | tail -1` → 210, lỗi 210 thuộc BƯỚC 314). Nhánh `do39/chay-chinh-thuc-311` từ `origin/main` @ `9a6db902b72be82d965a2ecded5e603bff0732bc` (PR #358, BƯỚC 314), cùng cây làm việc `vibe_wt_311` (nhánh này đã ở `62d7bef` rồi được đưa tới `9a6db90` bằng `git merge --ff-only origin/main`).
+**Đánh số:** BƯỚC 311; **không có ĐO mới** (`grep -o '^## ĐO [0-9]*' docs/TIEU-CHI-DOC-TRUOC.md | sed 's/## ĐO //' | sort -n | tail -1` → 39); **mở lỗi 211 ở commit 3** (mục G; `grep -oE "^\| *[0-9]+ " .claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md | tr -d '| ' | sort -n | tail -1` → 210 trước commit 3, lỗi 210 thuộc BƯỚC 314; lỗi kế **212**). Nhánh `do39/chay-chinh-thuc-311` từ `origin/main` @ `9a6db902b72be82d965a2ecded5e603bff0732bc` (PR #358, BƯỚC 314), cùng cây làm việc `vibe_wt_311` (nhánh này đã ở `62d7bef` rồi được đưa tới `9a6db90` bằng `git merge --ff-only origin/main`).
 
 ### A. Lệnh và kết quả (ở thư mục gốc cây làm việc, Python 3.13.14)
 
@@ -29742,9 +29742,42 @@ Người dùng 01/12/2026 *"duyệt cả 3"* (theo đề bài của leader, đư
 
 ### F. Số test · năm cổng · điều CHƯA làm
 
-1. **Số test:** BƯỚC này không thêm test; `docs/moc_so_test.json` KHÔNG đổi (`./.venv/Scripts/python.exe -X utf8 tools/kiem_so_test_khong_giam.py`, đọc ở thân PR). **Năm cổng** `tools/nam_cong.py --tuan-tu` trên commit CUỐI: kết quả ở thân PR (số liệu của một cổng không nằm được trong commit mà nó chạy). **Không mở lỗi mới** (lỗi kế 211).
+1. **Số test:** commit 1 và 2 không thêm test; commit 3 (mục G) thêm **5 test** và `docs/moc_so_test.json` tăng **6626 → 6631** (`./.venv/Scripts/python.exe -X utf8 tools/kiem_so_test_khong_giam.py` trước khi nâng mốc: *"so test TANG 6626 -> 6631"*; nâng bằng `--cap-nhat --ly-do`). **Năm cổng** `tools/nam_cong.py --tuan-tu` trên commit CUỐI: kết quả ở thân PR (số liệu của một cổng không nằm được trong commit mà nó chạy). **Mở lỗi 211** (mục G; lỗi kế 212).
 2. **Phạm vi kiểm tay:** máy kiểm 30 lật (14 của VN30 và 16 của VNMidcap) bằng bảng giá; ba lật cố định của VN30 được leader đọc rồi người dùng đọc; leader dựng lại 14 lật VN30 từ bảng thô. **Không ai** đọc 16 lật VNMidcap ngoài máy, và 14 lật VN100 (M5) không qua đối chứng (iv).
 3. **M4 là nguồn thứ cấp** và có phần mẫu bị bỏ (741 trên 2.313 hàng); ngày đổi rổ chưa đối chiếu thông báo của HOSE; hai tỷ lệ lật (2/9 và 3/12) là số đếm nhỏ, luật cấm phép kiểm.
 4. **Chưa có người đọc bảng thô VNDirect:** leader so 15 giá và dựng lại 14 lật; người dùng đọc ba dòng in và các mức bị phá (theo lời leader).
 5. **Lật cuối của VN30 (2026-11-19)** dựa vào một chênh 0,04 điểm ở phiên trước; dung sai chế độ chỉ số 0,005 điểm giữ nguyên (*Sau khi nhìn*, mục 3).
-6. **Việc kế:** leader soát PR (BƯỚC này ghi một kết luận đo; KHÔNG tự merge trước khi xem; gộp bằng `--merge` vì dòng *Khai ở commit* phải là tổ tiên); BƯỚC 313 = Lát 4 (ô trên `app.py`, chân khối mang con số của ĐO 39 và nhãn *nguồn thứ cấp*; số 313 do leader chốt 02/12/2026). Lỗi kế 211.
+6. **Việc kế:** leader soát PR (BƯỚC này ghi một kết luận đo; KHÔNG tự merge trước khi xem; gộp bằng `--merge` vì dòng *Khai ở commit* phải là tổ tiên); BƯỚC 313 = Lát 4 (ô trên `app.py`, chân khối mang con số của ĐO 39 và nhãn *nguồn thứ cấp*; số 313 do leader chốt 02/12/2026). Lỗi kế 212.
+
+### G. Test chặn lúc có tệp kết quả (commit 3, CHỈ test; lỗi 211)
+
+**Điều xảy ra.** Sau khi `docs/do39-ket-qua.json` vào commit (commit 1), `tools/nam_cong.py --tuan-tu` trên commit chứa tệp: cổng 1 đỏ **9 test**, cổng 4 đỏ **2 file** (`tests/test_do39_duong_mang_that.py` 7 test, `tests/test_mo_ta_dow_hai_chi_so.py` 2 test). Nguyên nhân: hai file test (BƯỚC 309 và 314) khoá "tệp chưa có" như BẤT BIẾN (`assert not DUONG_THAT.exists()`; và các test đầu-cuối chạy dòng lệnh thật không ghim `Path.exists`, nên cửa 6a của `--chinh-thuc` từ chối ở trạng thái thật), trong khi trạng thái ấy được kế hoạch cho kết thúc ở BƯỚC 311; đề bài BƯỚC 311 của leader cũng không liệt kê các test ấy. Cả hai phía thiếu: gác không biết nó có hạn, đề bài không biết có gác. Phân lớp `gac-hong`, sống 4 ngày (309 → 02/12) (`docs/loi-phan-lop.json`; bảng `loi-da-mac.md` dòng 211).
+
+**QUYẾT ĐỊNH CỦA LEADER (02/12/2026):** sửa ở commit 3 của PR này, CHỈ test; KHÔNG đụng `tools/mo_ta_dow_hai_chi_so.py`, `docs/TIEU-CHI-DOC-TRUOC.md`, `app.py`; tệp kết quả không đổi một byte. Không hỏi sổ tay mới (không chạm file luật; mục BƯỚC 311 ở `docs/soat-notebooklm.json` đã có một câu hỏi thật).
+
+**Sửa (cả hai file test; lệnh: `git diff 6ea306a -- tests/`):**
+1. "Phải chưa có" thành **băm GHIM**: `sha256(docs/do39-ket-qua.json) == bbafc5f886e5a0ef6cf313a6119bfb67d2737101d0e6dc522fd60c089f14154f` (quy `\r\n` về `\n` trước khi băm, để `core.autocrlf` không làm đỏ giả). Đổi, xoá hay thay tệp, do test hay do người, đều đỏ. Giữ lời hứa cũ: không test nào ghi đường thật. Hằng ở HAI file (mỗi file chạy được một mình, cổng 4); một test giữ hai bản giống nhau.
+2. Tiến trình con đầu-cuối (BƯỚC 314) nhận thêm một đối số chế độ. `ghim_chua_co`: thay `pathlib.Path.exists` chỉ cho ĐÚNG đường kết quả thật (so sau `realpath`), đường nào khác nguyên. Ngay trong tiến trình con, một phép thăm dò ghi vào tóm tắt: đường thật qua `os.path.exists` = có, qua `Path.exists` = không (ghim chạy), một tệp khác có thật = có, một đường không tồn tại = không, thư mục gốc = có. Test `..._ghim_exists_la_HEP_...` đọc phép thăm dò.
+3. **Một test mới cho "chỉ một lượt"** (`..._mot_luot_duy_nhat_khi_tep_ket_qua_da_co_...`): chế độ `khong_ghim`, mạng và git giả ở tầng thấp như cũ, KHÔNG ghim `Path.exists`. `--chinh-thuc` phải thoát **3**, nói *"da co o cay lam viec (mot lan, khong chay lai)"*, **không một lời gọi mạng** (và không một lần nghỉ), **không ghi gì**; `--kiem-cua` cũng thoát 3.
+4. Ba test nhỏ: băm đúng bản đã ghim; băm quy CRLF về LF; hằng giống nhau ở hai file.
+5. Dòng tự khai cuối bảng lỗi: *một trăm tám mươi chín* thành *một trăm chín mươi* (`./.venv/Scripts/python.exe -X utf8 tools/doc_bang_loi.py` → 106/190; dòng 211 là ⚠️ nên số máy chặn được giữ 106). Thiếu việc này thì `tests/test_bang_loi_do_duoc.py` đỏ 4 test (đã thấy đỏ trước khi sửa).
+
+**Đục (mỗi lần đổi đúng một chỗ, chạy test liên quan, hoàn tra từng byte; lệnh: `../vibe_preview/.venv/Scripts/python.exe -X utf8 ../vibe_logs_311/dot_bien_311.py`):**
+
+| # | Đột biến (một chỗ) | Đỏ | Vì sao đỏ |
+|---|---|---|---|
+| 1 | file đầu-cuối: khôi phục `assert not DUONG_THAT.exists()` ở test rào pytest | 1 | tệp có thật |
+| 2 | file đầu-cuối: đổi 1 ký tự của băm ghim | 4 | băm lệch (test rào pytest, test file không ghi tệp thật, test băm đã ghim, test hằng giống nhau) |
+| 3 | file `test_mo_ta_dow_hai_chi_so.py`: đổi 1 ký tự của băm ghim | 2 + 1 | hai test của file ấy (chạy thử, cuối cùng) + test hằng giống nhau ở file kia |
+| 4 | tệp kết quả thật thêm 1 byte (hoàn tra, sha `bbafc5f8` đúng sau đó) | 4 | băm lệch, ở cả hai file (2 + 2) |
+| 5 | file đầu-cuối: bỏ ghim `Path.exists` (`if False:`) | 6 | cửa 6a từ chối ở trạng thái thật: năm test đầu-cuối + phép thăm dò |
+| 6 | file đầu-cuối: ghim RỘNG (mọi đường báo "chưa có") | 1 | chỉ test thăm dò, đúng lý do: *"ghim KHÔNG được làm đường khác báo 'chưa có'"* (các test khác vẫn xanh, nên chỉ nó canh độ hẹp) |
+| 7 | file đầu-cuối: test "một lượt" chạy nhầm chế độ có ghim | 1 | chế độ không phải `khong_ghim` |
+| 8 | DỤNG CỤ (tạm): bỏ cửa 6a (`co = False`) | 1 | còn dòng `duong.exists()` ở `chay_chinh_thuc` nên vẫn thoát 3, nhưng SAU lời gọi mạng: *"từ chối TRƯỚC mọi lời gọi mạng"* đỏ |
+| 9 | DỤNG CỤ (tạm): bỏ cửa 6a VÀ dòng `duong.exists()` | 1 | lượt chạy đi hết, mã thoát 0 và ghi tệp thay vì thoát 3 |
+
+Chín đột biến, chín đỏ, mỗi cái vì lý do riêng. Mọi đột biến hoàn tra từng byte (kiểm bằng `git status` và `git diff -- tools/`); hai đột biến lên dụng cụ (8, 9) chỉ là TẠM, dụng cụ không đổi trong commit nào.
+
+**Số test:** 5 test mới (6626 → 6631). `git diff 6ea306a -- tools/ docs/TIEU-CHI-DOC-TRUOC.md app.py docs/do39-ket-qua.json` rỗng.
+
+**Điều chưa làm:** không có máy nào bắt "một gác khoá một trạng thái mà kế hoạch định kết thúc" (lỗi 211, dòng bảng: kỷ luật). Băm ghim biến tệp kết quả thành bất biến thật: sau này muốn sửa tệp ấy (ví dụ một BƯỚC sửa sai) phải đổi băm ở hai file test CÙNG COMMIT, có lý do ở STATE.
