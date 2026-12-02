@@ -14,7 +14,8 @@ Hàm của khối được CHẠY THẬT bằng cách trích từ `app.py` bằn
 công thức sang test, không nhập `app.py` (nó là kịch bản Streamlit). Mạng được thay ở ĐÚNG chỗ app đi qua
 (`nguon_gia_cong_khai._http_json`, vì app truyền `http=None`), nên 8a chạy qua đường rơi nguồn thật của `chuoi_chi_so`.
 
-CHƯA CÓ gác cho nhánh "lịch giao dịch chưa phủ ngày" (`CHUA_BIET`, từ 01/01/2027): người dùng chưa trả lời câu hỏi ấy.
+`CHUA_BIET` (lịch giao dịch chỉ phủ 2026; từ 01/01/2027 nó không phủ ngày): người dùng 02/12/2026 chọn *"Vẫn hiện, kèm dòng
+cảnh báo (Recommended)"*, tức ô vẫn hiện nhãn và thêm một dòng nhỏ; gác ở `test_lich_chua_phu_ngay_*`.
 """
 from __future__ import annotations
 
@@ -480,6 +481,33 @@ def test_ngoai_le_bat_ngo_thanh_khong_doc_duoc_chu_khong_lam_hong_trang(monkeypa
     assert kq["ok"] is False and kq["tieu_de"] == "Không đọc được" and "RuntimeError" in kq["mo_ta"] and kq["lat"] == ()
 
 
+# ── 5b. lịch không phủ ngày (CHUA_BIET): người dùng chọn "Vẫn hiện, kèm dòng cảnh báo" ─────────────────────
+CANH_BAO_LICH = "chưa đối chiếu được độ tươi: lịch giao dịch chưa phủ ngày này"
+
+
+def test_lich_chua_phu_ngay_van_hien_nhan_va_them_mot_dong_canh_bao(monkeypatch):
+    sau_2026 = datetime(2027, 1, 5, 16, 0)
+    assert LG.chan_doan("2027-01-04", "2027-01-05")[0] == LG.CHUA_BIET, "ca dựng phải nằm NGOÀI phạm vi lịch"
+    a, b = _df("2027-01-05", 0, 0.5), _df("2027-01-05", 3, 0.7, 1.1)
+    _gia_lay(monkeypatch, a, b)
+    kq = _tinh(sau_2026)
+    ngay_idx = [x.strftime("%Y-%m-%d") for x in a["time"]]
+    nhan = D.hien_thi(D.trang_thai_cap_tai(D.ghep_cap(_lat_ngay(a), _lat_ngay(b), 21, ngay=ngay_idx), len(ngay_idx) - 1),
+                      "VN30", "VNMidcap")
+    assert kq["ok"] is True and kq["tieu_de"] == nhan.tieu_de and kq["tieu_de"] != "Không đọc được"
+    assert kq["phu"] == (nhan.mo_ta, CANH_BAO_LICH)
+    assert CANH_BAO_LICH in kq["dong"] and kq["dong"].index(CANH_BAO_LICH) == 2 and kq["dong"][-2:] == kq["lat"]
+
+
+def test_lich_co_phu_ngay_thi_khong_co_dong_canh_bao(monkeypatch):
+    _gia_lay(monkeypatch, _df("2026-12-02", 0, 0.5), _df("2026-12-02", 3, 0.7, 1.1))
+    kq = _tinh()
+    assert LG.chan_doan("2026-12-02", "2026-12-02")[0] == LG.OK
+    assert CANH_BAO_LICH not in kq["dong"] and all(CANH_BAO_LICH not in p for p in kq["phu"])
+    ns = _nap_khoi()
+    assert ns["_D2_CANH_BAO_LICH"] == CANH_BAO_LICH
+
+
 # ── 6. ca đọc được: trạng thái, ngày lật gần nhất, cửa sổ 21 ───────────────────────────────────────────
 def _lat_ngay(df: pd.DataFrame):
     return D.lat_tu_cau_truc(C.doc_cau_truc(df, la_chi_so=True))
@@ -618,6 +646,10 @@ def test_chuoi_sinh_ra_o_moi_nhanh_khong_hua_du_bao(monkeypatch):
     _gia_lay(monkeypatch, None, b)
     kq = ns["_d2_tinh"]()
     chuoi += [kq["tieu_de"], kq["mo_ta"]]
+    ns_2027 = _nap_khoi(datetime(2027, 1, 5, 16, 0))
+    _gia_lay(monkeypatch, _df("2027-01-05", 0, 0.5), _df("2027-01-05", 3, 0.7, 1.1))
+    kq = ns_2027["_d2_tinh"]()
+    chuoi += [kq["tieu_de"], kq["mo_ta"], *kq["phu"], *kq["dong"], *kq["lat"]]
     assert len(chuoi) > 30
     assert _vi_pham(chuoi, (DUOI_CHAN,)) == []
     assert [s for s in chuoi if re.search(r"(?<![\w-])[a-z][a-z0-9]*_[a-z0-9_]+(?![\w-])", s)] == [], "định danh nội bộ lộ ra"

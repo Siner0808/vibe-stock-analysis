@@ -1616,6 +1616,7 @@ _D2_NGAY_CHAY = "02/12/2026"
 _D2_DUOI_CHAN = "Chỉ mô tả quá khứ, không dự báo."
 _D2_TEN = ("VN30", "VNMidcap")
 _D2_TIEN_TO = "Không đọc được: "
+_D2_CANH_BAO_LICH = "chưa đối chiếu được độ tươi: lịch giao dịch chưa phủ ngày này"
 _D2_GOI_Y = "Hai chỉ số cùng đảo chiều swing hay không (xấp xỉ). Ô mô tả, không vào điểm, kế hoạch hay lệnh."
 
 
@@ -1702,9 +1703,11 @@ def _d2_doc(bay_gio):
     if hong:                                                                     # 8a
         return _d2_khong_doc_duoc("; ".join(t.removeprefix(_D2_TIEN_TO) for t in hong))
     dung = []
+    lich_chua_phu = False
     for r in chuoi:                                                              # 8c, TỪNG chuỗi; lịch sai thì thua mọi thứ
         cuoi = r.df["time"].iloc[-1]
         tt_lich, _ = _lgd.chan_doan(cuoi, den)
+        lich_chua_phu = lich_chua_phu or tt_lich == _lgd.CHUA_BIET              # người dùng 02/12/2026: vẫn hiện, kèm một dòng
         if tt_lich == _lgd.BANG_SAI:
             return _d2_khong_doc_duoc(f"lịch giao dịch mâu thuẫn dữ liệu ở {_d2_ngay(cuoi)}")
         if tt_lich == _lgd.NGUON_DUNG:
@@ -1719,9 +1722,10 @@ def _d2_doc(bay_gio):
     tt = _d2.trang_thai_cap_tai(doan, len(ngay) - 1)
     ht = _d2.hien_thi(tt, _D2_TEN[0], _D2_TEN[1])
     lat = (_d2_dong_lat(_D2_TEN[0], lat_a), _d2_dong_lat(_D2_TEN[1], lat_b))
-    phu = (ht.mo_ta,) + ((cap.ghi_chu,) if cap.ghi_chu else ())
+    canh_bao = (_D2_CANH_BAO_LICH,) if lich_chua_phu else ()
+    phu = (ht.mo_ta,) + canh_bao + ((cap.ghi_chu,) if cap.ghi_chu else ())
     return {"ok": True, "tieu_de": ht.tieu_de, "mo_ta": ht.mo_ta, "ly_do": None, "lop": _d2_lop(tt.gia_tri, tt.chieu),
-            "phu": phu, "dong": (f"{ht.tieu_de} — {ht.mo_ta}", f"đọc tới {_d2_ngay(ngay[-1])}") + lat, "lat": lat,
+            "phu": phu, "dong": (f"{ht.tieu_de} — {ht.mo_ta}", f"đọc tới {_d2_ngay(ngay[-1])}") + canh_bao + lat, "lat": lat,
             "den_ngay": ngay[-1]}
 
 
