@@ -29418,3 +29418,76 @@ Mỗi mục dưới đây đổi SỐ ĐẾM hay SỐ IN RA của ĐO 39 so vớ
 4. **Bốn nguồn cũ `@f46a910` của sổ tay vẫn còn (bỏ chọn, không xoá)**: xoá cần người dùng đồng ý riêng; nếu chúng bị chọn lại ở phiên sau, câu trả lời có thể lẫn hai đời.
 5. **Các điều LEADER/PHIÊN CON** (S4, S5, 19 định nghĩa) người dùng chưa đọc từng điều; khối sửa nói thẳng và nêu đó là chỗ để chỉnh TRƯỚC BƯỚC 311.
 6. **Việc kế:** leader soát PR và hỏi người dùng (a) xoá bốn nguồn cũ của sổ tay, (b) có muốn đọc các điều LEADER/PHIÊN CON trước BƯỚC 311 không; thứ tự: merge PR #356 → `--kiem-cua` phải CỬA MỞ → BƯỚC 311 = lượt chạy chính thức ĐO 39 (MỘT lượt) → BƯỚC 313 = Lát 4 (ô trên `app.py`; số 313 do leader chốt 02/12/2026). Lỗi kế 210.
+
+## BƯỚC 314 — ĐO 39: SỬA ĐƯỜNG MẠNG CỦA DỤNG CỤ (`http=None` PHẢI LÀ "MẠNG THẬT"), BẢN SỬA CÔNG CỤ SAU KHI KÝ, TRƯỚC KHI THẤY SỐ; LỖI 210 (02/12/2026)
+
+**Mốc:** B7
+
+**Nhãn: bản sửa công cụ sau khi ký, trước khi thấy số.** Không đổi tiêu chí (`docs/TIEU-CHI-DOC-TRUOC.md` không đụng), không đổi phép đo, hằng số, ngưỡng, định dạng đầu ra hay tên file. Chỉ đổi MỘT dòng ở đường gọi mạng của dụng cụ. Lượt chạy chính thức vẫn là BƯỚC 311, MỘT lần, sau khi PR này vào `main`.
+
+### A. Sự cố (nguyên văn) — lượt chính thức ĐO 39 ngày 02/12/2026 nổ trước mọi con số
+
+- **Lệnh:** `../vibe_preview/.venv/Scripts/python.exe -X utf8 tools/mo_ta_dow_hai_chi_so.py --chinh-thuc`, chạy ở worktree BƯỚC 311 trên `origin/main` `62d7bef8e3fca723fb18fc5e08ff0f8c29d1acad`, sau khi `--kiem-cua` đã trả "CỬA MỞ".
+- **Kết quả:** mã thoát **1**, MỘT traceback, không dòng nào khác; log `C:/Users/cuong/Vibe_Stock_Analysis/vibe_logs_311/chay_chinh_thuc.log` **1401 byte**. `docs/do39-ket-qua.json` KHÔNG được ghi.
+- **Khung cuối của traceback:** `File ".../tools/mo_ta_dow_hai_chi_so.py", line 829, in bao` → `return http(url, accept)` → `TypeError: 'NoneType' object is not callable`. Chuỗi gọi: `main` (`:979`) → `chay_chinh_thuc` (`:848`, `iboard = CC.lay_chuoi("VN30", ..., http=http_chi_nguon(http, ng.NGUON_IBOARD), ...)`) → `chuoi_chi_so.lay_chuoi` (`:152`) → `nguon_gia_cong_khai.lay_ohlcv` (`:427`) → `_goi_co_thu_lai` (`:290`) → `bao` (`:829`).
+- **Gốc:** `chay_chinh_thuc` truyền `http=None` ("dùng mạng thật"). Dòng 846 (`CC.lay_ba_chuoi(..., http=http)`) sống vì `nguon_gia_cong_khai.lay_ohlcv` có `http = http or _http_json` (`:410`) — traceback cho thấy lượt kéo ba chuỗi VNDirect ĐÃ chạy qua dòng ấy rồi mới nổ ở dòng 848, nhưng chưa một phép đo nào chạy và chưa một con số nào được in. `http_chi_nguon(None, ...)` thì bọc `None` mà không có đường lui tương đương, nên `bao` gọi `None(url, accept)`.
+- **Vì sao 207 + 13 test không thấy:** mọi test TIÊM `http` và `git` giả, và rào pytest ở `chay_chinh_thuc` (`if "pytest" in sys.modules and (git is git_that or http is None): raise CongTu`) từ chối `http is None`; nên nhánh mặc định của dòng lệnh thật chưa bao giờ chạy trong test nào (lỗi 210, `.claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md`).
+
+### B. Người dùng và quyết định
+
+- **NGƯỜI DÙNG, 02/12/2026**, câu "lượt này có tính là MỘT lượt chạy không?" → *"Không tính (Recommended)"*. Chữ của lựa chọn: không ai thấy con số nào, như mã thoát 3; ghi sự cố nguyên văn vào STATE, sửa công cụ, rồi chạy lệnh chính thức đúng MỘT lần.
+- **NGƯỜI DÙNG, 02/12/2026**, câu "sửa thế nào?" → *"BƯỚC 314 sửa đường mạng (Recommended)"*. Chữ của lựa chọn: chỉ sửa đường gọi mạng, không sửa cách đo; thêm test chạy cả đường lệnh thật với mạng bị thay ở tầng thấp nhất (không phải `http` tiêm vào) để mọi nhánh mặc định chạy; thêm đột biến; ghi là *"bản sửa công cụ sau khi ký, trước khi thấy số"*; hỏi sổ tay thật; rồi BƯỚC 311 chạy đúng MỘT lần.
+- **QUYẾT ĐỊNH CỦA LEADER (02/12/2026, vòng grilling của BƯỚC này, ủy quyền 22/11/2026):** (Q1) rào pytest GIỮ NGUYÊN từng chữ; test đầu-cuối chạy một TIẾN TRÌNH CON `python -I` (không `pytest` trong `sys.modules`; tự đặt đường nhập vì `-I` bỏ `PYTHONPATH`), và PHẢI chứng minh cửa `kiem_cong` chạy thật bằng git giả (đủ "CỬA MỞ"). (Q2) dữ liệu của test là **TỔNG HỢP ngay từ đầu: KHÔNG kéo và KHÔNG ghi lại dữ liệu VNDirect hay iBoard thật trước lượt chạy chính thức duy nhất** — nêu rõ ở đây theo lệnh của leader. (Q3) làm mã + test + sổ + đột biến trước, đưa leader tệp JS cho sổ tay sớm, mở PR SAU khi câu trả lời nguyên văn đã vào sổ.
+
+### C. Mọi chỗ một mặc định (`None` hay `*_that`) chạm một callee cần thứ khác — đường `main()` → `chay_chinh_thuc` → ghi file kết quả (số dòng ở `origin/main` `62d7bef`, trước bản sửa)
+
+| tham số | mặc định ở | đi tới | đã chạy qua nhánh mặc định trong test cũ? | kết quả rà |
+|---|---|---|---|---|
+| `http` | `chay_chinh_thuc` `:837` (`None`) | `CC.lay_ba_chuoi(http=http)` `:846` → `lay_ohlcv` `:410` (`http or _http_json`) | không (rào `:841` chặn) | ĐÚNG |
+| `http` | cùng tham số | `http_chi_nguon(http, ...)` `:848` → `bao` `:829` `http(url, accept)` | không | **LỖI 210: gọi `None(...)`** — sửa ở `:821` |
+| `git` | `chay_chinh_thuc` `:837`, `kiem_cong` `:171`, `main` `:973` (`kw.get("git", git_that)`) | `kiem_cong` `:171-:221` → `git_that` `:145` (`subprocess.run(["git", ...], cwd=GOC)`) | không | ĐÚNG (chạy ở test mới qua `subprocess.run` giả) |
+| `ngu` | `chay_chinh_thuc` `:837` (`None`) | `lay_ba_chuoi(ngu=ngu)` `:846`, `lay_chuoi(ngu=ngu)` `:848` → `lay_ohlcv` `:411` (`ngu or time.sleep`) | không | ĐÚNG (test mới đếm lời gọi `time.sleep` > 0) |
+| `nghi` | `chay_chinh_thuc` `:837` (`None`) | `:846`, `:848` → `lay_ohlcv` `:409` (`NGHI_GIUA_LAN_GOI_GIAY if nghi is None`) | không | ĐÚNG |
+| `dong_ho` | `:846` truyền `dong_ho=None` cứng; `:848` không truyền | `lay_chuoi(dong_ho=None)` → `lay_ohlcv` `:412` (`dong_ho or time.monotonic`) | không | ĐÚNG |
+| `bay_gio` | `chay_chinh_thuc` `:837` (`None`) | `:844` `data_quality.now_vn()` | không | ĐÚNG |
+| `ky` | `chay_chinh_thuc` `:837` (`None`) | `:849` `_doc_ky()` (`:833`, đọc `docs/ngay-ra-soat-ro-hose.json` thật) | không | ĐÚNG (test mới đọc tệp ấy thật) |
+| `van_ban_cay` | `kiem_cong` `:171` (`None`) | `:186-:188` đọc `docs/TIEU-CHI-DOC-TRUOC.md` ở cây làm việc | không | ĐÚNG |
+| `ton_tai_cay` | `kiem_cong` `:171` (`None`) | `:203` `DUONG_KET_QUA.exists()` | không | ĐÚNG |
+| đường ghi | `DUONG_KET_QUA` `:77` | `:853` `duong.exists()` và `:856` `va_an_toan.ghi(duong, ...)` | không | ĐÚNG (test mới thay `va_an_toan.ghi` ở tầng thấp, kiểm đường NHẮM trúng `docs/do39-ket-qua.json` mà không ghi nó) |
+
+Phép quét `grep -ln "http=None" tools/*.py *.py` (chạy ở worktree BƯỚC 314) chỉ thấy `tools/mo_ta_dow_hai_chi_so.py` và `nguon_gia_cong_khai.py`; dụng cụ chính thức nào khác không có đường mặc định này.
+
+### D. Sửa (một dòng thật, hai dòng chú thích)
+
+`tools/mo_ta_dow_hai_chi_so.py::http_chi_nguon`: thêm `http = ng._http_json if http is None else http` ngay sau dòng `tien_to = ...` (cùng đường lui `lay_ohlcv` dùng). `git diff --stat` của dụng cụ: **3 dòng thêm, 0 xoá** (một dòng mã, hai dòng chú thích). Không đổi hằng số, phép đo, ngưỡng, định dạng đầu ra, tên file, hay `docs/TIEU-CHI-DOC-TRUOC.md`. Rào pytest ở `chay_chinh_thuc` không đổi một chữ.
+
+### E. Test đầu-cuối và đột biến
+
+- **Test mới:** `tests/test_do39_duong_mang_that.py`, **15 test** (`PY -X utf8 -m pytest tests/test_do39_duong_mang_that.py -q -p no:cacheprovider` → `15 passed in 16.76s`; lượt đầu, mỗi ngày làm việc một nến từ 2017-08-24 tới 2026-12-02 = 2420 hàng (`len(pd.bdate_range('2017-08-24', date(2026,12,2)))`), `15 passed in 328.77s` — lõi đo tốn ~5 phút nên dữ liệu tổng hợp được thưa hoá, cứ 5 ngày làm việc một nến, giữ nến đầu và nến cuối).
+  - Hai nhóm ở tiến trình cha: hàm bọc `http_chi_nguon` (`None` → `_http_json` thật của nguồn giá; URL không phải iBoard → `NguonGiaLoi` CỨNG, không `_LoiTam`, không `http` nào được gọi) và rào pytest (ba test: `http` None bị chặn TRƯỚC cửa nên `git` giả không được gọi lần nào; `git_that` bị chặn kể cả khi `subprocess.run` bị thay; `main` không tiêm thì thoát 3).
+  - Nhóm đầu-cuối (tiến trình con `python -I`, `runpy.run_path(..., run_name="__main__")`, hai lần: `--kiem-cua` rồi `--chinh-thuc`, KHÔNG tiêm tham số nào): thay Ở TẦNG THẤP NHẤT `requests.get` (cái `ng._http_json` thật gọi, giữ nguyên xử lý mã trạng thái và tiêu đề), `subprocess.run` (cái `git_that` gọi), `time.sleep`, `va_an_toan.ghi`; chặn thêm `socket.socket.connect`/`getaddrinfo`/`create_connection` làm lưới an toàn. Khẳng định: tiến trình con thật sự không có `pytest`; `--kiem-cua` thoát 0 in "CỬA MỞ"; `--chinh-thuc` thoát 0, không traceback, in "Đã ghi docs/do39-ket-qua.json"; kết quả mang `ban_dau.git == {head: "a"*40, origin_main: "b"*40}` (chỉ `kiem_cong` dựng được giấy phép ấy) và chuỗi lệnh git của hai lượt GIỐNG NHAU (fetch, show, merge-base, `len(FILE_GHIM)` diff và `len(FILE_GHIM)+1` cat-file, hai rev-parse); mạng: đúng VNDirect `VN100`·`VN30`·`VNMID` mỗi mã một lần, iBoard `VN30` một lần, tổng 4 lời gọi, tiêu đề `User-Agent` đúng `ng.USER_AGENT`, `time.sleep` được gọi > 0 lần; file kết quả chỉ vào thư mục tạm, đường NHẮM đúng `docs/do39-ket-qua.json` và file ấy KHÔNG có ở repo sau test.
+- **Đột biến** (`va_an_toan.dot_bien`, hoàn tra từng byte; lệnh con chạy ngoài repo ở thư mục nháp của phiên): **7/7 đỏ** — (a) bỏ dòng sửa (dựng lại lỗi thật: `TypeError: 'NoneType' object is not callable` ở `:832`, đỏ cả test đơn vị lẫn năm test đầu-cuối) · (b) bọc nhầm `NGUON_VNDIRECT` thay `NGUON_IBOARD` ở `:848` (đỏ ở test số lời gọi mạng, "VNDirect ... đúng MỘT lần mỗi chuỗi") · (c) hàm bọc cho qua URL khác (`if False and not url.startswith(tien_to)`; đỏ ở test đơn vị VÀ ở test đầu-cuối) · (d) tắt cả rào pytest · (e) rào mất vế `http is None` · (f) rào mất vế `git is git_that` · (g) thay dòng sửa bằng hàm giả trả `{}`. Lượt đầu 7/7 đỏ; mỗi phát được kiểm là đỏ ĐÚNG VÌ LÝ DO của nó (đọc tên test đỏ đầu tiên), không phải vì một lỗi nhập. Phát (d) chạy CHỈ trên file test mới, không trên file test cũ, vì file cũ gọi `chay_chinh_thuc()` trần và với rào tắt sẽ chạm `git` thật.
+- **Điều CHƯA phủ:** dữ liệu là tổng hợp, nên test chứng minh DÂY NỐI và các nhánh mặc định, không chứng minh gì về nội dung VNDirect/iBoard thật (đúng ý của Q2).
+
+### F. Sổ tay NotebookLM (Quy tắc 3) — hỏi thật vì BƯỚC đổi dụng cụ ghim của một ĐO đã ký
+
+Leader đã đổi sổ trước khi hỏi, với sự đồng ý của người dùng 02/12/2026 (*"Xoá nhật ký + thay TIEU-CHI (Recommended)"*): thêm `TIEU-CHI-DOC-TRUOC.md @62d7bef`, xoá bản `@e72d093`, xoá nhật ký chat. Câu hỏi: dụng cụ ĐO 39 có được sửa SAU khi ký và TRƯỚC khi thấy số không, nếu chỉ đổi đường gọi mạng; một lượt nổ trước mọi số có tính là lượt chạy duy nhất không; khối `### SỬA ĐO` có áp dụng không. **Trả lời ÂM** (không chỗ nào mâu thuẫn; băm trang `bbf47b35a88390ccd2a913eccce890913b43dbfac4ec32cbd181a01d5f5d8403`, 2825 đơn vị UTF-16). Mục `BƯỚC 314` của `docs/soat-notebooklm.json` mang tự kiểm của tôi; tóm lại:
+- Điều (a) *"ĐO 39 không ghim băm blob của dụng cụ"*: ĐÚNG (mọi dòng nhắc băm trong thân ĐO 39 là băm DỮ LIỆU hay ĐẦU RA; blob chỉ ở ĐO 36).
+- Điều (b) cửa điều 4 chỉ đòi dụng cụ BẰNG `origin/main`: ĐÚNG (đọc mã `kiem_cong`), nên bản sửa phải VÀO `main` rồi mới chạy.
+- Điều (c) khối `### SỬA ĐO` chỉ cho VĂN BẢN tiêu chí: ĐÚNG theo dòng 27 của `docs/TIEU-CHI-DOC-TRUOC.md`.
+- Điều (d) *"không tài liệu nào bảo lượt nổ trước số tính là lượt duy nhất"*: không tìm thấy câu nào nói ngược, NHƯNG thân ĐO 39 có câu **sổ tay không trích**: *"Một lượt chạy: MỘT lần ở Lát 3, sau khi ký ... Không chạy lại, không đổi tham số, không thêm ô sau khi thấy số."* Đọc theo cú pháp thì "sau khi thấy số" phủ cả ba vế (và chưa ai thấy số nào), nhưng nó mơ hồ; điều gỡ mơ hồ là quyết định của người dùng 02/12/2026 ở mục B, và `kiem_cong` điều 6 chỉ chặn khi `docs/do39-ket-qua.json` ĐÃ có.
+- Điều (e) hai "tiền lệ" mà sổ tay nêu (BƯỚC 289, BƯỚC 296) **không đỡ được** kết luận: BƯỚC 289 là một lượt hiệu chuẩn tôi dừng tay (không phải lượt chính thức của một ĐO đã ký) và BƯỚC 296 chạy tiếp một dòng hạt bằng `--tiep-tuc` mà chính ĐO 37 cho phép. Chỗ dựa thật của kết luận là mã cửa và lời người dùng ở mục B. **Không dựa vào hai tiền lệ ấy.**
+- Nguồn cũ hơn `main`: `STATE.md @e72d093 phan8/8` không có BƯỚC 310–312 và `HANDOFF.md @e72d093` không có các khối 🧭 sau đó. Tôi tự `grep` các đoạn ấy (STATE BƯỚC 310 mục B·C·F, khối 🧭 BƯỚC 310·312 của `docs/HANDOFF.md`): không câu nào nói dụng cụ không được sửa trước lượt chạy hay lượt nổ trước số tính là lượt duy nhất; BƯỚC 310 mục C ghi *"Tệp dụng cụ nằm trong `FILE_GHIM` ... sau khi PR vào `main` hai tệp ấy bằng nhau do cấu tạo"*, đúng với đường sửa ở đây.
+
+### G. Điều thấy / giả thuyết đã bác
+
+1. **Giả thuyết "nổ vì dữ liệu thật" bị bác:** traceback nằm ở lời gọi `bao` với `http` là `None`, không phải ở một phản hồi; và dòng 846 đã chạy qua mạng thật rồi.
+2. **Lỗi 210 thuộc lớp `gac-hong`:** *"gác bị hỏng: canh sai chỗ, mù với ca của nó"* (`docs/loi-phan-lop.json`: `song_ngay` 4 — `a66a992` 28/11/2026 → phát hiện 02/12/2026; nguồn `git`); cột "máy chặn?" là ⚠️ vì gác chỉ phủ MỘT dụng cụ.
+3. Mốc `docs/moc_so_test.json`: 6611 → 6626 (+15; lệnh `PY tools/kiem_so_test_khong_giam.py --cap-nhat --ly-do ...`).
+
+### H. Điều CHƯA làm / chưa kiểm
+
+1. **Chưa chạy `--chinh-thuc`** (BƯỚC 311, MỘT lần, sau khi PR này vào `main`). Cũng KHÔNG kéo hay ghi lại dữ liệu VNDirect/iBoard thật để thử.
+2. `--kiem-cua` ở worktree này sẽ báo CỬA TỪ CHỐI (dụng cụ khác `origin/main`: điều 4b): đúng thiết kế, hết sau khi PR vào `main`.
+3. Cổng 5 năm cổng: chạy ở commit cuối, kết quả ở thân PR.
+4. **Việc kế:** leader soát PR (không tự merge: dụng cụ của ĐO đã ký) → merge → `--kiem-cua` phải CỬA MỞ → BƯỚC 311 chạy `--chinh-thuc` đúng MỘT lần. Lỗi kế 211.

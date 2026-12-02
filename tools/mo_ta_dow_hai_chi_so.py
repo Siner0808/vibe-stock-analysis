@@ -822,6 +822,9 @@ def http_chi_nguon(http, nguon):
     """Bọc `http` để CHỈ cho qua URL của `nguon` (đối chứng (vi) ép dùng iBoard mà không sửa `chuoi_chi_so`). URL nguồn khác:
     lỗi CỨNG `NguonGiaLoi` (không phải lỗi tạm nên không bị thử lại), `http` thật không được gọi."""
     tien_to = nguon.url("chi_so", "X", 0, 0).split("?")[0]
+    # `http=None` = "dùng mạng thật": cùng đường lui `nguon_gia_cong_khai.lay_ohlcv` dùng (`http or _http_json`). Thiếu dòng này,
+    # `chay_chinh_thuc` ngoài pytest nổ `TypeError: 'NoneType' object is not callable` (BƯỚC 314, lượt chạy 02/12/2026).
+    http = ng._http_json if http is None else http
 
     def bao(url, accept="*/*"):
         if not url.startswith(tien_to):
