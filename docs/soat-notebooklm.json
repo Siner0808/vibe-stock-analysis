@@ -7697,6 +7697,121 @@
     "BƯỚC 312": {
       "ngay": "2026-12-01",
       "khong_bat_buoc_vi": "Chỉ sửa test (`tests/test_gop_cua_so_288.py` đóng băng đồng hồ, lỗi 209; `tests/test_soat_notebooklm.py` đọc git một lượt), thêm gác và plugin đồng hồ, và thêm MỘT đường đọc git cho nhiều BƯỚC vào `tools/buoc_cham_luat.py` (hàm cũ không đổi một dòng; đáp án mới giống hệt đáp án cũ trên BƯỚC 1–313, lệnh ở `docs/STATE.md` BƯỚC 312). Không đổi một luật hay một kết luận đo; `tools/buoc_cham_luat.py 312` xác nhận không chạm file nào của `FILE_LUAT`."
+    },
+    "BƯỚC 314": {
+      "ngay": "2026-12-02",
+      "nguon": [
+        "CLAUDE.md @86d43d1",
+        "HANDOFF.md @e72d093",
+        "lich-su/CLAUDE-md-2026-09-30.md @13c32a0",
+        "lich-su/CLAUDE-md-2026-11-05.md @aac135f",
+        "lich-su/SKILL-md-2026-09-30.md @13c32a0",
+        "LO-TRINH.md @e72d093",
+        "MO-XE-KIEN-TRUC.md @e99c2e1",
+        "NGUYEN-TAC-DO-LUONG.md @ed9a9ab",
+        "QUYET-DINH-CHO.md @86d43d1",
+        "README.md @e99c2e1",
+        "references/bay.md @13c32a0",
+        "references/cong-thuc-chay.md @e99c2e1",
+        "references/loi-da-mac.md @3ceb248",
+        "references/soat-cheo-notebooklm.md @f27bc50",
+        "SKILL.md @014da50",
+        "STATE.md @2cd47f2 phan5/6 (BUOC 212-250)",
+        "STATE.md @3ceb248 phan3/8 (BUOC 117-168)",
+        "STATE.md @3ceb248 phan7/8 (BUOC 275-297)",
+        "STATE.md @61221db phan1/5 (BUOC 2-40)",
+        "STATE.md @61221db phan2/5 (BUOC 41-116)",
+        "STATE.md @61221db phan4/5 (BUOC 169-211)",
+        "STATE.md @e72d093 phan8/8 (BUOC 298-309)",
+        "STATE.md @f0b995a phan6/7 (BUOC 251-274)",
+        "thiet-ke-c1-san-dau.md @3d87a20",
+        "thiet-ke-c4-thi-truong-gia.md @58aa394",
+        "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+      ],
+      "_do_tuoi": "ĐO BẰNG NHÃN, không hỏi mô hình (`tools/so_tay.py do-tuoi`, so với origin/main 62d7bef): 26 nguồn, 23 tươi; không tươi: HANDOFF.md @e72d093 = CU; references/loi-da-mac.md @3ceb248 = CU; STATE.md @e72d093 phan8/8 (BUOC 298-309) = CU — kết luận CU.",
+      "cau_hoi": "I am about to write BƯỚC 314 into docs/STATE.md: the measuring tool tools/mo_ta_dow_hai_chi_so.py of ĐO 39 (signed 27/11/2026, clarified by the block SỬA ĐO 39 of 01/12/2026) may be fixed AFTER the signing and BEFORE any measured number has been seen, when the fix changes only the network call path (a default http=None is wrapped with the real default fetcher of nguon_gia_cong_khai) and changes no measurement logic, constant, threshold, output format or file name, and docs/TIEU-CHI-DOC-TRUOC.md is untouched; the first official run crashed with exit 1 and a TypeError before any number was computed, wrote no result file, and therefore does not count as the single official run, which still happens exactly once after the fix is merged into origin/main. Is there ANY place in your sources that CONTRADICTS these conclusions or would become FALSE once they are written? For example: a statement that the tool or any pinned file may not change after the signing of ĐO 39, or that only a ### SỬA ĐO block may change anything after signing and a tool fix needs such a block, or that a run which crashed before any number still counts as the one run, or that the official run must be done on a tool identical to the one that was signed, or that a fix after signing is a new ĐO. Quote each such sentence exactly and name the file and heading. A dated record that already carries a later marker such as a red circle or 'HẾT ĐÚNG' is not a contradiction. If you find nothing in the sources that contradicts it, say exactly that and do not invent one. Answer in Vietnamese.",
+      "o_thoat": "If you find nothing in the sources that contradicts it, say exactly that and do not invent one.",
+      "tra_loi": {
+        "sha256": "bbf47b35a88390ccd2a913eccce890913b43dbfac4ec32cbd181a01d5f5d8403",
+        "dai16": 2825,
+        "trich_dan": [
+          {
+            "n": 1,
+            "nguon": "STATE.md @e72d093 phan8/8 (BUOC 298-309)"
+          },
+          {
+            "n": 2,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 3,
+            "nguon": "STATE.md @e72d093 phan8/8 (BUOC 298-309)"
+          },
+          {
+            "n": 4,
+            "nguon": "STATE.md @e72d093 phan8/8 (BUOC 298-309)"
+          },
+          {
+            "n": 5,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 6,
+            "nguon": "STATE.md @e72d093 phan8/8 (BUOC 298-309)"
+          },
+          {
+            "n": 6,
+            "nguon": "STATE.md @e72d093 phan8/8 (BUOC 298-309)"
+          },
+          {
+            "n": 7,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 8,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 8,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 8,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 6,
+            "nguon": "STATE.md @e72d093 phan8/8 (BUOC 298-309)"
+          },
+          {
+            "n": 6,
+            "nguon": "STATE.md @e72d093 phan8/8 (BUOC 298-309)"
+          },
+          {
+            "n": 9,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 10,
+            "nguon": "STATE.md @3ceb248 phan7/8 (BUOC 275-297)"
+          },
+          {
+            "n": 11,
+            "nguon": "STATE.md @3ceb248 phan7/8 (BUOC 275-297)"
+          },
+          {
+            "n": 8,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 9,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          }
+        ]
+      },
+      "khong_tim_thay_gi": true,
+      "phat_hien": [],
+      "_tu_kiem_cau_am": "Hỏi thật một lượt (02/12/2026; leader đổi sổ trước khi hỏi: thêm TIEU-CHI-DOC-TRUOC.md @62d7bef, xoá bản @e72d093, xoá nhật ký chat), trả lời ÂM (lối thoát): sổ tay nói không có chỗ nào mâu thuẫn. Tự kiểm 02/12/2026 từ gốc worktree vibe_wt_314. (1) Trích dẫn đối chiếu bằng tools/doi_chieu_trich_dan.py, cả sáu KHỚP: 'thân ĐO 39 ở cây làm việc BẰNG ở origin/main, mọi file của FILE_GHIM' và 'docs/do39-ket-qua.json chưa có ở cây làm việc lẫn ở origin/main' (cả hai ở STATE.md, BƯỚC 309, tả cửa kiem_cong, không ở TIEU-CHI); 'khối ### SỬA ĐO <n> là con đường DUY NHẤT được phép sửa, chỉ trước khi số chính được đọc' (TIEU-CHI-DOC-TRUOC.md, mục Nhãn của con số, dòng 27); 'mục này ký TRƯỚC để tiêu chí không thể sửa sau khi thấy số' (TIEU-CHI-DOC-TRUOC.md, ĐO 39, Dụng cụ). (2) Điều 'ĐO 39 không ghim băm blob của dụng cụ': git show origin/main:docs/TIEU-CHI-DOC-TRUOC.md | awk 'NR>=5309' | grep -n -i -E 'blob|băm|sha' -> các dòng thân 4, 10, 19, 26, 52, 94, 192 đều nhắc băm của DỮ LIỆU hay ĐẦU RA (băm CSV, băm đầu ra), không dòng nào ghim băm dụng cụ; blob chỉ ở ĐO 36 (chinh_thang_gia.py, dòng 4967 của file) -> ĐÚNG. (3) Điều 'cửa điều 4 chỉ đòi dụng cụ BẰNG origin/main': đọc tools/mo_ta_dow_hai_chi_so.py::kiem_cong (git diff --quiet origin/main và cat-file -e cho từng file của FILE_GHIM; dụng cụ nằm trong FILE_GHIM) -> ĐÚNG; hệ quả: bản sửa phải VÀO main rồi mới chạy (STATE BƯỚC 310 mục B: 'sau khi PR vào main hai tệp ấy bằng nhau do cấu tạo'). (4) Điều 'khối SỬA ĐO chỉ cho văn bản tiêu chí' -> ĐÚNG theo dòng 27 của docs/TIEU-CHI-DOC-TRUOC.md (cũng nói 'Không được đổi: câu hỏi, vùng dữ liệu hay dòng hạt của số chính, chuẩn chính', mà bản sửa không đổi cái nào). (5) Điều 'không tài liệu nào bảo lượt nổ trước số tính là lượt duy nhất': awk 'NR>=5309' docs/TIEU-CHI-DOC-TRUOC.md | grep -n -i -E 'chạy lại|một lượt|duy nhất|không sửa|sau khi ký' -> KHÔNG câu nào nói lượt nổ trước số tính là lượt chạy; NHƯNG có câu sổ tay KHÔNG trích, thân dòng 52 (tuyệt đối 5360): 'Một lượt chạy: MỘT lần ở Lát 3, sau khi ký, sau khi Lát 1–2 vào main. Không chạy lại, không đổi tham số, không thêm ô sau khi thấy số.' (doi_chieu_trich_dan: KHỚP, TIEU-CHI-DOC-TRUOC.md). Đọc theo cú pháp thì 'sau khi thấy số' phủ cả ba vế và chưa ai thấy số nào, nhưng câu mơ hồ; điều gỡ mơ hồ là lời người dùng 02/12/2026 'Không tính (Recommended)' (STATE BƯỚC 314 mục B) và cửa kiem_cong điều 6 chỉ chặn khi docs/do39-ket-qua.json ĐÃ có (nó không có). (6) Hai 'tiền lệ' sổ tay nêu (BƯỚC 289, BƯỚC 296) KHÔNG đỡ được kết luận: đọc STATE BƯỚC 289 (một lượt --kiem hiệu chuẩn tôi dừng tay, 'không có kết quả nào bị bỏ', không phải lượt chính thức của ĐO đã ký) và BƯỚC 296 (dòng hạt 4 bị ngắt, chạy tiếp bằng --tiep-tuc mà chính ĐO 37 cho phép). Kết luận không dựa vào hai tiền lệ ấy. (7) Nguồn cũ hơn main: STATE.md @e72d093 phan8/8 thiếu BƯỚC 310–312, HANDOFF.md @e72d093 thiếu các khối 🧭 sau đó. Tự grep STATE BƯỚC 310 và hai khối 🧭 BƯỚC 310·312 trong docs/HANDOFF.md (grep -n -i -E 'chạy lại|không chạy|MỘT lần|duy nhất|sửa dụng cụ|một lượt'): không câu nào nói dụng cụ không được sửa trước lượt chạy hay lượt nổ trước số tính là lượt duy nhất; STATE BƯỚC 310: 'Chưa chạy --chinh-thuc ...: BƯỚC 311, MỘT lần, sau khi PR này vào main'."
     }
   },
   "_gioi_han_NGUON_LA_BAN_CHUP": "NGUON CUA SO TAY LA MOT BAN CHUP, khong phai file dang song trong repo — va mot bản chụp thi cu di trong im lang. Đo 14/09/2026: sổ tay đang đọc một `STATE.md` dừng ở BƯỚC 41 (08/09/2026). Lúc ấy repo đã có 72 mục, cao nhất là BƯỚC 73 — tức 32 mục và 147.821/497.902 ký tự (30%) NẰM NGOÀI tầm nhìn của nó, suốt sáu ngày, và không lượt soát nào ghi điều đó. Ba lượt ĐO 5, ĐO 6, ĐO 8 đều chạy trên bản thiếu ấy; chúng không sai, vì câu trả lời của chúng trỏ vào BƯỚC 8 và BƯỚC 25 — nằm trong phần thấy được — nhưng chúng KHÔNG THỂ phát hiện một phép đo trùng với BƯỚC 42-69. ĐÃ SỬA cùng ngày: nguồn chuyển sang URL thô của nhánh `main` (`https://raw.githubusercontent.com/Siner0808/vibe-stock-analysis/main/...`), nên mỗi lượt nạp lại lấy bản đã merge. LUẬT TỪ NAY: trước khi tin một lượt soát, HỎI sổ tay mục BƯỚC lớn nhất nó đọc được và đối chiếu với `grep -c '^## BƯỚC' docs/STATE.md`. — ĐO LẠI 16/09/2026: sổ tay thấy tới BƯỚC 73, repo ở BƯỚC 85, lệch 12 BƯỚC. Và phép BỎ CHỌN nguồn không sống qua phiên: 15/09 để lại 5 nguồn, 16/09 cả 9 được tích lại. Nên độ tươi phải ĐO LẠI mỗi lượt soát, không được nhớ từ lượt trước. — CÁCH SỬA tìm ra 16/09/2026 (BƯỚC 88): không có nút làm mới, phải XOÁ rồi THÊM LẠI; hộp thêm nguồn nhận nhiều URL ngăn cách bằng dấu cách. Sau lượt ấy sổ tay đi từ BƯỚC 73 lên 87, đúng bằng repo. Nhưng nguồn URL vẫn là ảnh chụp, nên nó sẽ cũ lại từ BƯỚC kế tiếp — đo độ tươi vẫn là việc bắt buộc mỗi lượt soát. — LÀM TƯƠI LẠI 21/09/2026 (BƯỚC 110): 15 nguồn / 5 cặp trùng / chụp ở BƯỚC 106 → 10 nguồn / 0 trùng / cả 10 lấy về hôm nay, sổ tay khai đúng BƯỚC 109. Năm cặp trùng GỌI ĐƯỢC TÊN bằng `aria-label` của từng hàng, không cần nhìn nhãn cắt cụt. Và `git diff --name-only <commit nạp nguồn> HEAD` cho biết tài liệu nào thật sự cũ — bảy trên mười giống hệt từng byte nên xoá bản nào cũng như nhau; chỉ ba file phải xoá hết rồi dán lại.",
