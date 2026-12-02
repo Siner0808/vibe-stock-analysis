@@ -7812,6 +7812,137 @@
       "khong_tim_thay_gi": true,
       "phat_hien": [],
       "_tu_kiem_cau_am": "Hỏi thật một lượt (02/12/2026; leader đổi sổ trước khi hỏi: thêm TIEU-CHI-DOC-TRUOC.md @62d7bef, xoá bản @e72d093, xoá nhật ký chat), trả lời ÂM (lối thoát): sổ tay nói không có chỗ nào mâu thuẫn. Tự kiểm 02/12/2026 từ gốc worktree vibe_wt_314. (1) Trích dẫn đối chiếu bằng tools/doi_chieu_trich_dan.py, cả sáu KHỚP: 'thân ĐO 39 ở cây làm việc BẰNG ở origin/main, mọi file của FILE_GHIM' và 'docs/do39-ket-qua.json chưa có ở cây làm việc lẫn ở origin/main' (cả hai ở STATE.md, BƯỚC 309, tả cửa kiem_cong, không ở TIEU-CHI); 'khối ### SỬA ĐO <n> là con đường DUY NHẤT được phép sửa, chỉ trước khi số chính được đọc' (TIEU-CHI-DOC-TRUOC.md, mục Nhãn của con số, dòng 27); 'mục này ký TRƯỚC để tiêu chí không thể sửa sau khi thấy số' (TIEU-CHI-DOC-TRUOC.md, ĐO 39, Dụng cụ). (2) Điều 'ĐO 39 không ghim băm blob của dụng cụ': git show origin/main:docs/TIEU-CHI-DOC-TRUOC.md | awk 'NR>=5309' | grep -n -i -E 'blob|băm|sha' -> các dòng thân 4, 10, 19, 26, 52, 94, 192 đều nhắc băm của DỮ LIỆU hay ĐẦU RA (băm CSV, băm đầu ra), không dòng nào ghim băm dụng cụ; blob chỉ ở ĐO 36 (chinh_thang_gia.py, dòng 4967 của file) -> ĐÚNG. (3) Điều 'cửa điều 4 chỉ đòi dụng cụ BẰNG origin/main': đọc tools/mo_ta_dow_hai_chi_so.py::kiem_cong (git diff --quiet origin/main và cat-file -e cho từng file của FILE_GHIM; dụng cụ nằm trong FILE_GHIM) -> ĐÚNG; hệ quả: bản sửa phải VÀO main rồi mới chạy (STATE BƯỚC 310 mục B: 'sau khi PR vào main hai tệp ấy bằng nhau do cấu tạo'). (4) Điều 'khối SỬA ĐO chỉ cho văn bản tiêu chí' -> ĐÚNG theo dòng 27 của docs/TIEU-CHI-DOC-TRUOC.md (cũng nói 'Không được đổi: câu hỏi, vùng dữ liệu hay dòng hạt của số chính, chuẩn chính', mà bản sửa không đổi cái nào). (5) Điều 'không tài liệu nào bảo lượt nổ trước số tính là lượt duy nhất': awk 'NR>=5309' docs/TIEU-CHI-DOC-TRUOC.md | grep -n -i -E 'chạy lại|một lượt|duy nhất|không sửa|sau khi ký' -> KHÔNG câu nào nói lượt nổ trước số tính là lượt chạy; NHƯNG có câu sổ tay KHÔNG trích, thân dòng 52 (tuyệt đối 5360): 'Một lượt chạy: MỘT lần ở Lát 3, sau khi ký, sau khi Lát 1–2 vào main. Không chạy lại, không đổi tham số, không thêm ô sau khi thấy số.' (doi_chieu_trich_dan: KHỚP, TIEU-CHI-DOC-TRUOC.md). Đọc theo cú pháp thì 'sau khi thấy số' phủ cả ba vế và chưa ai thấy số nào, nhưng câu mơ hồ; điều gỡ mơ hồ là lời người dùng 02/12/2026 'Không tính (Recommended)' (STATE BƯỚC 314 mục B) và cửa kiem_cong điều 6 chỉ chặn khi docs/do39-ket-qua.json ĐÃ có (nó không có). (6) Hai 'tiền lệ' sổ tay nêu (BƯỚC 289, BƯỚC 296) KHÔNG đỡ được kết luận: đọc STATE BƯỚC 289 (một lượt --kiem hiệu chuẩn tôi dừng tay, 'không có kết quả nào bị bỏ', không phải lượt chính thức của ĐO đã ký) và BƯỚC 296 (dòng hạt 4 bị ngắt, chạy tiếp bằng --tiep-tuc mà chính ĐO 37 cho phép). Kết luận không dựa vào hai tiền lệ ấy. (7) Nguồn cũ hơn main: STATE.md @e72d093 phan8/8 thiếu BƯỚC 310–312, HANDOFF.md @e72d093 thiếu các khối 🧭 sau đó. Tự grep STATE BƯỚC 310 và hai khối 🧭 BƯỚC 310·312 trong docs/HANDOFF.md (grep -n -i -E 'chạy lại|không chạy|MỘT lần|duy nhất|sửa dụng cụ|một lượt'): không câu nào nói dụng cụ không được sửa trước lượt chạy hay lượt nổ trước số tính là lượt duy nhất; STATE BƯỚC 310: 'Chưa chạy --chinh-thuc ...: BƯỚC 311, MỘT lần, sau khi PR này vào main'."
+    },
+    "BƯỚC 311": {
+      "ngay": "2026-12-02",
+      "nguon": [
+        "CLAUDE.md @86d43d1",
+        "HANDOFF.md @9a6db90",
+        "lich-su/CLAUDE-md-2026-09-30.md @13c32a0",
+        "lich-su/CLAUDE-md-2026-11-05.md @aac135f",
+        "lich-su/SKILL-md-2026-09-30.md @13c32a0",
+        "LO-TRINH.md @e72d093",
+        "MO-XE-KIEN-TRUC.md @e99c2e1",
+        "NGUYEN-TAC-DO-LUONG.md @ed9a9ab",
+        "QUYET-DINH-CHO.md @86d43d1",
+        "README.md @e99c2e1",
+        "references/bay.md @13c32a0",
+        "references/cong-thuc-chay.md @e99c2e1",
+        "references/loi-da-mac.md @9a6db90",
+        "references/soat-cheo-notebooklm.md @f27bc50",
+        "SKILL.md @014da50",
+        "STATE.md @2cd47f2 phan5/6 (BUOC 212-250)",
+        "STATE.md @3ceb248 phan3/8 (BUOC 117-168)",
+        "STATE.md @3ceb248 phan7/8 (BUOC 275-297)",
+        "STATE.md @9a6db90 phan8/8 (BUOC 298-314)",
+        "STATE.md @61221db phan1/5 (BUOC 2-40)",
+        "STATE.md @61221db phan2/5 (BUOC 41-116)",
+        "STATE.md @61221db phan4/5 (BUOC 169-211)",
+        "STATE.md @f0b995a phan6/7 (BUOC 251-274)",
+        "thiet-ke-c1-san-dau.md @3d87a20",
+        "thiet-ke-c4-thi-truong-gia.md @58aa394",
+        "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+      ],
+      "_do_tuoi": "ĐO BẰNG NHÃN, không hỏi mô hình (`tools/so_tay.py do-tuoi`, so với origin/main 9a6db90): 26 nguồn, 26 tươi — kết luận TUOI.",
+      "cau_hoi": "I am about to write BƯỚC 311 into docs/STATE.md: the single official run of ĐO 39 (tools/mo_ta_dow_hai_chi_so.py --chinh-thuc, the descriptive measurement of two index series VN30 and VNMidcap with a VN30-VN100 control) was done exactly once, on origin/main 9a6db90, and exited 0 with docs/do39-ket-qua.json written; an earlier attempt on 62d7bef crashed with exit 1 and a TypeError before any number and, by the user's answer 'Không tính (Recommended)', did not count; the tool was then fixed in BƯỚC 314 and merged, and no ### SỬA ĐO 39 block was added (user: 'Không thêm khối SỬA (Recommended)'). The result is recorded in docs/STATE.md in the three blocks 'Đã khai · Báo kèm · Sau khi nhìn' opened by '**Kết quả ĐO 39:**', with the tool's own numbers and the label 'nguồn thứ cấp' on M4, and docs/do39-ket-qua.json is committed byte for byte as the tool wrote it. The numbers are descriptive tables only (flips per series, segments per window w, rows per state, clustering around basket review dates, a control pair): there is no K0/A/B/C outcome, no profit, no test and no confidence interval, and they may not feed scoring, orders or filters. The hand check (iv) of three fixed VN30 flips was read by the LEADER, an AI agent and not a human, because the user answered 'Leader đọc thay'; the leader compared the printed closes with raw VNDirect rows and reproduced the 14 VN30 flips on the raw table, and the user did not read the clauses decided by the leader or the child session before the run. Is there ANY place in your sources that CONTRADICTS these conclusions or would become FALSE once they are written? For example: a rule that the hand check (iv) or any reading of the result must be done by a human or by the user and not by an AI agent, a rule that every clause of an ĐO must be chosen by the user before the run, so that clauses decided by the leader or the child session and not read by the user make the run invalid, a rule that a run after an earlier crashed attempt, or after a tool fix made after the signing, is void or must be a new ĐO, or that the official run must use a tool identical to the signed one, a rule that the result of ĐO 39 needs a K0/A/B/C outcome, a test or a confidence interval, or that a result with secondary-source basket dates (M4) may not be written to STATE, a rule that the result may not be written to STATE before the app block (Lát 4) or before some other step exists. Quote each such sentence exactly and name the file and heading. A dated record that already carries a later marker such as a red circle or 'HẾT ĐÚNG' is not a contradiction. If you find nothing in the sources that contradicts it, say exactly that and do not invent one. Answer in Vietnamese.",
+      "o_thoat": "If you find nothing in the sources that contradicts it, say exactly that and do not invent one.",
+      "tra_loi": {
+        "sha256": "1638c9df12ba8589f37a84c87893d0ee9aeb08e6ca94acd291e3e60b262b5289",
+        "dai16": 5002,
+        "trich_dan": [
+          {
+            "n": 1,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 2,
+            "nguon": "HANDOFF.md @9a6db90"
+          },
+          {
+            "n": 1,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 2,
+            "nguon": "HANDOFF.md @9a6db90"
+          },
+          {
+            "n": 3,
+            "nguon": "STATE.md @9a6db90 phan8/8 (BUOC 298-314)"
+          },
+          {
+            "n": 1,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 1,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 4,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 5,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 4,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 6,
+            "nguon": "HANDOFF.md @9a6db90"
+          },
+          {
+            "n": 7,
+            "nguon": "STATE.md @9a6db90 phan8/8 (BUOC 298-314)"
+          },
+          {
+            "n": 6,
+            "nguon": "HANDOFF.md @9a6db90"
+          },
+          {
+            "n": 7,
+            "nguon": "STATE.md @9a6db90 phan8/8 (BUOC 298-314)"
+          },
+          {
+            "n": 6,
+            "nguon": "HANDOFF.md @9a6db90"
+          },
+          {
+            "n": 8,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 9,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 10,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 11,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 12,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @62d7bef"
+          },
+          {
+            "n": 2,
+            "nguon": "HANDOFF.md @9a6db90"
+          }
+        ]
+      },
+      "phat_hien": [
+        {
+          "noi_dung": "Sổ tay nêu ĐÚNG MỘT mâu thuẫn: kết luận sắp viết nói phần kiểm tay (iv) do LEADER (một tác nhân AI, không phải con người) đọc, mà chữ ký đòi MỘT NGƯỜI đọc: docs/TIEU-CHI-DOC-TRUOC.md, khối ### SỬA ĐO 39, điều 16 (LEADER) Đối chứng (iv): 'việc đọc ấy KHÔNG phải cổng mã: kết quả chỉ vào STATE sau khi MỘT NGƯỜI đã đọc các dòng in và thấy khớp; JSON mang can_nguoi_doc_truoc_khi_vao_STATE: true'; cùng đòi hỏi ở docs/HANDOFF.md khối 🧭 01/12/2026 BƯỚC 310 ('người đọc ba lật cố định trước khi vào STATE') và docs/STATE.md BƯỚC 309 mục C khoản 12. Sổ tay dặn: phải dẫn nguyên văn lời người dùng 'Leader đọc thay' như một uỷ quyền cụ thể. Mọi điểm còn lại (điều LEADER/PHIÊN CON chưa được người dùng đọc từng điều; lượt nổ trước số không tính và sửa công cụ không thêm khối SỬA; không kết cục K0/A/B/C, không phép kiểm, nhãn nguồn thứ cấp; thứ tự Lát 3 trước Lát 4) sổ tay nói là KHÔNG mâu thuẫn.",
+          "tu_kiem": "Tự kiểm 02/12/2026 từ gốc worktree vibe_wt_311. (1) Đối chiếu trích dẫn bằng tools/doi_chieu_trich_dan.py: 'kết quả chỉ vào STATE sau khi MỘT NGƯỜI đã đọc các dòng in và thấy khớp; JSON mang' → KHỚP (STATE.md · TIEU-CHI-DOC-TRUOC.md); 'BƯỚC 311 = lượt chạy chính thức ĐO 39 (MỘT lượt --chinh-thuc, người đọc ba lật cố định trước khi vào STATE)' → KHỚP (HANDOFF.md). (2) git grep -n -i -E 'MỘT NGƯỜI|một người đọc|người đọc ba lật|một người đã đọc|người dùng đọc (thay|ba|các dòng)|đọc tay|kiểm tay' HEAD -- docs tools tests → cùng một đòi hỏi ở docs/TIEU-CHI-DOC-TRUOC.md:5501 (điều 16 của khối ### SỬA ĐO 39), docs/STATE.md:29285 (BƯỚC 309 mục C khoản 12, bản gốc của điều 16; sổ tay gọi là điểm 12, đúng), docs/HANDOFF.md:339 (khối 🧭 BƯỚC 310), VÀ ở chỗ sổ tay KHÔNG đọc được vì chỉ thấy tài liệu: tools/mo_ta_dow_hai_chi_so.py dòng 38, 687, 955 ('CẦN MỘT NGƯỜI đọc và thấy khớp TRƯỚC KHI vào STATE', dòng này nằm trong ba khối STATE) và 998; cờ can_nguoi_doc_truoc_khi_vao_STATE: true trong docs/do39-ket-qua.json. (3) Phần 'không mâu thuẫn' của sổ tay tự kiểm: (a) git grep -n -E 'phải được người dùng chốt trước khi lượt chạy' HEAD -- docs/TIEU-CHI-DOC-TRUOC.md → dòng 8 (luật đầu tệp); khối ### SỬA ĐO 39 (dòng 5477, 'Ghi nhận trung thực') nói thẳng người dùng chưa đọc từng điều LEADER/PHIÊN CON và đó là chỗ chỉnh trước lượt chạy; doi_chieu_trich_dan 'Tôi đồng ý và giao toàn quyền quyết định cho bạn. Đừng làm tôi thất vọng.' và 'nó KHÔNG phải sự chấp thuận từng điều ấy' → KHỚP (đúng như sổ tay nêu, kể cả lời cảnh báo); (b) dòng 5360 'Không chạy lại, không đổi tham số, không thêm ô sau khi thấy số.' → có thật, là điều mơ hồ đã gỡ bằng lời người dùng 'Không tính (Recommended)' và 'Không thêm khối SỬA (Recommended)' (STATE BƯỚC 314 mục B); (c) ĐO 39 tiêu đề 'KHÔNG kết cục K0/A/B/C' và 'Không khoảng tin cậy, không phép kiểm, không cột hiệu giữa các' → KHỚP, không luật nào đòi K0/A/B/C hay phép kiểm; (d) 'Thứ tự đặt Lát 3 TRƯỚC Lát 4' → KHỚP. Bốn điều (a) đến (d) không mâu thuẫn, đúng như sổ tay nói. Sổ tay không bỏ sót điều gì khác mà phiên tìm được.",
+          "phan_quyet": "THẬT. Câu có thật, đúng chữ, đúng tệp (đối chiếu bằng dụng cụ: KHỚP) và nó sẽ thành SAI nếu BƯỚC 311 ghi 'leader đọc thay' làm điều kiện đã thoả. Sổ tay chỉ thấy tài liệu; phiên tìm thêm bốn dòng cùng đòi hỏi trong tools/mo_ta_dow_hai_chi_so.py (một dòng in thẳng vào ba khối STATE). ĐÃ XỬ LÝ trước khi ghi STATE: leader đưa ba dòng kiểm tay cho người dùng và người dùng, 02/12/2026, sau bản đọc của leader và trước khi kết quả vào STATE, trả lời nguyên văn 'Tôi đã đọc, khớp (Recommended)'; STATE BƯỚC 311 ghi rằng MỘT CON NGƯỜI đã đọc ba dòng ấy và thấy khớp, đúng điều 16, còn bản đọc của leader ('Leader đọc thay') là bằng chứng phụ. Không sửa chữ nào của tiêu chí. Mọi điểm 'không mâu thuẫn' của sổ tay đã tự kiểm lại, đúng."
+        }
+      ]
     }
   },
   "_gioi_han_NGUON_LA_BAN_CHUP": "NGUON CUA SO TAY LA MOT BAN CHUP, khong phai file dang song trong repo — va mot bản chụp thi cu di trong im lang. Đo 14/09/2026: sổ tay đang đọc một `STATE.md` dừng ở BƯỚC 41 (08/09/2026). Lúc ấy repo đã có 72 mục, cao nhất là BƯỚC 73 — tức 32 mục và 147.821/497.902 ký tự (30%) NẰM NGOÀI tầm nhìn của nó, suốt sáu ngày, và không lượt soát nào ghi điều đó. Ba lượt ĐO 5, ĐO 6, ĐO 8 đều chạy trên bản thiếu ấy; chúng không sai, vì câu trả lời của chúng trỏ vào BƯỚC 8 và BƯỚC 25 — nằm trong phần thấy được — nhưng chúng KHÔNG THỂ phát hiện một phép đo trùng với BƯỚC 42-69. ĐÃ SỬA cùng ngày: nguồn chuyển sang URL thô của nhánh `main` (`https://raw.githubusercontent.com/Siner0808/vibe-stock-analysis/main/...`), nên mỗi lượt nạp lại lấy bản đã merge. LUẬT TỪ NAY: trước khi tin một lượt soát, HỎI sổ tay mục BƯỚC lớn nhất nó đọc được và đối chiếu với `grep -c '^## BƯỚC' docs/STATE.md`. — ĐO LẠI 16/09/2026: sổ tay thấy tới BƯỚC 73, repo ở BƯỚC 85, lệch 12 BƯỚC. Và phép BỎ CHỌN nguồn không sống qua phiên: 15/09 để lại 5 nguồn, 16/09 cả 9 được tích lại. Nên độ tươi phải ĐO LẠI mỗi lượt soát, không được nhớ từ lượt trước. — CÁCH SỬA tìm ra 16/09/2026 (BƯỚC 88): không có nút làm mới, phải XOÁ rồi THÊM LẠI; hộp thêm nguồn nhận nhiều URL ngăn cách bằng dấu cách. Sau lượt ấy sổ tay đi từ BƯỚC 73 lên 87, đúng bằng repo. Nhưng nguồn URL vẫn là ảnh chụp, nên nó sẽ cũ lại từ BƯỚC kế tiếp — đo độ tươi vẫn là việc bắt buộc mỗi lượt soát. — LÀM TƯƠI LẠI 21/09/2026 (BƯỚC 110): 15 nguồn / 5 cặp trùng / chụp ở BƯỚC 106 → 10 nguồn / 0 trùng / cả 10 lấy về hôm nay, sổ tay khai đúng BƯỚC 109. Năm cặp trùng GỌI ĐƯỢC TÊN bằng `aria-label` của từng hàng, không cần nhìn nhãn cắt cụt. Và `git diff --name-only <commit nạp nguồn> HEAD` cho biết tài liệu nào thật sự cũ — bảy trên mười giống hệt từng byte nên xoá bản nào cũng như nhau; chỉ ba file phải xoá hết rồi dán lại.",
