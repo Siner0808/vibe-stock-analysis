@@ -43,6 +43,10 @@ import mau_bang_gia as _mbg
 import do_tre_khop as _dtk
 import cau_truc_gia as _ctg
 from cau_truc_gia import NGAY_LICH_CUA_SO as _NGAY_LICH_DOW  # chỉ là SỐ NGÀY của cửa sổ Dow (BƯỚC 280: chung lượt tải với biểu đồ)
+import chuoi_chi_so as _cc          # Dow phần 2 (BƯỚC 313): bốn alias dưới đây CHỈ dùng trong các khối DOW2-BAT-DAU … DOW2-KET-THUC
+import dow_hai_chi_so as _d2
+import lich_giao_dich as _lgd
+import cau_truc_gia as _ctg2        # alias riêng: `_ctg` là của gác phần 1
 
 # ── Animated Brand Logo Generator ─────────────────────────────────
 def get_animated_logo_html(size=44, uid="sb"):
@@ -1594,6 +1598,147 @@ o_thuy_trieu_html = _o_cau_truc_html(_ctg.TEN_O_THUY_TRIEU, cau_truc.o_thuy_trie
 o_chu_ky_html = _o_cau_truc_html(_ctg.TEN_O_CHU_KY, cau_truc.o_chu_ky)
 # DOW-KET-THUC
 
+# DOW2-BAT-DAU
+# ── Ô TRẠNG THÁI CẶP VN30 – VNMidcap (BƯỚC 313, Dow phần 2, Lát 4, mốc B7; ĐO 39) — CHỈ ĐỂ HIỆN ──
+#
+# Ô MÔ TẢ, không phải tín hiệu: không vào điểm, `dyn_rec`, kế hoạch, lệnh ảo hay bộ lọc. Biến và hàm của khối chỉ xuất hiện
+# giữa DOW2-BAT-DAU … DOW2-KET-THUC (gác AST ở tests/test_dow_hai_chi_so_app.py; gác YẾU, nói thẳng như phần 1), trừ MỘT chỗ:
+# `o_dow2_html` nằm trong f-string của lưới tín hiệu nhanh.
+#
+# Chỉ số là thị trường CHUNG, không theo mã đang xem: một hàm có đệm, không tham số, mười phút. Cửa sổ HIỂN THỊ w = 21 (người
+# dùng duyệt 25/11/2026; cả năm ô w vẫn được ĐO ở Lát 3). Phần 1 chạy ở chế độ chỉ số, ATR (2, 4) mặc định, đúng như phép đo.
+# Mạng: `http=None` rơi về đường thật của `nguon_gia_cong_khai`. Quy tắc dữ liệu 8a–8d của ĐO 39: một chuỗi không đọc được thì
+# ô nói thẳng và KHÔNG suy trạng thái từ chuỗi còn lại; mỗi chuỗi được kiểm với lịch riêng (đứng ≥ 2 phiên thì không đọc);
+# lịch tự mâu thuẫn với dữ liệu thì không đọc; nến cuối chưa đóng bị bỏ (khác phần 1, vì trạng thái cặp nhấp nháy theo giá).
+_D2_W = 21
+_D2_TTL_GIAY = 600
+_D2_NGAY_CHAY = "02/12/2026"
+_D2_DUOI_CHAN = "Chỉ mô tả quá khứ, không dự báo."
+_D2_TEN = ("VN30", "VNMidcap")
+_D2_TIEN_TO = "Không đọc được: "
+_D2_GOI_Y = "Hai chỉ số cùng đảo chiều swing hay không (xấp xỉ). Ô mô tả, không vào điểm, kế hoạch hay lệnh."
+
+
+def _d2_ngay(chuoi):
+    s = str(chuoi)[:10]
+    return f"{s[8:10]}/{s[5:7]}/{s[:4]}"
+
+
+def _d2_thang_nam(chuoi):
+    s = str(chuoi)[:10]
+    return f"{int(s[5:7])}/{s[:4]}"
+
+
+def _d2_lop(gia_tri, chieu):
+    """Màu theo TRẠNG THÁI, không theo chữ: chỉ 'Đã xác nhận' có màu (tăng xanh, giảm đỏ); mọi nhãn khác trung tính."""
+    if gia_tri == _d2.XAC_NHAN and chieu == _ctg2.TANG:
+        return "pos"
+    if gia_tri == _d2.XAC_NHAN and chieu == _ctg2.GIAM:
+        return "neg"
+    return "neu"
+
+
+def _d2_o_html(nhan, lop, phu):
+    """Một ô `sig-item` MỘT dòng (khối Markdown thụt lề bốn khoảng trắng mà có dòng trống thì thành mã), chiếm cả hai cột."""
+    phu_html = "".join(f'<span class="sig-sub">{_html.escape(d)}</span>' for d in phu)
+    return (f'<div class="sig-item" style="grid-column: 1 / -1;" title="{_html.escape(_D2_GOI_Y, quote=True)}">'
+            f'<span class="sig-lbl">{_html.escape(_D2_TEN[0])}–{_html.escape(_D2_TEN[1])} · toàn thị trường</span>'
+            f'<span class="sig-val {lop}">{_html.escape(nhan)}</span>{phu_html}</div>')
+
+
+def _d2_dong_lat(ten, lat):
+    if not lat:
+        return f"{ten}: chưa có đảo chiều swing nào"
+    cuoi = lat[-1]
+    huong = "lên" if cuoi.chieu == _ctg2.TANG else "xuống"
+    return f"{ten}: đảo chiều swing gần nhất {huong}, biết ngày {_d2_ngay(cuoi.ngay)}"
+
+
+def _d2_chan_tu(du_lieu):
+    """Chân khối: số ĐỌC từ `docs/do39-ket-qua.json` (không gõ tay); thiếu một khoá thì không nêu số nào."""
+    cap = f"{_D2_TEN[0]}-{_D2_TEN[1]}"
+    try:
+        m2 = du_lieu["da_khai"]["M2"][cap][str(_D2_W)]
+        nguon = du_lieu["ban_dau"]["nguon"]
+        dau = max(nguon[_D2_TEN[0]]["dau"], nguon[_D2_TEN[1]]["dau"])
+        cuoi = du_lieu["ban_dau"]["cap"][cap]["ngay_cuoi_chung"]
+        so = (int(m2["xac_nhan"]), int(m2["n_doan"]), int(m2["trung_vi_tre"]))
+    except (KeyError, TypeError, ValueError):
+        return f"ĐO 39: không đọc được số trong tệp kết quả, nên không nêu số. {_D2_DUOI_CHAN}"
+    return (f"ĐO 39 ({_D2_NGAY_CHAY}, {_d2_thang_nam(dau)}–{_d2_thang_nam(cuoi)}): ở cửa sổ {_D2_W} phiên, "
+            f"{so[0]}/{so[1]} lần một chỉ số lật được chỉ số kia xác nhận, trễ trung vị {so[2]} phiên. {_D2_DUOI_CHAN}")
+
+
+def _d2_doc_chan():
+    duong = pathlib.Path(__file__).resolve().parent / "docs" / "do39-ket-qua.json"
+    try:
+        du_lieu = json.loads(duong.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        du_lieu = None
+    return _d2_chan_tu(du_lieu)
+
+
+def _d2_khong_doc_duoc(ly_do):
+    return {"ok": False, "tieu_de": "Không đọc được", "mo_ta": _D2_TIEN_TO + ly_do, "ly_do": ly_do, "lop": "neu",
+            "phu": (ly_do,), "dong": (_D2_TIEN_TO + ly_do,), "lat": (), "den_ngay": None}
+
+
+def _d2_lay_chuoi(bay_gio):
+    """VN30 trước (chuỗi tham chiếu của cổng độ lớn), rồi VNMidcap. Không có VN30 thì VNMidcap cũng không kiểm được thang."""
+    den = bay_gio.date()
+    vn30 = _cc.lay_chuoi(_D2_TEN[0], den, bay_gio, http=None)
+    if vn30.df is None:
+        vnmid = _cc.KetQuaChuoi(chuoi=_D2_TEN[1], nguon=None, ma=None, df=None,
+                                ly_do_chung=f"không đọc được {_D2_TEN[0]}, nên không kiểm được độ lớn")
+    else:
+        vnmid = _cc.lay_chuoi(_D2_TEN[1], den, bay_gio, tham_chieu=vn30.df.set_index("time")["close"], http=None)
+    return vn30, vnmid
+
+
+def _d2_doc(bay_gio):
+    den = bay_gio.date()
+    chuoi = _d2_lay_chuoi(bay_gio)
+    hong = [r.thong_bao() for r in chuoi if r.df is None]
+    if hong:                                                                     # 8a
+        return _d2_khong_doc_duoc("; ".join(t.removeprefix(_D2_TIEN_TO) for t in hong))
+    dung = []
+    for r in chuoi:                                                              # 8c, TỪNG chuỗi; lịch sai thì thua mọi thứ
+        cuoi = r.df["time"].iloc[-1]
+        tt_lich, _ = _lgd.chan_doan(cuoi, den)
+        if tt_lich == _lgd.BANG_SAI:
+            return _d2_khong_doc_duoc(f"lịch giao dịch mâu thuẫn dữ liệu ở {_d2_ngay(cuoi)}")
+        if tt_lich == _lgd.NGUON_DUNG:
+            dung.append(f"{r.chuoi} dừng ở {_d2_ngay(cuoi)}, trễ {_lgd.so_phien_giua(cuoi, den)} phiên so với lịch")
+    if dung:
+        return _d2_khong_doc_duoc("nguồn đứng — " + "; ".join(dung))
+    cap = _cc.can_theo_giao(*chuoi)                                              # 8b: đọc tới ngày chung muộn nhất
+    ngay = [pd.Timestamp(x).strftime("%Y-%m-%d") for x in cap.df_a["time"]]
+    lat_a = _d2.lat_tu_cau_truc(_ctg2.doc_cau_truc(cap.df_a, la_chi_so=True))
+    lat_b = _d2.lat_tu_cau_truc(_ctg2.doc_cau_truc(cap.df_b, la_chi_so=True))
+    doan = _d2.ghep_cap(lat_a, lat_b, _D2_W, ngay=ngay)
+    tt = _d2.trang_thai_cap_tai(doan, len(ngay) - 1)
+    ht = _d2.hien_thi(tt, _D2_TEN[0], _D2_TEN[1])
+    lat = (_d2_dong_lat(_D2_TEN[0], lat_a), _d2_dong_lat(_D2_TEN[1], lat_b))
+    phu = (ht.mo_ta,) + ((cap.ghi_chu,) if cap.ghi_chu else ())
+    return {"ok": True, "tieu_de": ht.tieu_de, "mo_ta": ht.mo_ta, "ly_do": None, "lop": _d2_lop(tt.gia_tri, tt.chieu),
+            "phu": phu, "dong": (f"{ht.tieu_de} — {ht.mo_ta}", f"đọc tới {_d2_ngay(ngay[-1])}") + lat, "lat": lat,
+            "den_ngay": ngay[-1]}
+
+
+@st.cache_data(ttl=_D2_TTL_GIAY, show_spinner=False)
+def _d2_tinh():
+    bay_gio = now_vn()
+    try:
+        return _d2_doc(bay_gio)
+    except Exception as e:
+        return _d2_khong_doc_duoc(f"{type(e).__name__}: {str(e)[:90]}")
+
+
+_d2_kq = _d2_tinh()
+_d2_chan = _d2_doc_chan()
+o_dow2_html = _d2_o_html(_d2_kq["tieu_de"], _d2_kq["lop"], _d2_kq["phu"])
+# DOW2-KET-THUC
+
 # Dynamic Stop-Loss from risk agent recommendations
 risk_data = result.get("analyses", {}).get("risk", {}).get("recommendations", {})
 # Thiếu khuyến nghị của risk agent thì để TRỐNG. Bản cũ suy ra
@@ -1647,6 +1792,7 @@ with sig_container:
             <span class="sig-lbl">Khuyến nghị AI</span>
             <span class="sig-val {dyn_rec_cls}">{dyn_rec}</span>
         </div>
+        {o_dow2_html}
     </div>
     """, unsafe_allow_html=True)
 
@@ -1974,6 +2120,13 @@ with col_chart:
         st.markdown("\n".join(f"- {d}" for d in cau_truc.chi_tiet[:-1]))
         st.caption(cau_truc.chan)
     # DOW-KET-THUC
+
+    # DOW2-BAT-DAU
+    # Ô cặp VN30 – VNMidcap (BƯỚC 313): trạng thái ở w = 21, ngày lật gần nhất của từng chỉ số, rồi chân khối khớp ĐO 39.
+    with st.expander(f"🔀 VN30–VNMidcap (toàn thị trường) — {_d2_kq['tieu_de']}", expanded=False):
+        st.markdown("\n".join(f"- {d}" for d in _d2_kq["dong"]))
+        st.caption(_d2_chan)
+    # DOW2-KET-THUC
 
 with col_debate:
     debate = result.get("debate") or {}
