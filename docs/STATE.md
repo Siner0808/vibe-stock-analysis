@@ -29491,3 +29491,293 @@ Leader đã đổi sổ trước khi hỏi, với sự đồng ý của người
 2. `--kiem-cua` ở worktree này sẽ báo CỬA TỪ CHỐI (dụng cụ khác `origin/main`: điều 4b): đúng thiết kế, hết sau khi PR vào `main`.
 3. Cổng 5 năm cổng: chạy ở commit cuối, kết quả ở thân PR.
 4. **Việc kế:** leader soát PR (không tự merge: dụng cụ của ĐO đã ký) → merge → `--kiem-cua` phải CỬA MỞ → BƯỚC 311 chạy `--chinh-thuc` đúng MỘT lần. Lỗi kế 211.
+
+
+## BƯỚC 311 — ĐO 39: LƯỢT CHẠY CHÍNH THỨC DUY NHẤT (`--chinh-thuc`, MỘT LẦN, MÃ THOÁT 0) TRÊN `origin/main` 9a6db90; BA BẢNG SỐ MÔ TẢ HAI CHUỖI VN30 – VNMidcap, KHÔNG KẾT CỤC; KIỂM TAY: LEADER ĐỌC TRƯỚC, NGƯỜI DÙNG ĐỌC VÀ THẤY KHỚP (02/12/2026)
+
+**Mốc:** B7
+
+**Quyết định (ghi rõ AI quyết).**
+- **NGƯỜI DÙNG** (nguyên văn): 01/12/2026 *"duyệt cả 3"* (thứ tự "312 merge → 310 gộp `main` … → merge 310 → 311"; theo đề bài của leader, câu ấy cũng trả lời hai câu hỏi mở của mục *Việc kế* BƯỚC 310: (a) xoá bốn nguồn cũ của sổ tay, leader đã xoá 01/12/2026, sổ nay có 26 nhãn; (b) người dùng không cần đọc các điều do LEADER hay PHIÊN CON chốt trước BƯỚC 311). 02/12/2026 *"Leader đọc thay"* (người đọc phần kiểm tay (iv)); sau đó, 02/12/2026, khi sổ tay chỉ ra rằng luật đòi MỘT NGƯỜI đọc (mục D), người dùng tự đọc ba dòng ấy: *"Tôi đã đọc, khớp (Recommended)"*. 02/12/2026 *"Xoá nhật ký + thay 3 nguồn (Recommended)"* (chuẩn bị sổ tay cho lượt hỏi). 02/12/2026 *"Ghi làm kết quả, không chạy lại (Recommended)"* (nếu lệnh chính thức ra mã thoát 4 hay 5; KHÔNG xảy ra, lệnh ra mã thoát 0). 02/12/2026, về lượt nổ đầu tiên: *"Không tính (Recommended)"*, *"BƯỚC 314 sửa đường mạng (Recommended)"* và về dòng *"Không chạy lại … sau khi thấy số"* của thân ĐO 39: *"Không thêm khối SỬA (Recommended)"* (nên KHÔNG có khối `### SỬA ĐO 39` thứ hai và `docs/TIEU-CHI-DOC-TRUOC.md` không bị chạm).
+- **LEADER (không phải người dùng), QUYẾT ĐỊNH CỦA LEADER 02/12/2026:** bản kiểm tay phải kéo hàng thô của VNDirect bằng một lời gọi HTTP thẳng (không qua `chuoi_chi_so.lay_chuoi`, vì dùng chung đường với dụng cụ chỉ thử được tính lặp lại, không bắt được lỗi xử lý như dịch ngày hay hiệu chỉnh); lệnh chạy, đọc kiểm tay và dựng lại mốc độc lập (mục B, C).
+- **PHIÊN CON (BƯỚC này):** chạy `--kiem-cua` rồi `--chinh-thuc` đúng MỘT lần; viết khối STATE bằng hàm `ve_ba_khoi` của chính dụng cụ từ JSON; KHÔNG sửa dụng cụ, tiêu chí hay `app.py`; không tự đọc phần kiểm tay thay con người.
+
+**Đánh số:** BƯỚC 311; **không có ĐO mới** (`grep -o '^## ĐO [0-9]*' docs/TIEU-CHI-DOC-TRUOC.md | sed 's/## ĐO //' | sort -n | tail -1` → 39); **mở lỗi 211 ở commit 3** (mục G; `grep -oE "^\| *[0-9]+ " .claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md | tr -d '| ' | sort -n | tail -1` → 210 trước commit 3, lỗi 210 thuộc BƯỚC 314; lỗi kế **212**). Nhánh `do39/chay-chinh-thuc-311` từ `origin/main` @ `9a6db902b72be82d965a2ecded5e603bff0732bc` (PR #358, BƯỚC 314), cùng cây làm việc `vibe_wt_311` (nhánh này đã ở `62d7bef` rồi được đưa tới `9a6db90` bằng `git merge --ff-only origin/main`).
+
+### A. Lệnh và kết quả (ở thư mục gốc cây làm việc, Python 3.13.14)
+
+- **Cửa, chỉ đọc, trước lượt chạy:** `../vibe_preview/.venv/Scripts/python.exe -X utf8 tools/mo_ta_dow_hai_chi_so.py --kiem-cua` → mã thoát **0**, *"CỬA MỞ (ĐO 39): đủ sáu điều"* (`vibe_logs_311/kiem_cua_wt_2.log`; leader đo cùng kết quả ở thư mục gốc, `vibe_logs_311/kiem_cua_main_9a6db90.log`). Cây sạch, HEAD = `origin/main` = `9a6db902b72be82d965a2ecded5e603bff0732bc`, `docs/do39-ket-qua.json` chưa có.
+- **Lệnh chính thức, ĐÚNG MỘT LẦN:** `../vibe_preview/.venv/Scripts/python.exe -X utf8 tools/mo_ta_dow_hai_chi_so.py --chinh-thuc > vibe_logs_311/chay_chinh_thuc_2.log 2>&1` → mã thoát **0**, log **84.155 byte**, sha256 `8cb9400bd0bedcbdea63dfd968783f8c3eb384ff0a49ce53bc11c563b35b8061` (`sha256sum vibe_logs_311/chay_chinh_thuc_2.log`). Thời gian: ƯỚC LƯỢNG 6,6 phút (giờ tạo tiến trình 13:07:32 tới giờ ghi tệp 13:14:08 ngày 02/12/2026, giờ Việt Nam; không đo bằng đồng hồ trong dụng cụ). Dụng cụ in ba khối và dòng cuối *"Đã ghi docs/do39-ket-qua.json. KHÔNG vào STATE trước khi một người đọc phần kiểm tay (iv) và thấy khớp."*
+- **Tệp kết quả:** `docs/do39-ket-qua.json`, 637.587 byte, sha256 `bbafc5f886e5a0ef6cf313a6119bfb67d2737101d0e6dc522fd60c089f14154f` (`sha256sum docs/do39-ket-qua.json`), commit `7ca2fd98432682970e3dcf8b8d60c9036f656a62` (RIÊNG, nguyên từng byte như dụng cụ ghi; `git show 7ca2fd98:docs/do39-ket-qua.json | sha256sum` ra cùng băm).
+- **Ba khối ở dưới dựng từ JSON bằng đúng hàm `ve_ba_khoi` của dụng cụ,** không gõ tay: `./.venv/Scripts/python.exe -X utf8 vibe_logs_311/dung_ba_khoi_311.py` → *"ve_ba_khoi tu JSON bang log (tung ky tu): True 82036 82036"* (cùng độ dài ký tự với phần ba khối của log). **Một chỗ cắt, nói thẳng:** hai dòng `nền` (một ở M4, một ở B1) in mỗi hàng của bảng một lần (`ngày (d=…)`, hơn 1.500 hàng, mỗi dòng dài khoảng 29.600 ký tự); ở STATE chỉ còn số đếm và tỷ lệ, danh sách đủ nằm ở khoá `khoang_cach` của mục `mau_nen` (M4 và B1) trong JSON và ở log.
+- **Đọc từng con số lại từ JSON (ví dụ):** `./.venv/Scripts/python.exe -X utf8 -c "import json; d=json.load(open('docs/do39-ket-qua.json',encoding='utf-8')); C='VN30-VNMidcap'; print(d['da_khai']['M1'][C]['VN30']['n'], d['da_khai']['M1'][C]['VNMidcap']['n'])"` → `14 16`; số đoạn ở `w` = 0 · 5 · 10 · 21 · không giới hạn: `28 · 25 · 24 · 23 · 24`; tỷ lệ M4 ±3: nền `0,11513994910941476`, lật VN30 `0,2222222222222222`, lật VNMidcap `0,25`, **31** khe nguồn thứ cấp (`print(d['da_khai']['M4'][C]['mau_nen']['ty_le_trong'], d['da_khai']['M4'][C]['lat']['VN30']['ty_le_trong'], d['da_khai']['M4'][C]['lat']['VNMidcap']['ty_le_trong'], d['da_khai']['M4'][C]['so_khe_thu_cap'])`). Băm bảng THÔ ba chuỗi (đối chứng (v), trước và sau bằng nhau): VN30 `f17722af8e5657953022c4a19dabf84ae4e9ff851d24a9ce46bad8cbb11f15de` · VNMidcap `12004a59c5774008c3a434891894c542783630c1a57addedc046bb0ac2fc3b15` · VN100 `8a3cfe0f9cce402270023600fd002046d7d0b7c005a2a9c48b57132d48c2b485`; cả ba từ VNDirect, 2.313 hàng, 2017-08-24 → 2026-12-01 (ghim nguồn của dụng cụ, điều 7 của *Các định nghĩa chốt*).
+
+### B. Lượt nổ đầu tiên (BƯỚC 314) KHÔNG tính; lượt này là lượt chính thức duy nhất
+
+Lần chạy đầu trên `62d7bef` ra mã thoát **1** (`TypeError: 'NoneType' object is not callable` ở `tools/mo_ta_dow_hai_chi_so.py` dòng 848, log `vibe_logs_311/chay_chinh_thuc.log` 1.401 byte, không con số nào, không tệp kết quả). Người dùng 02/12/2026 *"Không tính (Recommended)"*; BƯỚC 314 (PR #358) sửa MỘT dòng ở `http_chi_nguon`, nhãn *"bản sửa công cụ sau khi ký, trước khi thấy số"*, không đổi phép đo, hằng số, ngưỡng, định dạng hay tên tệp. Cửa kiểm lại trên `9a6db90` (mục A) rồi lệnh chính thức chạy đúng một lần. Chi tiết và lỗi 210: BƯỚC 314 ở trên. Dụng cụ ở lượt này là bản đã sửa (cửa điều 4 đòi dụng cụ bằng `origin/main`); thân ĐO 39 ở `origin/main` không đổi từ BƯỚC 310.
+
+### C. Kiểm tay (iv) và đọc mốc: người đọc là leader
+
+Xem *Sau khi nhìn*, mục 1 đến 3: leader đọc trước (tin nhắn 02/12/2026 *"KHỚP"*, người dùng đã chọn *"Leader đọc thay"*), rồi người dùng đọc ba dòng kiểm tay và trả lời *"Tôi đã đọc, khớp (Recommended)"* trước khi kết quả vào STATE. Hai bản đọc của leader có tập lệnh ngoài repo, lệnh nằm trong khối *Sau khi nhìn*.
+
+**Kết quả ĐO 39:**
+
+**Khai ở commit:** `6354a2e512e40cc7945e295edec1a2125a4b85d7`
+**Chạy trên origin/main:** `9a6db902b72be82d965a2ecded5e603bff0732bc`
+
+Dòng *Khai ở commit* là commit RIÊNG ký ĐO 39 ở BƯỚC 306 (bảng M1–M5 và cách đọc); khối `### SỬA ĐO 39` của BƯỚC 310 (commit `c991568f56ce3e4bab689366135ae7aa855cfad8`) đã ở trước lượt chạy và sửa chữ theo điều S1–S5. Cả hai là tổ tiên của `origin/main` lúc chạy: `git merge-base --is-ancestor 6354a2e512e40cc7945e295edec1a2125a4b85d7 9a6db902b72be82d965a2ecded5e603bff0732bc` → mã **0** và `git merge-base --is-ancestor c991568f56ce3e4bab689366135ae7aa855cfad8 9a6db902b72be82d965a2ecded5e603bff0732bc` → mã **0** (đo 02/12/2026, kho đầy đủ: `git rev-parse --is-shallow-repository` → `false`). Mọi con số trong ba khối là của dụng cụ trên JSON; ĐO 39 không có kết cục K0/A/B/C; M4 và B1 mang nhãn *nguồn thứ cấp* (ngày đổi rổ lấy từ bài báo).
+
+### Đã khai (M1, M2, M3, M4, M5)
+- **M1** số lật mỗi chuỗi (CHoCH cấp swing, ATR (2, 4), `la_chi_so=True`) và từng lật, cặp VN30-VNMidcap:
+  - VN30: 14 lật (dem_va_liet_ke): 2018-09-24 tang, 2018-10-11 giam, 2019-02-25 tang, 2020-01-31 giam, 2020-09-03 tang, 2022-01-18 giam, 2023-01-18 tang, 2024-11-15 giam, 2025-02-20 tang, 2025-04-03 giam, 2025-05-14 tang, 2026-03-05 giam, 2026-05-07 tang, 2026-11-19 giam
+  - VNMidcap: 16 lật (dem_va_liet_ke): 2017-11-30 tang, 2018-05-25 giam, 2018-09-26 tang, 2018-12-25 giam, 2019-02-13 tang, 2019-06-03 giam, 2019-10-01 tang, 2020-01-31 giam, 2020-06-08 tang, 2022-04-20 giam, 2023-06-02 tang, 2024-11-14 giam, 2025-02-04 tang, 2025-04-03 giam, 2025-07-02 tang, 2026-03-09 giam
+- **M2** đoạn ở từng `w`, cặp VN30-VNMidcap:
+  - w=0: 28 đoạn (xac_nhan 2, khong_xac_nhan 26 = het_han 26 · lead_dao_chieu 0 · ben_kia_nguoc 0 trong đó trái chiều 0, dang_cho 0); cách đọc dem_va_liet_ke; trễ của xac_nhan [0, 0]; tỷ lệ xác nhận 0.07142857142857142; trung vị trễ 0.0
+    - VNMidcap tang mở 2017-11-30 → khong_xac_nhan 2017-12-01 (lý do het_han)
+    - VNMidcap giam mở 2018-05-25 → khong_xac_nhan 2018-05-28 (lý do het_han)
+    - VN30 tang mở 2018-09-24 → khong_xac_nhan 2018-09-25 (lý do het_han)
+    - VNMidcap tang mở 2018-09-26 → khong_xac_nhan 2018-09-27 (lý do het_han)
+    - VN30 giam mở 2018-10-11 → khong_xac_nhan 2018-10-12 (lý do het_han)
+    - VNMidcap giam mở 2018-12-25 → khong_xac_nhan 2018-12-26 (lý do het_han)
+    - VNMidcap tang mở 2019-02-13 → khong_xac_nhan 2019-02-14 (lý do het_han)
+    - VN30 tang mở 2019-02-25 → khong_xac_nhan 2019-02-26 (lý do het_han)
+    - VNMidcap giam mở 2019-06-03 → khong_xac_nhan 2019-06-04 (lý do het_han)
+    - VNMidcap tang mở 2019-10-01 → khong_xac_nhan 2019-10-02 (lý do het_han)
+    - dong_thoi giam mở 2020-01-31 → xac_nhan 2020-01-31 (trễ 0)
+    - VNMidcap tang mở 2020-06-08 → khong_xac_nhan 2020-06-09 (lý do het_han)
+    - VN30 tang mở 2020-09-03 → khong_xac_nhan 2020-09-04 (lý do het_han)
+    - VN30 giam mở 2022-01-18 → khong_xac_nhan 2022-01-19 (lý do het_han)
+    - VNMidcap giam mở 2022-04-20 → khong_xac_nhan 2022-04-21 (lý do het_han)
+    - VN30 tang mở 2023-01-18 → khong_xac_nhan 2023-01-19 (lý do het_han)
+    - VNMidcap tang mở 2023-06-02 → khong_xac_nhan 2023-06-05 (lý do het_han)
+    - VNMidcap giam mở 2024-11-14 → khong_xac_nhan 2024-11-15 (lý do het_han)
+    - VN30 giam mở 2024-11-15 → khong_xac_nhan 2024-11-18 (lý do het_han)
+    - VNMidcap tang mở 2025-02-04 → khong_xac_nhan 2025-02-05 (lý do het_han)
+    - VN30 tang mở 2025-02-20 → khong_xac_nhan 2025-02-21 (lý do het_han)
+    - dong_thoi giam mở 2025-04-03 → xac_nhan 2025-04-03 (trễ 0)
+    - VN30 tang mở 2025-05-14 → khong_xac_nhan 2025-05-15 (lý do het_han)
+    - VNMidcap tang mở 2025-07-02 → khong_xac_nhan 2025-07-03 (lý do het_han)
+    - VN30 giam mở 2026-03-05 → khong_xac_nhan 2026-03-06 (lý do het_han)
+    - VNMidcap giam mở 2026-03-09 → khong_xac_nhan 2026-03-10 (lý do het_han)
+    - VN30 tang mở 2026-05-07 → khong_xac_nhan 2026-05-08 (lý do het_han)
+    - VN30 giam mở 2026-11-19 → khong_xac_nhan 2026-11-20 (lý do het_han)
+  - w=5: 25 đoạn (xac_nhan 5, khong_xac_nhan 20 = het_han 20 · lead_dao_chieu 0 · ben_kia_nguoc 0 trong đó trái chiều 0, dang_cho 0); cách đọc dem_va_liet_ke; trễ của xac_nhan [2, 0, 1, 0, 2]; tỷ lệ xác nhận 0.2; trung vị trễ 1
+    - VNMidcap tang mở 2017-11-30 → khong_xac_nhan 2017-12-08 (lý do het_han)
+    - VNMidcap giam mở 2018-05-25 → khong_xac_nhan 2018-06-04 (lý do het_han)
+    - VN30 tang mở 2018-09-24 → xac_nhan 2018-09-26 (trễ 2)
+    - VN30 giam mở 2018-10-11 → khong_xac_nhan 2018-10-19 (lý do het_han)
+    - VNMidcap giam mở 2018-12-25 → khong_xac_nhan 2019-01-04 (lý do het_han)
+    - VNMidcap tang mở 2019-02-13 → khong_xac_nhan 2019-02-21 (lý do het_han)
+    - VN30 tang mở 2019-02-25 → khong_xac_nhan 2019-03-05 (lý do het_han)
+    - VNMidcap giam mở 2019-06-03 → khong_xac_nhan 2019-06-11 (lý do het_han)
+    - VNMidcap tang mở 2019-10-01 → khong_xac_nhan 2019-10-09 (lý do het_han)
+    - dong_thoi giam mở 2020-01-31 → xac_nhan 2020-01-31 (trễ 0)
+    - VNMidcap tang mở 2020-06-08 → khong_xac_nhan 2020-06-16 (lý do het_han)
+    - VN30 tang mở 2020-09-03 → khong_xac_nhan 2020-09-11 (lý do het_han)
+    - VN30 giam mở 2022-01-18 → khong_xac_nhan 2022-01-26 (lý do het_han)
+    - VNMidcap giam mở 2022-04-20 → khong_xac_nhan 2022-04-28 (lý do het_han)
+    - VN30 tang mở 2023-01-18 → khong_xac_nhan 2023-02-02 (lý do het_han)
+    - VNMidcap tang mở 2023-06-02 → khong_xac_nhan 2023-06-12 (lý do het_han)
+    - VNMidcap giam mở 2024-11-14 → xac_nhan 2024-11-15 (trễ 1)
+    - VNMidcap tang mở 2025-02-04 → khong_xac_nhan 2025-02-12 (lý do het_han)
+    - VN30 tang mở 2025-02-20 → khong_xac_nhan 2025-02-28 (lý do het_han)
+    - dong_thoi giam mở 2025-04-03 → xac_nhan 2025-04-03 (trễ 0)
+    - VN30 tang mở 2025-05-14 → khong_xac_nhan 2025-05-22 (lý do het_han)
+    - VNMidcap tang mở 2025-07-02 → khong_xac_nhan 2025-07-10 (lý do het_han)
+    - VN30 giam mở 2026-03-05 → xac_nhan 2026-03-09 (trễ 2)
+    - VN30 tang mở 2026-05-07 → khong_xac_nhan 2026-05-15 (lý do het_han)
+    - VN30 giam mở 2026-11-19 → khong_xac_nhan 2026-11-30 (lý do het_han)
+  - w=10: 24 đoạn (xac_nhan 6, khong_xac_nhan 17 = het_han 17 · lead_dao_chieu 0 · ben_kia_nguoc 0 trong đó trái chiều 0, dang_cho 1); cách đọc dem_va_liet_ke; trễ của xac_nhan [2, 8, 0, 1, 0, 2]; tỷ lệ xác nhận 0.25; trung vị trễ 1.5
+    - VNMidcap tang mở 2017-11-30 → khong_xac_nhan 2017-12-15 (lý do het_han)
+    - VNMidcap giam mở 2018-05-25 → khong_xac_nhan 2018-06-11 (lý do het_han)
+    - VN30 tang mở 2018-09-24 → xac_nhan 2018-09-26 (trễ 2)
+    - VN30 giam mở 2018-10-11 → khong_xac_nhan 2018-10-26 (lý do het_han)
+    - VNMidcap giam mở 2018-12-25 → khong_xac_nhan 2019-01-11 (lý do het_han)
+    - VNMidcap tang mở 2019-02-13 → xac_nhan 2019-02-25 (trễ 8)
+    - VNMidcap giam mở 2019-06-03 → khong_xac_nhan 2019-06-18 (lý do het_han)
+    - VNMidcap tang mở 2019-10-01 → khong_xac_nhan 2019-10-16 (lý do het_han)
+    - dong_thoi giam mở 2020-01-31 → xac_nhan 2020-01-31 (trễ 0)
+    - VNMidcap tang mở 2020-06-08 → khong_xac_nhan 2020-06-23 (lý do het_han)
+    - VN30 tang mở 2020-09-03 → khong_xac_nhan 2020-09-18 (lý do het_han)
+    - VN30 giam mở 2022-01-18 → khong_xac_nhan 2022-02-09 (lý do het_han)
+    - VNMidcap giam mở 2022-04-20 → khong_xac_nhan 2022-05-09 (lý do het_han)
+    - VN30 tang mở 2023-01-18 → khong_xac_nhan 2023-02-09 (lý do het_han)
+    - VNMidcap tang mở 2023-06-02 → khong_xac_nhan 2023-06-19 (lý do het_han)
+    - VNMidcap giam mở 2024-11-14 → xac_nhan 2024-11-15 (trễ 1)
+    - VNMidcap tang mở 2025-02-04 → khong_xac_nhan 2025-02-19 (lý do het_han)
+    - VN30 tang mở 2025-02-20 → khong_xac_nhan 2025-03-07 (lý do het_han)
+    - dong_thoi giam mở 2025-04-03 → xac_nhan 2025-04-03 (trễ 0)
+    - VN30 tang mở 2025-05-14 → khong_xac_nhan 2025-05-29 (lý do het_han)
+    - VNMidcap tang mở 2025-07-02 → khong_xac_nhan 2025-07-17 (lý do het_han)
+    - VN30 giam mở 2026-03-05 → xac_nhan 2026-03-09 (trễ 2)
+    - VN30 tang mở 2026-05-07 → khong_xac_nhan 2026-05-22 (lý do het_han)
+    - VN30 giam mở 2026-11-19 → dang_cho None (lý do None)
+  - w=21: 23 đoạn (xac_nhan 7, khong_xac_nhan 15 = het_han 15 · lead_dao_chieu 0 · ben_kia_nguoc 0 trong đó trái chiều 0, dang_cho 1); cách đọc dem_va_liet_ke; trễ của xac_nhan [2, 8, 0, 1, 12, 0, 2]; tỷ lệ xác nhận 0.30434782608695654; trung vị trễ 2
+    - VNMidcap tang mở 2017-11-30 → khong_xac_nhan 2018-01-02 (lý do het_han)
+    - VNMidcap giam mở 2018-05-25 → khong_xac_nhan 2018-06-26 (lý do het_han)
+    - VN30 tang mở 2018-09-24 → xac_nhan 2018-09-26 (trễ 2)
+    - VN30 giam mở 2018-10-11 → khong_xac_nhan 2018-11-12 (lý do het_han)
+    - VNMidcap giam mở 2018-12-25 → khong_xac_nhan 2019-01-28 (lý do het_han)
+    - VNMidcap tang mở 2019-02-13 → xac_nhan 2019-02-25 (trễ 8)
+    - VNMidcap giam mở 2019-06-03 → khong_xac_nhan 2019-07-03 (lý do het_han)
+    - VNMidcap tang mở 2019-10-01 → khong_xac_nhan 2019-10-31 (lý do het_han)
+    - dong_thoi giam mở 2020-01-31 → xac_nhan 2020-01-31 (trễ 0)
+    - VNMidcap tang mở 2020-06-08 → khong_xac_nhan 2020-07-08 (lý do het_han)
+    - VN30 tang mở 2020-09-03 → khong_xac_nhan 2020-10-05 (lý do het_han)
+    - VN30 giam mở 2022-01-18 → khong_xac_nhan 2022-02-24 (lý do het_han)
+    - VNMidcap giam mở 2022-04-20 → khong_xac_nhan 2022-05-24 (lý do het_han)
+    - VN30 tang mở 2023-01-18 → khong_xac_nhan 2023-02-24 (lý do het_han)
+    - VNMidcap tang mở 2023-06-02 → khong_xac_nhan 2023-07-04 (lý do het_han)
+    - VNMidcap giam mở 2024-11-14 → xac_nhan 2024-11-15 (trễ 1)
+    - VNMidcap tang mở 2025-02-04 → xac_nhan 2025-02-20 (trễ 12)
+    - dong_thoi giam mở 2025-04-03 → xac_nhan 2025-04-03 (trễ 0)
+    - VN30 tang mở 2025-05-14 → khong_xac_nhan 2025-06-13 (lý do het_han)
+    - VNMidcap tang mở 2025-07-02 → khong_xac_nhan 2025-08-01 (lý do het_han)
+    - VN30 giam mở 2026-03-05 → xac_nhan 2026-03-09 (trễ 2)
+    - VN30 tang mở 2026-05-07 → khong_xac_nhan 2026-06-08 (lý do het_han)
+    - VN30 giam mở 2026-11-19 → dang_cho None (lý do None)
+  - w=khong_gioi_han: 24 đoạn (xac_nhan 14, khong_xac_nhan 10 = het_han 0 · lead_dao_chieu 5 · ben_kia_nguoc 5 trong đó trái chiều 0, dang_cho 0); cách đọc dem_va_liet_ke; trễ của xac_nhan [200, 98, 8, 0, 62, 663, 828, 1, 12, 0, 484, 965, 209, 177]; tỷ lệ xác nhận 0.5833333333333334; trung vị trễ 137.5
+    - VNMidcap tang mở 2017-11-30 → khong_xac_nhan 2018-05-25 (lý do lead_dao_chieu)
+    - VNMidcap giam mở 2018-05-25 → khong_xac_nhan 2018-09-24 (lý do ben_kia_nguoc)
+    - VNMidcap tang mở 2017-11-30 → xac_nhan 2018-09-24 (trễ 200)
+    - VNMidcap tang mở 2018-09-26 → khong_xac_nhan 2018-10-11 (lý do ben_kia_nguoc)
+    - VNMidcap giam mở 2018-05-25 → xac_nhan 2018-10-11 (trễ 98)
+    - VNMidcap giam mở 2018-12-25 → khong_xac_nhan 2019-02-13 (lý do lead_dao_chieu)
+    - VNMidcap tang mở 2019-02-13 → xac_nhan 2019-02-25 (trễ 8)
+    - VNMidcap giam mở 2019-06-03 → khong_xac_nhan 2019-10-01 (lý do lead_dao_chieu)
+    - VNMidcap tang mở 2019-10-01 → khong_xac_nhan 2020-01-31 (lý do lead_dao_chieu)
+    - dong_thoi giam mở 2020-01-31 → xac_nhan 2020-01-31 (trễ 0)
+    - VNMidcap tang mở 2020-06-08 → xac_nhan 2020-09-03 (trễ 62)
+    - VNMidcap giam mở 2019-06-03 → xac_nhan 2022-01-18 (trễ 663)
+    - VNMidcap giam mở 2022-04-20 → khong_xac_nhan 2023-01-18 (lý do ben_kia_nguoc)
+    - VNMidcap tang mở 2019-10-01 → xac_nhan 2023-01-18 (trễ 828)
+    - VNMidcap tang mở 2023-06-02 → khong_xac_nhan 2024-11-14 (lý do lead_dao_chieu)
+    - VNMidcap giam mở 2024-11-14 → xac_nhan 2024-11-15 (trễ 1)
+    - VNMidcap tang mở 2025-02-04 → xac_nhan 2025-02-20 (trễ 12)
+    - dong_thoi giam mở 2025-04-03 → xac_nhan 2025-04-03 (trễ 0)
+    - VNMidcap tang mở 2023-06-02 → xac_nhan 2025-05-14 (trễ 484)
+    - VNMidcap tang mở 2025-07-02 → khong_xac_nhan 2026-03-05 (lý do ben_kia_nguoc)
+    - VNMidcap giam mở 2022-04-20 → xac_nhan 2026-03-05 (trễ 965)
+    - VNMidcap giam mở 2026-03-09 → khong_xac_nhan 2026-05-07 (lý do ben_kia_nguoc)
+    - VNMidcap tang mở 2025-07-02 → xac_nhan 2026-05-07 (trễ 209)
+    - VNMidcap giam mở 2026-03-09 → xac_nhan 2026-11-19 (trễ 177)
+- **M3** hàng theo trạng thái ở từng `w`, cặp VN30-VNMidcap:
+  - w=0: 2313 hàng, 28 đoạn, 52 lần đổi trạng thái (hàng [69, 70, 184, 185, 269, 270, 271, 272, 282, 283, 335, 336, 364, 365, 372, 373, 438, 439, 523, 524, 605, 693, 694, 755, 756, 1101, 1102, 1161, 1162, 1351, 1352, 1440, 1441, 1805, 1807, 1857, 1858, 1869, 1870, 1899, 1924, 1925, 1959, 1960, 2126, 2127, 2128, 2129, 2168, 2169, 2305, 2306]); cách đọc dem_va_liet_ke
+    - tỷ lệ hàng: xac_nhan 0.0489, khong_xac_nhan 0.9101, dang_cho 0.0112, chua_du 0.0298 (bên cạnh 28 đoạn)
+  - w=5: 2313 hàng, 25 đoạn, 48 lần đổi trạng thái (hàng [69, 75, 184, 190, 269, 271, 282, 288, 335, 341, 364, 370, 372, 378, 438, 444, 523, 529, 605, 693, 699, 755, 761, 1101, 1107, 1161, 1167, 1351, 1357, 1440, 1446, 1805, 1806, 1857, 1863, 1869, 1875, 1899, 1924, 1930, 1959, 1965, 2126, 2128, 2168, 2174, 2305, 2311]); cách đọc dem_va_liet_ke
+    - tỷ lệ hàng: xac_nhan 0.0930, khong_xac_nhan 0.8232, dang_cho 0.0540, chua_du 0.0298 (bên cạnh 25 đoạn)
+  - w=10: 2313 hàng, 24 đoạn, 45 lần đổi trạng thái (hàng [69, 80, 184, 195, 269, 271, 282, 293, 335, 346, 364, 372, 438, 449, 523, 534, 605, 693, 704, 755, 766, 1101, 1112, 1161, 1172, 1351, 1362, 1440, 1451, 1805, 1806, 1857, 1868, 1869, 1880, 1899, 1924, 1935, 1959, 1970, 2126, 2128, 2168, 2179, 2305]); cách đọc dem_va_liet_ke
+    - tỷ lệ hàng: xac_nhan 0.1215, khong_xac_nhan 0.7588, dang_cho 0.0899, chua_du 0.0298 (bên cạnh 24 đoạn)
+  - w=21: 2313 hàng, 23 đoạn, 42 lần đổi trạng thái (hàng [69, 91, 184, 206, 269, 271, 282, 304, 335, 357, 364, 372, 438, 460, 523, 545, 605, 693, 715, 755, 777, 1101, 1123, 1161, 1183, 1351, 1373, 1440, 1462, 1805, 1806, 1857, 1869, 1924, 1946, 1959, 1981, 2126, 2128, 2168, 2190, 2305]); cách đọc dem_va_liet_ke
+    - tỷ lệ hàng: xac_nhan 0.1345, khong_xac_nhan 0.6788, dang_cho 0.1569, chua_du 0.0298 (bên cạnh 23 đoạn)
+  - w=khong_gioi_han: 2313 hàng, 24 đoạn, 20 lần đổi trạng thái (hàng [69, 269, 271, 282, 335, 372, 438, 605, 693, 755, 1161, 1351, 1440, 1806, 1857, 1869, 1959, 2126, 2128, 2168]); cách đọc dem_va_liet_ke
+    - tỷ lệ hàng: xac_nhan 0.4289, khong_xac_nhan 0.0000, dang_cho 0.5413, chua_du 0.0298 (bên cạnh 24 đoạn)
+- **M4** dồn quanh ngày đổi rổ ở cửa sổ ±3 hàng, cặp VN30-VNMidcap [nguồn thứ cấp: ngày đổi rổ của 31 khe lấy từ bài báo đưa tin kết quả, không phải thông báo của HOSE]; khe trong bảng: 2018-01-22, 2018-04-23, 2018-07-23 (còn kỳ thiếu ngày sau), 2019-02-11, 2019-05-06, 2019-08-05, 2019-11-04, 2020-02-03, 2020-05-04, 2020-08-03, 2020-11-02 (KHÔNG đếm), 2021-02-01 (còn kỳ thiếu ngày sau), 2021-08-02, 2021-11-01, 2022-02-07 (KHÔNG đếm), 2022-05-04, 2022-08-01, 2022-11-07, 2023-02-06, 2023-05-04, 2023-08-07, 2023-11-06, 2024-02-05, 2024-05-03 (KHÔNG đếm), 2024-08-05, 2024-11-04, 2025-02-03, 2025-04-28, 2025-08-04, 2025-11-03, 2026-02-02, 2026-05-04, 2026-08-03, 2026-11-16
+  - nền (mọi hàng): giữ 1572, BỎ 741 (phần mẫu bỏ: 2017-08-24→2018-01-19; 2018-07-24→2019-02-01; 2020-08-04→2021-01-29; 2021-02-02→2021-07-30; 2021-11-02→2022-04-29; 2024-02-06→2024-08-02; 2026-11-17→2026-12-01); đếm trong cửa sổ {'3': 181}; ±3: 0.1151; khoảng cách: [1572 hàng, mỗi hàng một dòng `ngày (d=…)`; danh sách đủ ở khoá `khoang_cach` của mục `mau_nen` (M4 và B1) trong `docs/do39-ket-qua.json` và ở `vibe_logs_311/chay_chinh_thuc_2.log`]
+  - lật VN30: giữ 9, BỎ 5 (phần mẫu bỏ: 2018-09-24→2018-09-24; 2018-10-11→2018-10-11; 2020-09-03→2020-09-03; 2022-01-18→2022-01-18; 2026-11-19→2026-11-19); đếm trong cửa sổ {'3': 2}; ±3: 0.2222; khoảng cách: 2019-02-25 (d=10), 2020-01-31 (d=1), 2023-01-18 (d=8), 2024-11-15 (d=9), 2025-02-20 (d=13), 2025-04-03 (d=16), 2025-05-14 (d=9), 2026-03-05 (d=18), 2026-05-07 (d=3)
+  - lật VNMidcap: giữ 12, BỎ 4 (phần mẫu bỏ: 2017-11-30→2017-11-30; 2018-09-26→2018-09-26; 2018-12-25→2018-12-25; 2022-04-20→2022-04-20); đếm trong cửa sổ {'3': 3}; ±3: 0.2500; khoảng cách: 2018-05-25 (d=21), 2019-02-13 (d=2), 2019-06-03 (d=20), 2019-10-01 (d=24), 2020-01-31 (d=1), 2020-06-08 (d=25), 2023-06-02 (d=21), 2024-11-14 (d=8), 2025-02-04 (d=1), 2025-04-03 (d=16), 2025-07-02 (d=23), 2026-03-09 (d=20)
+  - đổi trạng thái w=0: giữ 34, BỎ 18 (phần mẫu bỏ: 2017-11-30→2017-12-01; 2018-09-24→2018-09-27; 2018-10-11→2018-10-12; 2018-12-25→2018-12-26; 2020-09-03→2020-09-04; 2022-01-18→2022-01-19; 2022-04-20→2022-04-21; 2026-11-19→2026-11-20); đếm trong cửa sổ {'3': 6}; ±3: 0.1765; khoảng cách: 2018-05-25 (d=21), 2018-05-28 (d=22), 2019-02-13 (d=2), 2019-02-14 (d=3), 2019-02-25 (d=10), 2019-02-26 (d=11), 2019-06-03 (d=20), 2019-06-04 (d=21), 2019-10-01 (d=24), 2019-10-02 (d=23), 2020-01-31 (d=1), 2020-06-08 (d=25), 2020-06-09 (d=26), 2023-01-18 (d=8), 2023-01-19 (d=7), 2023-06-02 (d=21), 2023-06-05 (d=22), 2024-11-14 (d=8), 2024-11-18 (d=10), 2025-02-04 (d=1), 2025-02-05 (d=2), 2025-02-20 (d=13), 2025-02-21 (d=14), 2025-04-03 (d=16), 2025-05-14 (d=9), 2025-05-15 (d=10), 2025-07-02 (d=23), 2025-07-03 (d=22), 2026-03-05 (d=18), 2026-03-06 (d=19), 2026-03-09 (d=20), 2026-03-10 (d=21), 2026-05-07 (d=3), 2026-05-08 (d=4)
+  - đổi trạng thái w=5: giữ 32, BỎ 16 (phần mẫu bỏ: 2017-11-30→2017-11-30; 2017-12-08→2017-12-08; 2018-09-24→2018-09-24; 2018-09-26→2018-09-26; 2018-10-11→2018-10-11; 2018-10-19→2018-10-19; 2018-12-25→2018-12-25; 2019-01-04→2019-01-04; 2020-09-03→2020-09-03; 2020-09-11→2020-09-11; 2022-01-18→2022-01-18; 2022-01-26→2022-01-26; 2022-04-20→2022-04-20; 2022-04-28→2022-04-28; 2026-11-19→2026-11-19; 2026-11-30→2026-11-30); đếm trong cửa sổ {'3': 5}; ±3: 0.1562; khoảng cách: 2018-05-25 (d=21), 2018-06-04 (d=27), 2019-02-13 (d=2), 2019-02-21 (d=8), 2019-02-25 (d=10), 2019-03-05 (d=16), 2019-06-03 (d=20), 2019-06-11 (d=26), 2019-10-01 (d=24), 2019-10-09 (d=18), 2020-01-31 (d=1), 2020-06-08 (d=25), 2020-06-16 (d=31), 2023-01-18 (d=8), 2023-02-02 (d=2), 2023-06-02 (d=21), 2023-06-12 (d=27), 2024-11-14 (d=8), 2024-11-15 (d=9), 2025-02-04 (d=1), 2025-02-12 (d=7), 2025-02-20 (d=13), 2025-02-28 (d=19), 2025-04-03 (d=16), 2025-05-14 (d=9), 2025-05-22 (d=15), 2025-07-02 (d=23), 2025-07-10 (d=17), 2026-03-05 (d=18), 2026-03-09 (d=20), 2026-05-07 (d=3), 2026-05-15 (d=9)
+  - đổi trạng thái w=10: giữ 31, BỎ 14 (phần mẫu bỏ: 2017-11-30→2017-11-30; 2017-12-15→2017-12-15; 2018-09-24→2018-09-24; 2018-09-26→2018-09-26; 2018-10-11→2018-10-11; 2018-10-26→2018-10-26; 2018-12-25→2018-12-25; 2019-01-11→2019-01-11; 2020-09-03→2020-09-03; 2020-09-18→2020-09-18; 2022-01-18→2022-01-18; 2022-02-09→2022-02-09; 2022-04-20→2022-04-20; 2026-11-19→2026-11-19); đếm trong cửa sổ {'3': 6}; ±3: 0.1935; khoảng cách: 2018-05-25 (d=21), 2018-06-11 (d=30), 2019-02-13 (d=2), 2019-02-25 (d=10), 2019-06-03 (d=20), 2019-06-18 (d=31), 2019-10-01 (d=24), 2019-10-16 (d=13), 2020-01-31 (d=1), 2020-06-08 (d=25), 2020-06-23 (d=29), 2022-05-09 (d=3), 2023-01-18 (d=8), 2023-02-09 (d=3), 2023-06-02 (d=21), 2023-06-19 (d=32), 2024-11-14 (d=8), 2024-11-15 (d=9), 2025-02-04 (d=1), 2025-02-19 (d=12), 2025-02-20 (d=13), 2025-03-07 (d=24), 2025-04-03 (d=16), 2025-05-14 (d=9), 2025-05-29 (d=20), 2025-07-02 (d=23), 2025-07-17 (d=12), 2026-03-05 (d=18), 2026-03-09 (d=20), 2026-05-07 (d=3), 2026-05-22 (d=14)
+  - đổi trạng thái w=21: giữ 28, BỎ 14 (phần mẫu bỏ: 2017-11-30→2017-11-30; 2018-01-02→2018-01-02; 2018-09-24→2018-09-24; 2018-09-26→2018-09-26; 2018-10-11→2018-10-11; 2018-11-12→2018-11-12; 2018-12-25→2018-12-25; 2019-01-28→2019-01-28; 2020-09-03→2020-09-03; 2020-10-05→2020-10-05; 2022-01-18→2022-01-18; 2022-02-24→2022-02-24; 2022-04-20→2022-04-20; 2026-11-19→2026-11-19); đếm trong cửa sổ {'3': 6}; ±3: 0.2143; khoảng cách: 2018-05-25 (d=21), 2018-06-26 (d=19), 2019-02-13 (d=2), 2019-02-25 (d=10), 2019-06-03 (d=20), 2019-07-03 (d=23), 2019-10-01 (d=24), 2019-10-31 (d=2), 2020-01-31 (d=1), 2020-06-08 (d=25), 2020-07-08 (d=18), 2022-05-24 (d=14), 2023-01-18 (d=8), 2023-02-24 (d=14), 2023-06-02 (d=21), 2023-07-04 (d=24), 2024-11-14 (d=8), 2024-11-15 (d=9), 2025-02-04 (d=1), 2025-02-20 (d=13), 2025-05-14 (d=9), 2025-06-13 (d=31), 2025-07-02 (d=23), 2025-08-01 (d=1), 2026-03-05 (d=18), 2026-03-09 (d=20), 2026-05-07 (d=3), 2026-06-08 (d=25)
+  - đổi trạng thái w=khong_gioi_han: giữ 13, BỎ 7 (phần mẫu bỏ: 2017-11-30→2017-11-30; 2018-09-24→2018-09-24; 2018-09-26→2018-09-26; 2018-10-11→2018-10-11; 2018-12-25→2018-12-25; 2020-09-03→2020-09-03; 2022-04-20→2022-04-20); đếm trong cửa sổ {'3': 3}; ±3: 0.2308; khoảng cách: 2019-02-25 (d=10), 2019-06-03 (d=20), 2020-01-31 (d=1), 2020-06-08 (d=25), 2023-01-18 (d=8), 2023-06-02 (d=21), 2024-11-15 (d=9), 2025-02-04 (d=1), 2025-02-20 (d=13), 2025-07-02 (d=23), 2026-03-05 (d=18), 2026-03-09 (d=20), 2026-05-07 (d=3)
+- **M5** cặp VN30-VN100 (M1 · M2 · M3, đặt cạnh, không so bằng phép nào):
+  - VN30: 14 lật (dem_va_liet_ke): 2018-09-24 tang, 2018-10-11 giam, 2019-02-25 tang, 2020-01-31 giam, 2020-09-03 tang, 2022-01-18 giam, 2023-01-18 tang, 2024-11-15 giam, 2025-02-20 tang, 2025-04-03 giam, 2025-05-14 tang, 2026-03-05 giam, 2026-05-07 tang, 2026-11-19 giam
+  - VN100: 14 lật (dem_va_liet_ke): 2018-09-20 tang, 2018-10-11 giam, 2019-02-21 tang, 2020-01-31 giam, 2020-09-03 tang, 2022-04-19 giam, 2023-06-02 tang, 2024-11-15 giam, 2025-02-19 tang, 2025-04-03 giam, 2025-05-27 tang, 2026-03-09 giam, 2026-05-06 tang, 2026-11-02 giam
+  - M2 w=0: 23 đoạn, xac_nhan 5, khong_xac_nhan 18, dang_cho 0
+  - M2 w=5: 18 đoạn, xac_nhan 10, khong_xac_nhan 8, dang_cho 0
+  - M2 w=10: 17 đoạn, xac_nhan 11, khong_xac_nhan 5, dang_cho 1
+  - M2 w=21: 16 đoạn, xac_nhan 12, khong_xac_nhan 4, dang_cho 0
+  - M2 w=khong_gioi_han: 14 đoạn, xac_nhan 14, khong_xac_nhan 0, dang_cho 0
+  - M3 w=0: 36 lần đổi; cách đọc dem_va_liet_ke
+  - M3 w=5: 27 lần đổi; cách đọc dem_va_liet_ke
+  - M3 w=10: 24 lần đổi; cách đọc dem_va_liet_ke
+  - M3 w=21: 23 lần đổi; cách đọc dem_va_liet_ke
+  - M3 w=khong_gioi_han: 18 lần đổi; cách đọc dem_va_liet_ke
+### Báo kèm (B1, B2, B3)
+- **B1** M4 ở ±1 và ±5 hàng, cặp VN30-VNMidcap [nguồn thứ cấp: ngày đổi rổ của 31 khe lấy từ bài báo đưa tin kết quả, không phải thông báo của HOSE]:
+  - nền: giữ 1572, BỎ 741 (phần mẫu bỏ: 2017-08-24→2018-01-19; 2018-07-24→2019-02-01; 2020-08-04→2021-01-29; 2021-02-02→2021-07-30; 2021-11-02→2022-04-29; 2024-02-06→2024-08-02; 2026-11-17→2026-12-01); đếm trong cửa sổ {'1': 81, '5': 281}; ±1: 0.0515, ±5: 0.1788; khoảng cách: [1572 hàng, mỗi hàng một dòng `ngày (d=…)`; danh sách đủ ở khoá `khoang_cach` của mục `mau_nen` (M4 và B1) trong `docs/do39-ket-qua.json` và ở `vibe_logs_311/chay_chinh_thuc_2.log`]
+  - lật VN30: giữ 9, BỎ 5 (phần mẫu bỏ: 2018-09-24→2018-09-24; 2018-10-11→2018-10-11; 2020-09-03→2020-09-03; 2022-01-18→2022-01-18; 2026-11-19→2026-11-19); đếm trong cửa sổ {'1': 1, '5': 2}; ±1: 0.1111, ±5: 0.2222; khoảng cách: 2019-02-25 (d=10), 2020-01-31 (d=1), 2023-01-18 (d=8), 2024-11-15 (d=9), 2025-02-20 (d=13), 2025-04-03 (d=16), 2025-05-14 (d=9), 2026-03-05 (d=18), 2026-05-07 (d=3)
+  - lật VNMidcap: giữ 12, BỎ 4 (phần mẫu bỏ: 2017-11-30→2017-11-30; 2018-09-26→2018-09-26; 2018-12-25→2018-12-25; 2022-04-20→2022-04-20); đếm trong cửa sổ {'1': 2, '5': 3}; ±1: 0.1667, ±5: 0.2500; khoảng cách: 2018-05-25 (d=21), 2019-02-13 (d=2), 2019-06-03 (d=20), 2019-10-01 (d=24), 2020-01-31 (d=1), 2020-06-08 (d=25), 2023-06-02 (d=21), 2024-11-14 (d=8), 2025-02-04 (d=1), 2025-04-03 (d=16), 2025-07-02 (d=23), 2026-03-09 (d=20)
+- **B2** lật VN30 từ iBoard và từ VNDirect đặt cạnh nhau: 2313 hàng chung; khớp 14, chỉ VNDirect 0, chỉ iBoard 0
+- **B3** dữ kiện của dữ liệu lúc chạy:
+  - VN30: nguồn vndirect, mã VN30, 2313 hàng, 2017-08-24 đến 2026-12-01; đã bỏ nến cuối chưa đóng
+  - VNMidcap: nguồn vndirect, mã VNMID, 2313 hàng, 2017-08-24 đến 2026-12-01; đã bỏ nến cuối chưa đóng
+  - VN100: nguồn vndirect, mã VN100, 2313 hàng, 2017-08-24 đến 2026-12-01; đã bỏ nến cuối chưa đóng
+  - VNMidcap/VN30: trung vị close 1,1732 trên 2313 ngày chung
+  - VN100/VN30: trung vị close 0,9642 trên 2313 ngày chung
+### Sau khi nhìn
+- đối chứng (i)–(v): (i) đạt, (ii) đạt, (iii) đạt, (iv) đạt, (v) đạt
+- (iv) máy kiểm 30 lật; phần kiểm tay (CẦN MỘT NGƯỜI đọc và thấy khớp TRƯỚC KHI vào STATE) :
+  - VN30 lật hàng 269 (2018-09-24, tang): 2018-09-19 close 962.7; 2018-09-20 close 971.18; 2018-09-21 close 974.43; 2018-09-24 close 985.59; 2018-09-25 close 985.11
+  - VN30 lật hàng 1806 (2024-11-15, giam): 2024-11-12 close 1301.95; 2024-11-13 close 1304.04; 2024-11-14 close 1286.65; 2024-11-15 close 1271.22; 2024-11-18 close 1270.23
+  - VN30 lật hàng 2305 (2026-11-19, giam): 2026-11-16 close 1844.25; 2026-11-17 close 1837.13; 2026-11-18 close 1806.54; 2026-11-19 close 1788.51; 2026-11-20 close 1786.84
+- lật VN30 ở hai cặp giống nhau: True
+
+
+Các dòng dưới đây (đánh số) là phần phiên con và leader thêm, cũng là SAU KHI NHÌN: đầu mối cho một ĐO sau, không phải kết luận, không dùng để đổi tiêu chí.
+
+1. **Kiểm tay (iv): LEADER đọc trước, rồi NGƯỜI DÙNG đọc và thấy khớp.** Người dùng, 02/12/2026, lúc giao việc: *"Leader đọc thay"*. Luật của chữ ký (điều 16 của *Các định nghĩa chốt* ở khối `### SỬA ĐO 39`, và dòng in của dụng cụ *"CẦN MỘT NGƯỜI đọc và thấy khớp TRƯỚC KHI vào STATE"*) đòi MỘT NGƯỜI đọc; leader là một tác nhân AI, không phải con người. Sổ tay (mục D) chỉ ra khoảng trống ấy trước khi ghi; leader đưa cho người dùng ba dòng kiểm tay (15 giá `close` và các mức bị phá) và người dùng trả lời, 02/12/2026, SAU bản đọc của leader và TRƯỚC khi kết quả vào STATE: *"Tôi đã đọc, khớp (Recommended)"*. Nên **một con người đã đọc ba dòng ấy và thấy khớp**, đúng như điều 16 viết; bản đọc của leader (các mục 1 đến 3) còn lại làm bằng chứng phụ. Theo lời leader, thứ người dùng đọc là ba dòng in của dụng cụ (nguyên văn ở khối *Sau khi nhìn* ngay trên) cùng các mức bị phá do leader dựng (mục 2); chưa ghi nhận người dùng đã tự đọc bảng thô. Leader xác nhận **KHỚP** (tin nhắn của leader 02/12/2026): (a) cả **15** giá `close` ở ba lật cố định của VN30 (hàng 269 · 1806 · 2305) bằng đúng giá THÔ của VNDirect cùng ngày, không lệch ngày. Nguồn của (a): lệnh gọi `requests.get` thẳng vào cùng điểm cuối VNDirect (không qua `chuoi_chi_so.lay_chuoi`, `nguon_gia_cong_khai.lay_ohlcv` hay `dung_khung`, nên một lỗi xử lý như dịch ngày hay hiệu chỉnh sẽ lộ ra), in các hàng thô gồm mốc `t`, ngày UTC, ngày VN (t + 7 giờ), open, high, low, close, kèm ±2 ngày lịch quanh mỗi cửa sổ: `./.venv/Scripts/python.exe -X utf8 vibe_logs_311/kiem_tay_tho_vndirect.py VN30 2018-09-19 2018-09-25 2024-11-12 2024-11-18 2026-11-16 2026-11-20` → HTTP 200, `s` = `ok`, n = 2.314 hàng (dụng cụ có 2.313: đã bỏ nến 02/12/2026 chưa đóng), log `vibe_logs_311/kiem_tay_tho_vndirect.log`. Tập lệnh chỉ lấy hằng số tiêu đề `USER_AGENT` của `nguon_gia_cong_khai` (cùng tiêu đề lượt chính thức dùng; một thử với tiêu đề chung chung trả HTTP 403); nó nằm ngoài repo.
+2. **Đọc mốc độc lập của leader (một lần đọc, KHÔNG phải cổng mã):** `vibe_logs_311/leader_doc_moc_311.py` (log `vibe_logs_311/leader_doc_moc_311.log`) lấy bảng THÔ của VNDirect, cắt tại ngày 2026-12-01 (2.313 hàng, hàng đầu 2017-08-24), chạy phần 1 của dự án (`cau_truc_gia`, `la_chi_so=True`) chỉ để định vị đỉnh/đáy, rồi đọc giá mốc và giá `close` từ bảng THÔ. Kết quả: **14** lật swing CHoCH trên bảng thô **bằng** 14 lật VN30 trong `docs/do39-ket-qua.json` (hàng k, ngày, chiều): True. Lật hàng 269 (2018-09-24, tăng): phá đỉnh **975,43** (hàng 253, 2018-08-30; `close` thô ở đó 975,43); `close` k−1 = 974,43 (chưa phá), `close` k = 985,59 (+10,16). Lật hàng 1806 (2024-11-15, giảm): phá đáy **1281,37** (hàng 1762, 2024-09-16; `close` thô 1281,37); `close` k−1 = 1286,65, `close` k = 1271,22 (−10,15). Lật hàng 2305 (2026-11-19, giảm): phá đáy **1806,5** (hàng 2225, 2026-07-27; `close` thô 1806,5); `close` k−1 = 1806,54, `close` k = 1788,51 (−17,99). Đây là bản đọc của leader, chưa phải của người dùng; phần 1 chỉ dùng để định vị.
+3. **Ca sát biên cần ghi lại (lật hàng 2305).** `close` của ngày 2026-11-18 là 1806,54, chỉ **cao hơn đáy bị phá 0,04 điểm** (1806,54 − 1806,5), nên đúng là KHÔNG phá (dung sai của chế độ chỉ số là 0,005 điểm, nhỏ hơn 0,04); phá thật là ngày 2026-11-19. Nghĩa là lật cuối cùng của VN30 dựa vào một chênh 0,04 điểm ở phiên trước nó: nếu dung sai rộng hơn 0,04 điểm, lật sẽ lùi một phiên. Ghi nhận, KHÔNG đổi gì (dung sai là của BƯỚC 307, có trước lượt chạy; bất biến 7). Lật này cũng không được M4 giữ: nó nằm sau khe cuối của bảng (2026-11-16) nên không có khe nào ở phía sau (điều 13 của *Các định nghĩa chốt*); M4 báo BỎ 5 lật của VN30, trong đó 2026-11-19.
+4. **Quy tắc 1 (số đẹp lên thì giả định có lỗi).** ĐO 39 không có số "đẹp hay xấu" để so (không lợi nhuận, không ngưỡng đạt/trượt, không kết cục K0/A/B/C), nên đã kiểm tính NHẤT QUÁN, không kiểm "độ lớn": (a) đối chứng (i)–(v) đạt, kể cả (iii) bất biến khi cắt trên 23.130 phép so sánh không dung sai và (v) băm ba bảng gốc trước = sau; (b) B2: lật VN30 từ iBoard (nguồn độc lập với VNDirect) **khớp 14/14**, 0 chỉ VNDirect, 0 chỉ iBoard, chỉ là đối chứng báo, không chặn; (c) 14 lật VN30 được leader dựng lại trên bảng thô (mục 2); (d) `./.venv/Scripts/python.exe -X utf8 vibe_logs_311/quy_tac_1_311.py` (chỉ đọc JSON, log `vibe_logs_311/quy_tac_1_311.log`) → mọi kiểm tra nội tại **OK**: ở cả năm ô `w`, số đoạn = xac_nhan + khong_xac_nhan + dang_cho, số đoạn của M3 = của M2, tổng tỷ lệ hàng = 1 (sai số dưới 1e-9), tổng số hàng theo trạng thái = 2.313, số lần đổi = độ dài danh sách hàng đổi, tổng `khong_xac_nhan` theo lý do = `khong_xac_nhan`; chiều lật xen kẽ tăng/giảm ở cả hai chuỗi; M4: hàng giữ + hàng bỏ = 2.313, lật VN30 9 + 5 = 14, lật VNMidcap 12 + 4 = 16. Không con số nào "đẹp lên": không có số để đẹp hay xấu đi.
+5. **Hai giới hạn đọc M4, nói thẳng.** (i) Ngày đổi rổ của **31** khe là *nguồn thứ cấp* (bài báo đưa tin kết quả, không phải thông báo của HOSE; phương án (a) của người dùng 28/11/2026, nhãn do dụng cụ in); ba kỳ có ngày nhưng KHÔNG đếm (2020-11-02 · 2022-02-07 · 2024-05-03, `thu_cap_du_bao`) và ba kỳ không có ngày làm mất phần mẫu quanh chúng (741 trên 2.313 hàng bị bỏ). (ii) Ở cửa sổ ±3 hàng: nền **0,1151** (181/1.572), lật VN30 **0,2222** (2/9), lật VNMidcap **0,2500** (3/12): hai tỷ lệ trên là số đếm 2 và 3, luật đã ký cấm khoảng tin cậy và phép kiểm ở mọi n, và dụng cụ không in cột hiệu; không đọc thành "dồn quanh ngày đổi rổ" hay ngược lại.
+6. **Đầu mối về cửa sổ `w` (đọc từ log, không phải kết luận).** Ở `w` = 0 chỉ **2** trong 28 đoạn xác nhận, cả hai là lật CÙNG NGÀY (2020-01-31 và 2025-04-03, `dong_thoi`, trễ 0); ở `w` = không giới hạn có 14 trong 24 đoạn xác nhận, với trễ tới **965** hàng (trung vị 137,5): số ấy là tính chất của cửa sổ không giới hạn (đoạn chờ mãi cho tới khi chuỗi kia lật cùng chiều), không phải bằng chứng một chuỗi dẫn chuỗi kia. Lật của VN30 ở hai cặp (VN30–VNMidcap và VN30–VN100) giống nhau: True; VN100 cũng có 14 lật (M5).
+7. **Điều số này KHÔNG nói:** không nói chỉ số nào dẫn chỉ số nào, không nói mô hình Dow dự báo gì, không nói gì về cổ phiếu hay lợi nhuận; không có kết cục K0/A/B/C; không được đưa vào chấm điểm, lệnh hay bộ lọc; `CHO_PHEP_DOC_KET_QUA_THAT` ở `tools/do_dow_cau_truc.py` vẫn `False` (ĐO 39 không mở nó).
+
+### D. Sổ tay NotebookLM (Quy tắc 3): hỏi THẬT — một mâu thuẫn, người dùng đã gỡ TRƯỚC khi ghi
+
+- **Vì sao hỏi thật:** BƯỚC này ghi một kết luận đo (kết quả ĐO 39 và người đọc kiểm tay); mục `BƯỚC 311` của `docs/soat-notebooklm.json` mang `cau_hoi` nguyên văn, một `o_thoat` là chuỗi con của chính câu, bắt tay SHA-256 và kết quả. Ô `khong_bat_buoc_vi` không dùng. Không có ĐO mới nên không thêm mục `ĐO`.
+- **Câu hỏi** (một dòng, tiếng Anh, đòi trả lời tiếng Việt, 2.715 đơn vị UTF-16, dựng bằng `./.venv/Scripts/python.exe -X utf8 tools/so_tay.py hoi --buoc "BƯỚC 311" … --js`, không gõ tay; nguyên văn ở `cau_hoi` của mục sổ và `vibe_logs_311/hoi_311_text.txt`, tệp JS `vibe_logs_311/hoi_311.js`): có chỗ nào của tài liệu nói ngược hay thành SAI khi ghi rằng lượt chạy chính thức ĐO 39 chạy đúng MỘT lần trên `9a6db90` (lượt nổ trước đó không tính, dụng cụ sửa ở BƯỚC 314, không thêm khối `### SỬA ĐO 39`), kết quả vào STATE bằng ba khối với nhãn *nguồn thứ cấp* ở M4, tệp JSON giữ nguyên từng byte, không kết cục K0/A/B/C, và phần kiểm tay (iv) do LEADER (một tác nhân AI) đọc vì người dùng trả lời *"Leader đọc thay"*. Năm ví dụ nghi ngờ: luật đòi con người đọc; luật đòi người dùng chốt mọi điều trước lượt chạy; lượt chạy sau một lần nổ hay sau sửa công cụ là vô hiệu; luật đòi kết cục K0/A/B/C hay phép kiểm; luật cấm ghi trước Lát 4.
+- **Chuẩn bị sổ (leader, trong trình duyệt của leader; phiên con không mở trình duyệt):** người dùng 02/12/2026 *"Xoá nhật ký + thay 3 nguồn (Recommended)"*. Leader thêm ba nguồn mới `HANDOFF.md @9a6db90` · `references/loi-da-mac.md @9a6db90` (URL ghim băm, số byte khớp git) · `STATE.md @9a6db90 phan8/8 (BUOC 298-314)` (khúc dán từ `so_tay.py chia-state --bam 9a6db90`, 217.246 ký tự), phép thử đọc TRỌN đạt (`vibe_logs_311/do_doc_tron_9a6db90.txt`), xoá ba bản cũ (hộp xác nhận nêu đúng nhãn), nhật ký chat xoá 2 → 0. Sổ có **26 nhãn**, chọn hết (`vibe_logs_311/nhan_nguon_311.txt`); `do-tuoi` so với `origin/main` (`9a6db90`): TUOI 26/26 (`vibe_logs_311/do_tuoi_sau_thay.log`; dòng sinh bởi máy ở `_do_tuoi` của mục sổ). Chữ của BƯỚC NÀY (mục `BƯỚC 311` của STATE, khối 🧭 của HANDOFF) chưa được nạp: câu hỏi hỏi về chữ sắp ghi, trên chữ cũ.
+- **Trả lời lưu CÓ BẮT TAY:** 5.002 đơn vị UTF-16, sha256 `1638c9df12ba8589f37a84c87893d0ee9aeb08e6ca94acd291e3e60b262b5289`, 21 trích dẫn (`vibe_logs_311/trich_dan_311_chi_dong.txt`), không ký tự vô hình (`vo_hinh []`); `./.venv/Scripts/python.exe -X utf8 tools/so_tay.py kiem-tra-loi vibe_logs_311/tra_loi_311.txt --sha256 1638c9df…5289` → KHOP (leader chạy; mục sổ dựng lại `tra_loi` từ chính ba ô và kiểm bắt tay lúc ghi).
+- **Kết quả: KHÔNG phải "không tìm thấy gì". Sổ tay nêu ĐÚNG MỘT mâu thuẫn, THẬT:** khối `### SỬA ĐO 39`, điều 16 *(LEADER) Đối chứng (iv)* ở `docs/TIEU-CHI-DOC-TRUOC.md` (dòng 5501): *"kết quả chỉ vào STATE sau khi MỘT NGƯỜI đã đọc các dòng in và thấy khớp"*, cùng khối 🧭 BƯỚC 310 ở `docs/HANDOFF.md` (dòng 339: *"người đọc ba lật cố định trước khi vào STATE"*) và STATE BƯỚC 309 mục C khoản 12. Dụng cụ cũng in câu ấy (`tools/mo_ta_dow_hai_chi_so.py` dòng 38, 687, 955, 998; dòng 955 nằm trong chính khối *Sau khi nhìn* ở trên), một chỗ sổ tay không thấy vì nó chỉ đọc tài liệu. Tự kiểm: `tools/doi_chieu_trich_dan.py` KHỚP cho hai câu chính; `git grep -n -i -E 'MỘT NGƯỜI|một người đọc|người đọc ba lật|…|đọc tay|kiểm tay' HEAD -- docs tools tests` cho các dòng trên; lệnh đầy đủ ở `tu_kiem` của mục sổ.
+- **Gỡ (QUYẾT ĐỊNH CỦA NGƯỜI DÙNG, 02/12/2026):** leader đưa ba dòng kiểm tay cho người dùng; người dùng trả lời *"Tôi đã đọc, khớp (Recommended)"*. Nội dung lựa chọn (theo leader): STATE ghi người dùng, một con người, đã đọc các dòng ấy và thấy khớp, nên điều 16 viết đúng; so sánh bảng thô và dựng lại 14 lật của leader là bằng chứng phụ. Không sửa chữ nào của tiêu chí. Mục sổ ghi `phan_quyet` THẬT, kèm cách gỡ.
+- **Điểm còn lại của sổ tay, tự kiểm, đều đúng:** điều LEADER/PHIÊN CON chưa được người dùng đọc từng điều (luật đầu tệp, dòng 8; khối `### SỬA ĐO 39` dòng 5477 *"Ghi nhận trung thực"*, câu uỷ quyền 28/11/2026 và lời cảnh báo *"nó KHÔNG phải sự chấp thuận từng điều ấy"*; `doi_chieu_trich_dan` KHỚP); dòng 5360 *"Không chạy lại, không đổi tham số, không thêm ô sau khi thấy số."* có thật, đã gỡ bằng *"Không tính (Recommended)"* và *"Không thêm khối SỬA (Recommended)"*; không luật nào đòi K0/A/B/C hay phép kiểm (ĐO 39 nói *"KHÔNG kết cục K0/A/B/C"* và *"Không khoảng tin cậy, không phép kiểm …"*); *"Thứ tự đặt Lát 3 TRƯỚC Lát 4"* khớp. **Lỗi nhẹ của sổ tay:** nó gọi khoản của BƯỚC 309 là *"điểm 12"* của "đoạn Làm rõ 28/11"; thật ra điều 16 là bản chép trong khối `### SỬA ĐO 39`, khoản 12 là chỗ nó nằm ở STATE BƯỚC 309 mục C: tên tệp đúng, đánh số lệch. Sổ tay gợi ý ghi thêm dòng đối chiếu ba lật với bảng giá thô: đã có ở *Sau khi nhìn*, mục 1.
+- **Ghi sổ:** `./.venv/Scripts/python.exe -X utf8 tools/so_tay.py ghi vibe_logs_311/muc_so_tay_311.json` → *"da ghi BƯỚC 311 · 1 phat hien"*; tệp mục dựng từ dict bằng `vibe_logs_311/dung_muc_so_tay_311.py`, ghi qua `json.dumps` của `tools/so_tay.py` (lỗi 170: không gộp văn bản).
+
+### E. Hai câu hỏi mở của mục *Việc kế* BƯỚC 310: ĐÓNG
+
+Người dùng 01/12/2026 *"duyệt cả 3"* (theo đề bài của leader, được leader xác nhận lại 02/12/2026): (a) **xoá bốn nguồn cũ `@f46a910` của sổ tay:** leader đã xoá 01/12/2026; ở BƯỚC 311 leader thay thêm ba nguồn (`@9a6db90`) và xoá ba bản cũ, nay 26 nhãn, TUOI 26/26. (b) **người dùng không cần đọc các điều do LEADER hay PHIÊN CON chốt trước BƯỚC 311:** đúng như thế; các điều ấy (S4, S5, 19 định nghĩa chốt) người dùng chưa đọc từng điều khi lượt chạy chạy, nay nêu thẳng ở khối `### SỬA ĐO 39` (dòng 5477) và ở đây.
+
+### F. Số test · năm cổng · điều CHƯA làm
+
+1. **Số test:** commit 1 và 2 không thêm test; commit 3 (mục G) thêm **5 test** và `docs/moc_so_test.json` tăng **6626 → 6631** (`./.venv/Scripts/python.exe -X utf8 tools/kiem_so_test_khong_giam.py` trước khi nâng mốc: *"so test TANG 6626 -> 6631"*; nâng bằng `--cap-nhat --ly-do`). **Năm cổng** `tools/nam_cong.py --tuan-tu` trên commit CUỐI: kết quả ở thân PR (số liệu của một cổng không nằm được trong commit mà nó chạy). **Mở lỗi 211** (mục G; lỗi kế 212).
+2. **Phạm vi kiểm tay:** máy kiểm 30 lật (14 của VN30 và 16 của VNMidcap) bằng bảng giá; ba lật cố định của VN30 được leader đọc rồi người dùng đọc; leader dựng lại 14 lật VN30 từ bảng thô. **Không ai** đọc 16 lật VNMidcap ngoài máy, và 14 lật VN100 (M5) không qua đối chứng (iv).
+3. **M4 là nguồn thứ cấp** và có phần mẫu bị bỏ (741 trên 2.313 hàng); ngày đổi rổ chưa đối chiếu thông báo của HOSE; hai tỷ lệ lật (2/9 và 3/12) là số đếm nhỏ, luật cấm phép kiểm.
+4. **Chưa có người đọc bảng thô VNDirect:** leader so 15 giá và dựng lại 14 lật; người dùng đọc ba dòng in và các mức bị phá (theo lời leader).
+5. **Lật cuối của VN30 (2026-11-19)** dựa vào một chênh 0,04 điểm ở phiên trước; dung sai chế độ chỉ số 0,005 điểm giữ nguyên (*Sau khi nhìn*, mục 3).
+6. **Việc kế:** leader soát PR (BƯỚC này ghi một kết luận đo; KHÔNG tự merge trước khi xem; gộp bằng `--merge` vì dòng *Khai ở commit* phải là tổ tiên); BƯỚC 313 = Lát 4 (ô trên `app.py`, chân khối mang con số của ĐO 39 và nhãn *nguồn thứ cấp*; số 313 do leader chốt 02/12/2026). Lỗi kế 212.
+
+### G. Test chặn lúc có tệp kết quả (commit 3, CHỈ test; lỗi 211)
+
+**Điều xảy ra.** Sau khi `docs/do39-ket-qua.json` vào commit (commit 1), `tools/nam_cong.py --tuan-tu` trên commit chứa tệp: cổng 1 đỏ **9 test**, cổng 4 đỏ **2 file** (`tests/test_do39_duong_mang_that.py` 7 test, `tests/test_mo_ta_dow_hai_chi_so.py` 2 test). Nguyên nhân: hai file test (BƯỚC 309 và 314) khoá "tệp chưa có" như BẤT BIẾN (`assert not DUONG_THAT.exists()`; và các test đầu-cuối chạy dòng lệnh thật không ghim `Path.exists`, nên cửa 6a của `--chinh-thuc` từ chối ở trạng thái thật), trong khi trạng thái ấy được kế hoạch cho kết thúc ở BƯỚC 311; đề bài BƯỚC 311 của leader cũng không liệt kê các test ấy. Cả hai phía thiếu: gác không biết nó có hạn, đề bài không biết có gác. Phân lớp `gac-hong`, sống 4 ngày (309 → 02/12) (`docs/loi-phan-lop.json`; bảng `loi-da-mac.md` dòng 211).
+
+**QUYẾT ĐỊNH CỦA LEADER (02/12/2026):** sửa ở commit 3 của PR này, CHỈ test; KHÔNG đụng `tools/mo_ta_dow_hai_chi_so.py`, `docs/TIEU-CHI-DOC-TRUOC.md`, `app.py`; tệp kết quả không đổi một byte. Không hỏi sổ tay mới (không chạm file luật; mục BƯỚC 311 ở `docs/soat-notebooklm.json` đã có một câu hỏi thật).
+
+**Sửa (cả hai file test; lệnh: `git diff 6ea306a -- tests/`):**
+1. "Phải chưa có" thành **băm GHIM**: `sha256(docs/do39-ket-qua.json) == bbafc5f886e5a0ef6cf313a6119bfb67d2737101d0e6dc522fd60c089f14154f` (quy `\r\n` về `\n` trước khi băm, để `core.autocrlf` không làm đỏ giả). Đổi, xoá hay thay tệp, do test hay do người, đều đỏ. Giữ lời hứa cũ: không test nào ghi đường thật. Hằng ở HAI file (mỗi file chạy được một mình, cổng 4); một test giữ hai bản giống nhau.
+2. Tiến trình con đầu-cuối (BƯỚC 314) nhận thêm một đối số chế độ. `ghim_chua_co`: thay `pathlib.Path.exists` chỉ cho ĐÚNG đường kết quả thật (so sau `realpath`), đường nào khác nguyên. Ngay trong tiến trình con, một phép thăm dò ghi vào tóm tắt: đường thật qua `os.path.exists` = có, qua `Path.exists` = không (ghim chạy), một tệp khác có thật = có, một đường không tồn tại = không, thư mục gốc = có. Test `..._ghim_exists_la_HEP_...` đọc phép thăm dò.
+3. **Một test mới cho "chỉ một lượt"** (`..._mot_luot_duy_nhat_khi_tep_ket_qua_da_co_...`): chế độ `khong_ghim`, mạng và git giả ở tầng thấp như cũ, KHÔNG ghim `Path.exists`. `--chinh-thuc` phải thoát **3**, nói *"da co o cay lam viec (mot lan, khong chay lai)"*, **không một lời gọi mạng** (và không một lần nghỉ), **không ghi gì**; `--kiem-cua` cũng thoát 3.
+4. Ba test nhỏ: băm đúng bản đã ghim; băm quy CRLF về LF; hằng giống nhau ở hai file.
+5. Dòng tự khai cuối bảng lỗi: *một trăm tám mươi chín* thành *một trăm chín mươi* (`./.venv/Scripts/python.exe -X utf8 tools/doc_bang_loi.py` → 106/190; dòng 211 là ⚠️ nên số máy chặn được giữ 106). Thiếu việc này thì `tests/test_bang_loi_do_duoc.py` đỏ 4 test (đã thấy đỏ trước khi sửa).
+
+**Đục (mỗi lần đổi đúng một chỗ, chạy test liên quan, hoàn tra từng byte; lệnh: `../vibe_preview/.venv/Scripts/python.exe -X utf8 ../vibe_logs_311/dot_bien_311.py`):**
+
+| # | Đột biến (một chỗ) | Đỏ | Vì sao đỏ |
+|---|---|---|---|
+| 1 | file đầu-cuối: khôi phục `assert not DUONG_THAT.exists()` ở test rào pytest | 1 | tệp có thật |
+| 2 | file đầu-cuối: đổi 1 ký tự của băm ghim | 4 | băm lệch (test rào pytest, test file không ghi tệp thật, test băm đã ghim, test hằng giống nhau) |
+| 3 | file `test_mo_ta_dow_hai_chi_so.py`: đổi 1 ký tự của băm ghim | 2 + 1 | hai test của file ấy (chạy thử, cuối cùng) + test hằng giống nhau ở file kia |
+| 4 | tệp kết quả thật thêm 1 byte (hoàn tra, sha `bbafc5f8` đúng sau đó) | 4 | băm lệch, ở cả hai file (2 + 2) |
+| 5 | file đầu-cuối: bỏ ghim `Path.exists` (`if False:`) | 6 | cửa 6a từ chối ở trạng thái thật: năm test đầu-cuối + phép thăm dò |
+| 6 | file đầu-cuối: ghim RỘNG (mọi đường báo "chưa có") | 1 | chỉ test thăm dò, đúng lý do: *"ghim KHÔNG được làm đường khác báo 'chưa có'"* (các test khác vẫn xanh, nên chỉ nó canh độ hẹp) |
+| 7 | file đầu-cuối: test "một lượt" chạy nhầm chế độ có ghim | 1 | chế độ không phải `khong_ghim` |
+| 8 | DỤNG CỤ (tạm): bỏ cửa 6a (`co = False`) | 1 | còn dòng `duong.exists()` ở `chay_chinh_thuc` nên vẫn thoát 3, nhưng SAU lời gọi mạng: *"từ chối TRƯỚC mọi lời gọi mạng"* đỏ |
+| 9 | DỤNG CỤ (tạm): bỏ cửa 6a VÀ dòng `duong.exists()` | 1 | lượt chạy đi hết, mã thoát 0 và ghi tệp thay vì thoát 3 |
+
+Chín đột biến, chín đỏ, mỗi cái vì lý do riêng. Mọi đột biến hoàn tra từng byte (kiểm bằng `git status` và `git diff -- tools/`); hai đột biến lên dụng cụ (8, 9) chỉ là TẠM, dụng cụ không đổi trong commit nào.
+
+**Số test:** 5 test mới (6626 → 6631). `git diff 6ea306a -- tools/ docs/TIEU-CHI-DOC-TRUOC.md app.py docs/do39-ket-qua.json` rỗng.
+
+**Điều chưa làm:** không có máy nào bắt "một gác khoá một trạng thái mà kế hoạch định kết thúc" (lỗi 211, dòng bảng: kỷ luật). Băm ghim biến tệp kết quả thành bất biến thật: sau này muốn sửa tệp ấy (ví dụ một BƯỚC sửa sai) phải đổi băm ở hai file test CÙNG COMMIT, có lý do ở STATE.

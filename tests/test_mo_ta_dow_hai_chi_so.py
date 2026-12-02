@@ -9,6 +9,9 @@ lật A: 71↓ 116↑ 146↓ · B: 67↓ 121↑ 161↓) và các đoạn / trạ
 
 Quy ước của file: KHÔNG test nào được ghi `docs/do39-ket-qua.json` thật (fixture tự động đổi `DUONG_KET_QUA` sang
 `tmp_path`; test cuối kiểm lại). Không test nào gọi `main`/`chay_chinh_thuc` mà không tiêm cả `git` lẫn `http` giả.
+
+BƯỚC 311 (02/12/2026, lỗi 211): tệp ấy NAY ĐÃ CÓ (lượt chạy chính thức duy nhất). "Chưa có" không còn là bất biến; thay bằng: băm
+sha256 của tệp thật GHIM ở `SHA_KET_QUA_MOT_LUOT`, test nào đổi nó thì đỏ.
 """
 from __future__ import annotations
 
@@ -34,6 +37,15 @@ import mo_ta_dow_hai_chi_so as M  # noqa: E402
 import nguon_gia_cong_khai as ng  # noqa: E402
 
 DUONG_THAT = M.DUONG_KET_QUA                      # bắt TRƯỚC mọi monkeypatch
+#: sha256 của `docs/do39-ket-qua.json` (bản ghi bất biến của lượt chạy chính thức DUY NHẤT, BƯỚC 311; commit `7ca2fd98432682970e3dcf8b8d60c9036f656a62`).
+#: Hằng này CŨNG ở `tests/test_do39_duong_mang_that.py` (mỗi file chạy được một mình); một test ở đó giữ hai bản giống nhau.
+SHA_KET_QUA_MOT_LUOT = "bbafc5f886e5a0ef6cf313a6119bfb67d2737101d0e6dc522fd60c089f14154f"
+
+
+def giu_nguyen_ket_qua_that():
+    bam = hashlib.sha256(DUONG_THAT.read_bytes().replace(b"\r\n", b"\n")).hexdigest() if DUONG_THAT.is_file() else None
+    assert bam == SHA_KET_QUA_MOT_LUOT, \
+        "`docs/do39-ket-qua.json` là bản ghi bất biến của MỘT lượt chạy chính thức: không test hay người nào được đổi, xoá hay thay nó"
 NGUON = GOC / "tools" / "mo_ta_dow_hai_chi_so.py"
 T, G = C.TANG, C.GIAM
 LUOI = (0, 5, 10, 21, None)
@@ -1314,7 +1326,8 @@ def test_chay_thu_ghi_dung_duong_nguoi_goi_cho_va_khong_cham_duong_chinh_thuc(tm
     ra = tmp_path / "thu" / "ra.json"
     ket_ = M.chay_thu(_kq_chuan(), KY_CHUAN, ra)
     assert ra.is_file() and json.loads(ra.read_text(encoding="utf-8")) == json.loads(json.dumps(ket_))
-    assert ket_["che_do"] == "thu" and not M.DUONG_KET_QUA.exists() and not DUONG_THAT.exists()
+    assert ket_["che_do"] == "thu" and not M.DUONG_KET_QUA.exists()
+    giu_nguyen_ket_qua_that()
 
 
 @pytest.mark.parametrize("cach", ["thang", "cham_cham", "tuyet_doi_that"])
@@ -1650,4 +1663,4 @@ def test_tep_ky_that_bo_qua_ky_thieu_thi_giu_nhieu_hon_nen_dot_bien_do():
 
 # ═════════════════════════════ 16. KHÔNG CHẠM FILE THẬT ═════════════════════════════════════
 def test_cuoi_cung_khong_test_nao_ghi_file_ket_qua_that():
-    assert not DUONG_THAT.exists(), "docs/do39-ket-qua.json CHỈ được sinh ở BƯỚC 311, một lần"
+    giu_nguyen_ket_qua_that()                          # nay tệp CÓ (BƯỚC 311): không test nào được đổi nó

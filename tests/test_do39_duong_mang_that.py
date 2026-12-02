@@ -17,10 +17,19 @@ trước lượt chính thức duy nhất (leader 02/12/2026: *"Yes, synthetic o
 của dòng lệnh thật, không chứng minh gì về nội dung dữ liệu thật.
 
 Đột biến (BƯỚC 314, ghi ở `docs/STATE.md`): bỏ dòng sửa · bọc nhầm nguồn · hàm bọc cho qua URL không phải iBoard · tắt rào pytest.
+
+BƯỚC 311 (02/12/2026, commit 3; lỗi 211): `docs/do39-ket-qua.json` ĐÃ có (lượt chạy chính thức DUY NHẤT). Các test của BƯỚC 314 khoá
+"tệp chưa có" như một bất biến, trong khi trạng thái ấy được lên kế hoạch kết thúc ở BƯỚC 311. Nay: (1) tệp kết quả là bản ghi bất
+biến của MỘT lượt chạy: băm sha256 của nó GHIM ở `SHA_KET_QUA_MOT_LUOT` (giá trị của commit chứa tệp), mọi thay đổi, do test hay do
+người, làm test đỏ; (2) tiến trình con đầu-cuối chạy lệnh thật CÓ ghim `Path.exists` HẸP cho đúng đường kết quả thật là "chưa có" (để
+đi hết các nhánh mặc định như ở BƯỚC 314; một phép thăm dò trong chính tiến trình con chứng minh ghim không rộng hơn); (3) một lượt
+KHÔNG ghim nào (trạng thái thật: tệp CÓ) chứng minh `--chinh-thuc` thoát 3, không một lời gọi mạng, không ghi gì: "chỉ một lượt".
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -36,6 +45,23 @@ import nguon_gia_cong_khai as ng  # noqa: E402
 
 DUONG_THAT = M.DUONG_KET_QUA                      # bắt TRƯỚC mọi monkeypatch
 TOOL = GOC / "tools" / "mo_ta_dow_hai_chi_so.py"
+
+#: sha256 của `docs/do39-ket-qua.json` = bản ghi bất biến của lượt chạy chính thức DUY NHẤT (BƯỚC 311; commit `7ca2fd98432682970e3dcf8b8d60c9036f656a62`;
+#: lệnh: `git show 7ca2fd98:docs/do39-ket-qua.json | sha256sum`). Quy xuống dòng về LF trước khi băm: `core.autocrlf` có thể đổi bản trên đĩa.
+SHA_KET_QUA_MOT_LUOT = "bbafc5f886e5a0ef6cf313a6119bfb67d2737101d0e6dc522fd60c089f14154f"
+
+
+def bam_van(noi: bytes) -> str:
+    return hashlib.sha256(noi.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def bam_ket_qua_that() -> str | None:
+    return bam_van(DUONG_THAT.read_bytes()) if DUONG_THAT.is_file() else None
+
+
+def giu_nguyen_ket_qua_that():
+    assert bam_ket_qua_that() == SHA_KET_QUA_MOT_LUOT, \
+        "`docs/do39-ket-qua.json` là bản ghi bất biến của MỘT lượt chạy chính thức: không test hay người nào được đổi, xoá hay thay nó"
 
 URL_IBOARD = ng.NGUON_IBOARD.url("chi_so", "VN30", 1, 2)
 URL_VNDIRECT = ng.NGUON_VNDIRECT.url("chi_so", "VN30", 1, 2)
@@ -99,20 +125,20 @@ def test_rao_pytest_main_chinh_thuc_va_kiem_cua_khong_tiem_thi_exit_3_khong_cham
     assert M.main(["--chinh-thuc"]) == M.THOAT_CUA
     assert M.main(["--kiem-cua"]) == M.THOAT_CUA
     assert git_that == []
-    assert not DUONG_THAT.exists()
+    giu_nguyen_ket_qua_that()
 
 
 # ═════════════════════════════ 3. ĐẦU–CUỐI: DÒNG LỆNH THẬT, TIẾN TRÌNH CON, MẠNG VÀ GIT GIẢ Ở TẦNG THẤP ═════════════
 #: Mã tiến trình con. Chạy dưới `python -I`: không PYTHONPATH, không site người dùng, không `pytest` trong `sys.modules`.
 MA_TIEN_TRINH_CON = r'''
-import contextlib, io, json, os, re, runpy, socket, subprocess, sys, time, traceback
+import contextlib, io, json, os, pathlib, re, runpy, socket, subprocess, sys, time, traceback
 from datetime import datetime, timedelta, timezone
 
-GOC, RA = sys.argv[1], sys.argv[2]
+GOC, RA, CHE_DO = sys.argv[1], sys.argv[2], sys.argv[3]       # CHE_DO: `ghim_chua_co` | `khong_ghim` (trạng thái thật: tệp CÓ)
 sys.path.insert(0, GOC)                                   # `-I` bỏ PYTHONPATH: tự đặt đường nhập
 sys.path.append(os.path.join(GOC, "tools"))
 TOOL = os.path.join(GOC, "tools", "mo_ta_dow_hai_chi_so.py")
-TOM_TAT = {"khong_pytest": "pytest" not in sys.modules}
+TOM_TAT = {"khong_pytest": "pytest" not in sys.modules, "che_do": CHE_DO}
 
 import pandas as pd
 import requests
@@ -214,6 +240,25 @@ def _ghi(duong, noi_dung):
 va_an_toan.ghi = _ghi
 
 
+# ── GHIM `Path.exists` (BƯỚC 311): HẸP, chỉ cho ĐÚNG đường kết quả thật (sau `realpath`) là "chưa có", mọi đường khác nguyên ─
+DUONG_KET_QUA_THAT = os.path.join(GOC, "docs", "do39-ket-qua.json")
+if CHE_DO == "ghim_chua_co":
+    _KEY = os.path.normcase(os.path.realpath(DUONG_KET_QUA_THAT))
+    _exists_goc = pathlib.Path.exists
+    def _exists_hep(self, *a, **k):
+        if os.path.normcase(os.path.realpath(str(self))) == _KEY:
+            return False
+        return _exists_goc(self, *a, **k)
+    pathlib.Path.exists = _exists_hep
+TOM_TAT["tham_do_exists"] = {
+    "ket_qua_that_tren_dia": os.path.exists(DUONG_KET_QUA_THAT),
+    "ket_qua_that_qua_Path": pathlib.Path(DUONG_KET_QUA_THAT).exists(),
+    "tep_khac_co_that": pathlib.Path(os.path.join(GOC, "README.md")).exists(),
+    "tep_khong_co": pathlib.Path(os.path.join(GOC, "docs", "khong-co-tep-nay.json")).exists(),
+    "thu_muc_goc": pathlib.Path(GOC).exists(),
+}
+
+
 def _chay(co):
     sys.argv = [TOOL, co]
     ra, loi, rc, vet = io.StringIO(), io.StringIO(), None, ""
@@ -240,18 +285,29 @@ with open(os.path.join(RA, "tom_tat.json"), "w", encoding="utf-8") as f:
 '''
 
 
-@pytest.fixture(scope="module")
-def chay_that(tmp_path_factory):
-    """MỘT lượt: tiến trình con gọi dòng lệnh thật hai lần (`--kiem-cua`, `--chinh-thuc`). Trả (tóm tắt, thư mục ra, kết quả)."""
+def _chay_tien_trinh_con(tmp_path_factory, che_do):
     ra = tmp_path_factory.mktemp("do39_dau_cuoi")
     ma = ra / "tien_trinh_con.py"
     ma.write_text(MA_TIEN_TRINH_CON, encoding="utf-8")
-    r = subprocess.run([sys.executable, "-I", "-X", "utf8", str(ma), str(GOC), str(ra)], capture_output=True, text=True,
+    r = subprocess.run([sys.executable, "-I", "-X", "utf8", str(ma), str(GOC), str(ra), che_do], capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=600, cwd=str(ra))
     tom_tat = ra / "tom_tat.json"
     assert tom_tat.is_file(), f"tiến trình con chết trước khi ghi tóm tắt (exit {r.returncode}):\n{r.stdout}\n{r.stderr}"
     ket = ra / "do39-ket-qua.json"
     return json.loads(tom_tat.read_text(encoding="utf-8")), ra, (json.loads(ket.read_text(encoding="utf-8")) if ket.is_file() else None)
+
+
+@pytest.fixture(scope="module")
+def chay_that(tmp_path_factory):
+    """MỘT lượt: tiến trình con gọi dòng lệnh thật hai lần (`--kiem-cua`, `--chinh-thuc`) với `Path.exists` ghim HẸP cho đường kết quả thật
+    là "chưa có" (như trước lượt chạy chính thức). Trả (tóm tắt, thư mục ra, kết quả)."""
+    return _chay_tien_trinh_con(tmp_path_factory, "ghim_chua_co")
+
+
+@pytest.fixture(scope="module")
+def chay_khi_da_co_tep(tmp_path_factory):
+    """MỘT lượt KHÔNG ghim nào: trạng thái thật, `docs/do39-ket-qua.json` CÓ. Cùng dòng lệnh thật, cùng mạng và git giả ở tầng thấp."""
+    return _chay_tien_trinh_con(tmp_path_factory, "khong_ghim")
 
 
 def test_dau_cuoi_tien_trinh_con_that_su_chay_ngoai_pytest_nen_nhanh_http_None_la_nhanh_THAT(chay_that):
@@ -297,7 +353,7 @@ def test_dau_cuoi_file_ket_qua_chi_ghi_vao_thu_muc_tam_va_dung_duong_chinh_thuc_
     tom_tat, ra, _ = chay_that
     assert [pathlib.Path(p).resolve() for p in tom_tat["ghi"]] == [DUONG_THAT.resolve()], "dụng cụ phải NHẮM đúng đường chính thức"
     assert (ra / "do39-ket-qua.json").is_file()
-    assert not DUONG_THAT.exists(), "test không được để lại `docs/do39-ket-qua.json` trong repo"
+    giu_nguyen_ket_qua_that()                          # test không được đổi `docs/do39-ket-qua.json` thật (nay là bản ghi bất biến)
 
 
 def test_dau_cuoi_lan_chay_dung_du_lieu_tong_hop_khong_phai_du_lieu_that(chay_that):
@@ -313,4 +369,43 @@ def test_file_test_nay_khong_mo_mang_that_va_khong_ghi_file_ket_qua_that():
     cay = ast.parse(pathlib.Path(__file__).read_text(encoding="utf-8"))
     goi = {n.func.attr for n in ast.walk(cay) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
     assert not (goi & {"urlopen", "create_connection"}), "test ở tiến trình cha không mở mạng"
-    assert not DUONG_THAT.exists()
+    giu_nguyen_ket_qua_that()
+
+
+# ═════════════════════════════ 4. BƯỚC 311: TỆP KẾT QUẢ ĐÃ CÓ — BẤT BIẾN, GHIM HẸP, VÀ "CHỈ MỘT LƯỢT" ═══════════════════════
+def test_ket_qua_cua_luot_chinh_thuc_duy_nhat_dung_bam_da_ghim():
+    giu_nguyen_ket_qua_that()
+
+
+def test_bam_dua_xuong_dong_ve_LF_nen_CRLF_cua_autocrlf_khong_lam_do():
+    assert bam_van(b"a\r\nb\n") == bam_van(b"a\nb\n") != bam_van(b"a\nb")
+
+
+def test_hang_bam_ghim_giong_het_o_hai_file_test():
+    """Hằng này sống ở hai file test (mỗi file chạy được một mình, cổng 4); trôi ra khỏi nhau là đỏ."""
+    khac = (GOC / "tests" / "test_mo_ta_dow_hai_chi_so.py").read_text(encoding="utf-8")
+    assert f'SHA_KET_QUA_MOT_LUOT = "{SHA_KET_QUA_MOT_LUOT}"' in khac
+
+
+def test_ghim_exists_la_HEP_chi_dung_duong_ket_qua_that_con_moi_duong_khac_nguyen(chay_that):
+    tom_tat, _, _ = chay_that
+    tdo = tom_tat["tham_do_exists"]
+    assert tdo["ket_qua_that_tren_dia"] is True, "tệp kết quả thật CÓ trên đĩa (đo bằng `os.path.exists`, không qua ghim)"
+    assert tdo["ket_qua_that_qua_Path"] is False, "ghim phải làm đường kết quả thật báo 'chưa có' qua `Path.exists`"
+    assert tdo["tep_khac_co_that"] is True and tdo["thu_muc_goc"] is True, "ghim KHÔNG được làm đường khác báo 'chưa có'"
+    assert tdo["tep_khong_co"] is False
+
+
+def test_mot_luot_duy_nhat_khi_tep_ket_qua_da_co_dong_lenh_chinh_thuc_thoat_3_khong_mang_khong_ghi(chay_khi_da_co_tep):
+    """Trạng thái THẬT (không ghim): tệp CÓ. `--chinh-thuc` từ chối ở cửa, TRƯỚC mọi lời gọi mạng, không ghi gì."""
+    tom_tat, ra, ket = chay_khi_da_co_tep
+    tdo = tom_tat["tham_do_exists"]
+    assert tom_tat["che_do"] == "khong_ghim" and tom_tat["khong_pytest"] is True
+    assert tdo["ket_qua_that_tren_dia"] is True and tdo["ket_qua_that_qua_Path"] is True, "lượt này KHÔNG được ghim `Path.exists`"
+    ct = tom_tat["chinh_thuc"]
+    assert ct["vet"] == "" and ct["rc"] == M.THOAT_CUA == 3, ct["stdout"] + ct["stderr"]
+    assert "CỬA TỪ CHỐI" in ct["stderr"] and f"{M.TEN_KET_QUA} da co o cay lam viec (mot lan, khong chay lai)" in ct["stderr"]
+    assert tom_tat["http"] == [] and tom_tat["so_lan_ngu"] == 0, "từ chối TRƯỚC mọi lời gọi mạng (và mọi lần nghỉ)"
+    assert tom_tat["ghi"] == [] and ket is None and not (ra / "do39-ket-qua.json").exists(), "không ghi gì"
+    assert tom_tat["kiem_cua"]["rc"] == 3, "cả `--kiem-cua` cũng đỏ khi tệp đã có"
+    giu_nguyen_ket_qua_that()
