@@ -141,6 +141,53 @@ def commit_dua_buoc_vao(repo: Path, n: int,
     return ra[-1] if ra else None
 
 
+#: Đầu mỗi commit trong đầu ra của `commit_dua_nhieu_buoc_vao` (ký tự không bao giờ
+#: nằm trong STATE.md hay mã băm).
+_DAU_COMMIT = "\x01"
+_TIEU_DE_DOI = re.compile(r"^[+-]## BƯỚC (\d+) ")
+
+
+def commit_dua_nhieu_buoc_vao(repo: Path, ns,
+                              tep_state: tuple[str, ...] = TEP_STATE,
+                              neo: str | None = None,
+                              tren: str = "HEAD") -> dict[int, str | None]:
+    """`{n: commit_dua_buoc_vao(repo, n, ...)}` cho MỌI `n` trong `ns`, bằng MỘT lượt
+    `git log -p` thay vì một lượt `-G` cho mỗi BƯỚC (BƯỚC 312, lỗi 209 kèm).
+
+    VÌ SAO: `-G` chạy lại phép diff của `docs/STATE.md` (3 MB) qua cả khoảng
+    `neo..tren` MỖI BƯỚC — đo 01/12/2026: ~2,6 giây x 88 mục `khong_bat_buoc_vi` =
+    230 giây, và cộng thêm ~2,6 giây cho MỖI BƯỚC mới. Một lượt `-p -U0` đọc cùng
+    các diff đó MỘT lần (~2,5 giây) rồi gom theo tiêu đề.
+
+    NGHĨA KHÔNG ĐỔI: `-G^## BƯỚC n ` khớp commit mà diff có một dòng THÊM HOẶC BỚT
+    bắt đầu đúng bằng `## BƯỚC n ` (dấu cách cuối để `16` không khớp `164`); ở đây
+    cũng đúng hai dấu `+`/`-` ấy với cùng mẫu, cùng `--first-parent`, cùng khoảng
+    `neo..tren`, và cũng lấy commit CŨ NHẤT (đầu ra đi từ mới tới cũ nên bản ghi
+    SAU ghi đè bản ghi TRƯỚC). `tests/test_buoc_cham_luat.py` chứng minh hai đường
+    ra cùng kết quả trên mọi hình dạng repo và trên lịch sử thật.
+    """
+    ns = list(dict.fromkeys(ns))
+    khoang = []
+    if neo is not None:
+        if not _la_to_tien(repo, neo, tren):
+            raise LoiLichSu(f"neo {neo} khong phai to tien cua {tren} — khong "
+                            f"gioi han duoc khoang tim")
+        khoang = [f"{neo}..{tren}"]
+    can = set(ns)
+    ra: dict[int, str | None] = {n: None for n in ns}
+    hien: str | None = None
+    for dong in _git(repo, "log", "--first-parent", f"--format={_DAU_COMMIT}%H",
+                     "-p", "-U0", "--no-color", *khoang, tren, "--",
+                     *tep_state).split("\n"):
+        if dong.startswith(_DAU_COMMIT):
+            hien = dong[1:].strip()
+            continue
+        m = _TIEU_DE_DOI.match(dong)
+        if m and hien is not None and int(m.group(1)) in can:
+            ra[int(m.group(1))] = hien
+    return ra
+
+
 def _la_to_tien(repo: Path, a: str, b: str) -> bool:
     r = subprocess.run(["git", "merge-base", "--is-ancestor", a, b],
                        cwd=str(repo), capture_output=True)
@@ -154,15 +201,26 @@ def _tach_nul(s: str) -> list[str]:
     return [x for x in s.split("\0") if x]
 
 
+#: Dấu "chưa tìm commit" của `file_cua_buoc(commit=...)` — `None` đã mang nghĩa
+#: "BƯỚC chưa vào nhánh gốc", nên không thể dùng nó làm dấu.
+_CHUA_TIM = object()
+
+
 def file_cua_buoc(repo: Path, n: int, goc: str | None = None,
                   tep_state: tuple[str, ...] = TEP_STATE,
-                  neo: str | None = None) -> tuple[list[str], str]:
-    """(file đổi của BƯỚC n, mô tả NGUỒN của câu trả lời)."""
+                  neo: str | None = None,
+                  commit=_CHUA_TIM) -> tuple[list[str], str]:
+    """(file đổi của BƯỚC n, mô tả NGUỒN của câu trả lời).
+
+    `commit` (BƯỚC 312): commit đã biết từ `commit_dua_nhieu_buoc_vao` (một lượt cho
+    nhiều BƯỚC); `None` = "chưa vào nhánh gốc". Không truyền thì tự tìm như cũ.
+    """
     kiem_khong_nong(repo)
     goc = goc or nhanh_goc(repo)
     # Tìm trên đường cha-đầu của NHÁNH GỐC, không của HEAD (BƯỚC 181): BƯỚC đã
     # vào gốc thì phán bằng commit đưa nó vào gốc, HEAD là gì cũng vậy.
-    c = commit_dua_buoc_vao(repo, n, tep_state, neo, tren=goc)
+    c = (commit_dua_buoc_vao(repo, n, tep_state, neo, tren=goc)
+         if commit is _CHUA_TIM else commit)
     if c is not None:
         cha = _git(repo, "rev-list", "--parents", "-n", "1", c).split()[1:]
         if cha:
@@ -177,6 +235,17 @@ def file_cua_buoc(repo: Path, n: int, goc: str | None = None,
                                    "--exclude-standard", "-z"))
     return (sorted(set(da_theo_doi) | set(chua_theo_doi)),
             f"CHUA vao {goc}: cay lam viec so voi diem tach {diem_tach[:7]}")
+
+
+def file_cua_cac_buoc(repo: Path, ns, goc: str | None = None,
+                      tep_state: tuple[str, ...] = TEP_STATE,
+                      neo: str | None = None) -> dict[int, tuple[list[str], str]]:
+    """`{n: file_cua_buoc(repo, n, ...)}` cho nhiều BƯỚC, tìm commit bằng MỘT lượt git
+    (`commit_dua_nhieu_buoc_vao`). Cùng kết quả từng BƯỚC với gọi `file_cua_buoc` riêng."""
+    kiem_khong_nong(repo)
+    goc = goc or nhanh_goc(repo)
+    cm = commit_dua_nhieu_buoc_vao(repo, ns, tep_state, neo, tren=goc)
+    return {n: file_cua_buoc(repo, n, goc, tep_state, neo, commit=cm[n]) for n in cm}
 
 
 def file_luat_bi_cham(files) -> list[str]:
