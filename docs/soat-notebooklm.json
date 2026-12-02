@@ -7614,6 +7614,86 @@
       "ngay": "2026-11-28",
       "khong_bat_buoc_vi": "Chỉ THÊM dụng cụ mới `tools/mo_ta_dow_hai_chi_so.py` (cửa, lõi đo và chạy thử của ĐO 39; hôm nay cửa ĐỎ theo thiết kế nên nó không chạy được chế độ chính thức), một bản sao dữ liệu `docs/ngay-ra-soat-ro-hose.json` (ngày hiệu lực kỳ rà soát rổ; dữ liệu, không phải giá), một file test, thư mục `docs/do-309/` (vòng đột biến chạy trên bản sao), hai dòng sửa ở test của BƯỚC 307 và 308 (`CHO_PHEP_NHAP` có thêm tên dụng cụ), cùng STATE, HANDOFF, sổ này và mốc số test; không sửa `NGUYEN-TAC-DO-LUONG.md`, `CLAUDE.md`, `MO-XE-KIEN-TRUC.md`, `SKILL.md`, `docs/TIEU-CHI-DOC-TRUOC.md` hay `docs/LO-TRINH.md`. `tools/buoc_cham_luat.py 309` xác nhận BƯỚC không chạm file nào của `FILE_LUAT`. Các định nghĩa đổi số đếm của ĐO 39 (STATE BƯỚC 309, mục C) chưa vào ĐO 39: chúng vào đoạn \"Làm rõ 28/11\" của BƯỚC 310, một BƯỚC chạm file luật nên sẽ hỏi thật sổ tay TRƯỚC lượt chạy."
     },
+    "BƯỚC 310": {
+      "ngay": "2026-12-01",
+      "nguon": [
+        "CLAUDE.md @86d43d1",
+        "HANDOFF.md @e72d093",
+        "HANDOFF.md @f46a910",
+        "lich-su/CLAUDE-md-2026-09-30.md @13c32a0",
+        "lich-su/CLAUDE-md-2026-11-05.md @aac135f",
+        "lich-su/SKILL-md-2026-09-30.md @13c32a0",
+        "LO-TRINH.md @e72d093",
+        "LO-TRINH.md @f46a910",
+        "MO-XE-KIEN-TRUC.md @e99c2e1",
+        "NGUYEN-TAC-DO-LUONG.md @ed9a9ab",
+        "QUYET-DINH-CHO.md @86d43d1",
+        "README.md @e99c2e1",
+        "references/bay.md @13c32a0",
+        "references/cong-thuc-chay.md @e99c2e1",
+        "references/loi-da-mac.md @3ceb248",
+        "references/soat-cheo-notebooklm.md @f27bc50",
+        "SKILL.md @014da50",
+        "STATE.md @2cd47f2 phan5/6 (BUOC 212-250)",
+        "STATE.md @3ceb248 phan3/8 (BUOC 117-168)",
+        "STATE.md @3ceb248 phan7/8 (BUOC 275-297)",
+        "STATE.md @61221db phan1/5 (BUOC 2-40)",
+        "STATE.md @61221db phan2/5 (BUOC 41-116)",
+        "STATE.md @61221db phan4/5 (BUOC 169-211)",
+        "STATE.md @e72d093 phan8/8 (BUOC 298-309)",
+        "STATE.md @f0b995a phan6/7 (BUOC 251-274)",
+        "STATE.md @f46a910 phan8/8 (BUOC 298-303)",
+        "thiet-ke-c1-san-dau.md @3d87a20",
+        "thiet-ke-c4-thi-truong-gia.md @58aa394",
+        "TIEU-CHI-DOC-TRUOC.md @e72d093",
+        "TIEU-CHI-DOC-TRUOC.md @f46a910"
+      ],
+      "_do_tuoi": "ĐO BẰNG NHÃN, không hỏi mô hình (`tools/so_tay.py do-tuoi`, so với origin/main e72d093): 30 nguồn, 26 tươi; không tươi: HANDOFF.md @f46a910 = CU; LO-TRINH.md @f46a910 = CU; STATE.md @f46a910 phan8/8 (BUOC 298-303) = CU; TIEU-CHI-DOC-TRUOC.md @f46a910 = CU — kết luận CU.",
+      "cau_hoi": "I am about to write BƯỚC 310 into docs/STATE.md: Before the single measurement run of ĐO 39, a signed clarification subsection 'Làm rõ 28/11/2026' is added to docs/TIEU-CHI-DOC-TRUOC.md (additions only, no existing line edited). It says: (1) rule U2: a flip counts as used only while its segment is open or xac_nhan, so a flip of a segment closed as khong_xac_nhan is free again for step 5 of ghep_cap; (2) when both series flip in the same row in opposite directions, ONE closed segment 'không xác nhận — trái chiều' with delay 0 is written and no waiting segment opens; (3) M4 review dates come from news articles that report the RESULT of each HOSE index review (labelled 'nguồn thứ cấp'), and 3 forecast-only articles are excluded, replacing the older sentence that dates before 03/2025 must come from HOSE announcements; (4) the official command line is 'tools/mo_ta_dow_hai_chi_so.py --chinh-thuc'; (5) no flip, segment, state or delay of the index series has been seen yet. Is there ANY place in your sources that CONTRADICTS these conclusions or would become FALSE once they are written? For example: a statement that the M4 review-day dates must come only from HOSE announcements, or that a news article may not be used as a date source, or that a clarification may not be added to ĐO 39 after it was signed, or that a rule which changes counts must be fixed before any data is read, or that rule U2 or the opposite-direction segment contradicts the five-step ghép rule signed in ĐO 39. Quote each such sentence exactly and name the file and heading. A dated record that already carries a later marker such as a red circle or 'HẾT ĐÚNG' is not a contradiction. If you find nothing in the sources that contradicts it, say exactly that and do not invent one. Answer in Vietnamese.",
+      "o_thoat": "If you find nothing in the sources that contradicts it, say exactly that and do not invent one.",
+      "tra_loi": {
+        "sha256": "62a76839f685f61b4c69a2434102ed1ca62a104e5d81d83ffcdab0edabcc4fc4",
+        "dai16": 6600,
+        "trich_dan": []
+      },
+      "phat_hien": [
+        {
+          "noi_dung": "Ba câu của ĐO 39 nói ngược luật nguồn M4 mới (phương án (a): ngày lấy từ bài báo đưa tin kết quả): mục 'Ngày hiệu lực kỳ rà soát rổ (M4)' ('mọi ngày trước 03/2025 phải lấy từ thông báo của HOSE, từng ngày một kèm đường dẫn'), dòng M4 của 'Đã khai' ('ngày trước 03/2025 lấy từ thông báo HOSE từng ngày') và 'Điều chưa kiểm' khoản 5 ('các ngày 02/02, 04/05, 03/08, 02/11/2026 là phép TÍNH theo luật v4.0'); thêm STATE BƯỚC 309 mục C khoản 8 là bản ghi có ngày nói luật nguồn chặt.",
+          "tu_kiem": "git show origin/main:docs/TIEU-CHI-DOC-TRUOC.md | awk 'NR>=5309' | grep -n -i 'thông báo của HOSE|thông báo HOSE|v4.0|02/11' -> dòng 17, 86, 104, 120 của thân ĐO 39 (tuyệt đối 5325, 5394, 5412, 5428): ba câu đúng như sổ tay trích, cộng dòng 17 (bullet 'Ngày hiệu lực kỳ rà soát 2026' của 'Đọc lại lúc ký') mà sổ tay KHÔNG nêu; STATE BƯỚC 309 mục C khoản 8 đọc bằng Read",
+          "phan_quyet": "THẬT. Khối `### SỬA ĐO 39` điều S1 thay cả bốn chỗ trong ĐO 39 (một bullet do chính tôi thêm); STATE BƯỚC 309 là bản ghi có ngày, giữ nguyên, quyết định ghi ở STATE BƯỚC 310."
+        },
+        {
+          "noi_dung": "'Mỗi lật dùng tối đa MỘT đoạn.' (mục 'Luật trạng thái ghim', gạch Ghép đoạn) nói ngược luật U2: dưới U2 một lật của đoạn đóng khong_xac_nhan rảnh lại và có thể thuộc thêm một đoạn xac_nhan.",
+          "tu_kiem": "git show origin/main:docs/TIEU-CHI-DOC-TRUOC.md | awk 'NR>=5309' | grep -n -i 'tối đa MỘT' -> dòng 68 của thân ĐO 39 (tuyệt đối 5376), đúng câu sổ tay trích",
+          "phan_quyet": "THẬT. Điều S2 của khối `### SỬA ĐO 39` thay câu ấy bằng U2 (hướng: nới)."
+        },
+        {
+          "noi_dung": "Chữ ký chỉ đặc tả ca hai chuỗi lật CÙNG chiều cùng ngày; ca NGƯỢC chiều cùng hàng im lặng (nếu để bước 5 chạy tự nhiên sẽ mở đoạn chờ thay vì đóng ngay đoạn trái chiều trễ 0).",
+          "tu_kiem": "git show origin/main:docs/TIEU-CHI-DOC-TRUOC.md | awk 'NR>=5309' | grep -n -i 'hai chuỗi lật cùng chiều cùng ngày' -> dòng 68 của thân ĐO 39: chỉ có ca cùng chiều; grep -n -i 'ngược chiều|lật ngược' trong cùng thân chỉ ra dòng 68, nơi 'NGƯỢC chiều' là bước 3 (chuỗi kia lật ngược chiều một đoạn đang MỞ), không phải hai chuỗi lật ngược chiều cùng hàng khi không có đoạn mở",
+          "phan_quyet": "THẬT. Điều S3 của khối `### SỬA ĐO 39` ghi đoạn trái chiều (người dùng 28/11/2026, 'Ghi một đoạn không xác nhận — trái chiều ...')."
+        },
+        {
+          "noi_dung": "ĐIỂM QUAN TRỌNG: luật của tệp tiêu chí nói khối `### SỬA ĐO <n>` là con đường DUY NHẤT được phép sửa, chỉ trước khi số chính được đọc, theo khuôn năm trường và gác tests/test_ket_qua_do_co_nhan.py. Tiêu đề `### Làm rõ 28/11/2026` của Commit A là SAI XE.",
+          "tu_kiem": "grep -n 'SỬA ĐO' docs/TIEU-CHI-DOC-TRUOC.md -> dòng 27 (mục 'Nhãn của con số — áp dụng từ ĐO 38', đoạn 'Sửa sau khi thấy số đối chứng') nêu khối ### SỬA ĐO <n> ở cuối mục ĐO với các trường Hướng, Người chốt, Đã thấy, Chưa đọc gì, Commit tới origin/main và câu 'đạt-sau-khi-đổi-luật không phải bằng chứng máy đo tốt hơn' + 'dưới văn bản đã sửa'; tests/test_ket_qua_do_co_nhan.py::kiem_sua (dòng 147-169) thi hành từng điều; tiền lệ ### SỬA ĐO 34 (dòng 4790 trước khi thêm) và ### SỬA ĐO 27",
+          "phan_quyet": "THẬT. Commit A dựng lại thành `### SỬA ĐO 39` đúng khuôn; kiem_tieu_chi trên tệp mới -> [] và bỏ trường '**Chưa đọc gì:**' thì báo 'SỬA ĐO 39: thiếu trường'; bộ test đọc tệp tiêu chí 1438 passed, 1 skipped."
+        },
+        {
+          "noi_dung": "Sổ tay kết luận 'không còn câu nào khác' nhưng bỏ sót hai chỗ chữ ký nói khác: bullet 'Ngày hiệu lực kỳ rà soát 2026' (ngày 2026 do luật v4.0 tính) và 'lấy ĐOẠN MỚI NHẤT có k_mo ≤ t' (mã chọn đoạn tạo sau cùng, k_tao).",
+          "tu_kiem": "git show origin/main:docs/TIEU-CHI-DOC-TRUOC.md | awk 'NR>=5309' | grep -n -i 'k_mo|v4.0|02/11' -> dòng 17 (5325) và dòng 69 (5377) của thân ĐO 39 là hai chỗ ấy; không có trong câu trả lời của sổ tay (grep -c 'k_mo' trên tra_loi_310.txt -> 0; grep -c 'Ngày hiệu lực kỳ rà soát 2026' -> 0)",
+          "phan_quyet": "THẬT. Đưa vào S1 và S4 của khối sửa. Đây là câu ÂM của sổ tay đã bị bắt bằng grep."
+        },
+        {
+          "noi_dung": "Câu 4 của sổ tay: ĐO 39 chưa nêu dòng lệnh chính thức, STATE BƯỚC 309 nói cửa đỏ theo thiết kế; BƯỚC 310 thêm lệnh là khớp.",
+          "tu_kiem": "./.venv/Scripts/python.exe -X utf8 tools/mo_ta_dow_hai_chi_so.py --kiem-cua (trên nhánh, trước khi PR vào main) -> mã thoát 3, thiếu điều 3 'ĐO 39 o origin/main khong neu nguyen van lenh'; một lượt chạy với origin/main GIẢ = HEAD -> CỬA MỞ",
+          "phan_quyet": "THẬT. Không phải mâu thuẫn: khối sửa thêm lệnh nguyên văn `tools/mo_ta_dow_hai_chi_so.py --chinh-thuc`."
+        },
+        {
+          "noi_dung": "Điều kiện lượt hỏi (không phải một phát hiện về tài liệu): bốn nguồn cũ @f46a910 bị BỎ CHỌN (không xoá) và bốn nguồn @e72d093 được thêm (STATE phan8/8 dán thành 'ghi chú'); hai phép thử đọc trọn (câu cuối của TIEU-CHI-DOC-TRUOC.md @e72d093 và mục 5 'Việc kế' cuối BƯỚC 309) đều trả đúng.",
+          "tu_kiem": "./.venv/Scripts/python.exe -X utf8 tools/so_tay.py do-tuoi nhan_nguon_2.txt --so-voi origin/main -> 30 nguồn, bốn CU đúng là bốn nguồn @f46a910 đã bỏ chọn, các nguồn khác TƯƠI; probe_tieu_chi.txt sha256 c855cb2ffda12c90b8e2658c1b39b2acc22ed4781477266a576735842c85b126 và probe_state.txt sha256 257e610f2195265a49a76372e99b0af9b33ad91111dd0c21b47e4475dff433aa do leader lưu, byte đã kiểm",
+          "phan_quyet": "THẬT. Hai phép thử đạt nên sổ tay thấy cuối tệp 542 KB và khúc ghi chú; bốn nguồn cũ vẫn còn trong sổ tay (xoá chờ người dùng)."
+        }
+      ]
+    },
     "BƯỚC 312": {
       "ngay": "2026-12-01",
       "khong_bat_buoc_vi": "Chỉ sửa test (`tests/test_gop_cua_so_288.py` đóng băng đồng hồ, lỗi 209; `tests/test_soat_notebooklm.py` đọc git một lượt), thêm gác và plugin đồng hồ, và thêm MỘT đường đọc git cho nhiều BƯỚC vào `tools/buoc_cham_luat.py` (hàm cũ không đổi một dòng; đáp án mới giống hệt đáp án cũ trên BƯỚC 1–313, lệnh ở `docs/STATE.md` BƯỚC 312). Không đổi một luật hay một kết luận đo; `tools/buoc_cham_luat.py 312` xác nhận không chạm file nào của `FILE_LUAT`."
