@@ -957,7 +957,8 @@ DUOC_NHAP = {"vong_hoc_gia.py", "tools/hieu_chuan_thi_truong_gia.py", "tools/cha
              "tools/oracle_tang2_thi_truong_gia.py",      # BƯỚC 293: bảng sự thật Tầng 2
              "tools/chay_vong_tang2_thi_truong_gia.py",   # BƯỚC 293: chi phí của vòng trên Tầng 2
              "tools/chay_chinh_thuc_thi_truong_gia.py",   # BƯỚC 295: dụng cụ chạy chính thức dòng hạt 2 · 3 · 4
-             "tools/hieu_chuan_sua_c4.py"}                # BƯỚC 301: hiệu chuẩn sửa C4 (A0 · PT · κ_d; chỉ dòng 1 và 9001)
+             "tools/hieu_chuan_sua_c4.py",                # BƯỚC 301: hiệu chuẩn sửa C4 (A0 · PT · κ_d; chỉ dòng 1 và 9001)
+             "soan_ung_vien.py", "tools/soan_ung_vien.py"}  # BƯỚC 317: máy soạn ứng viên (C3 Lát 1); gác HẸP ở test_G2_may_soan_*
 DUONG_THAT = ("paper_trading.py", "paper_runner.py", "paper_metrics.py", "run_daily.py", "master_agent.py",
               "analysis_agents.py", "walkforward.py", "sheets_store.py", "cham_bong.py", "cham_xac_nhan.py",
               "hau_kiem_loi.py", "ban_tin.py", "san_dau.py", "tools/san_dau.py")
@@ -999,6 +1000,55 @@ def test_G2_duong_that_KHONG_nhap_module_thi_truong_gia_hay_vong_hoc_gia():
     for ten in DUONG_THAT:
         assert ten not in nguoi, ten
     assert not [x for x in nguoi if x.startswith("backtest/") or x == "app.py"]
+
+
+# BƯỚC 317 (C3 Lát 1): máy soạn ứng viên ĐƯỢC nhập `vong_hoc_gia`, nhưng CHỈ ba hàm đọc; vòng học (`chay_vong`, `nang_cap`,
+# `khai_ung_vien`) và nhãn oracle (`thi_truong_gia`) vẫn là của thị trường giả.
+FILE_MAY_SOAN = ("soan_ung_vien.py", "tools/soan_ung_vien.py")
+HAM_MAY_SOAN_DUOC_NHAP = {"cat_den_phien", "de_xuat", "thong_ke_null"}
+HAM_VONG_HOC_CAM = {"chay_vong", "nang_cap", "khai_ung_vien"}
+
+
+def _vi_pham_may_soan(cay) -> list:
+    """Hình dạng AST: nhập `vong_hoc_gia` ngoài ba hàm đọc · nhập trần `import vong_hoc_gia` (với tới mọi hàm) · nhập
+    `thi_truong_gia` · nhắc tên ba hàm vòng học (Name, thuộc tính, chuỗi)."""
+    ra = []
+    for n in ast.walk(cay):
+        if isinstance(n, ast.ImportFrom):
+            goc = (n.module or "").split(".")[0]
+            if goc == "vong_hoc_gia":
+                ra += [f"from vong_hoc_gia import {a.name}" for a in n.names if a.name not in HAM_MAY_SOAN_DUOC_NHAP]
+            if goc in ("thi_truong_gia", "thi_truong_gia_tang2"):
+                ra.append(f"from {goc} import ...")
+        elif isinstance(n, ast.Import):
+            ra += [f"import {a.name}" for a in n.names
+                   if a.name.split(".")[0] in ("vong_hoc_gia", "thi_truong_gia", "thi_truong_gia_tang2")]
+        elif isinstance(n, ast.Name) and n.id in HAM_VONG_HOC_CAM:
+            ra.append(f"ten {n.id}")
+        elif isinstance(n, ast.Attribute) and n.attr in HAM_VONG_HOC_CAM:
+            ra.append(f"thuoc tinh {n.attr}")
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value in HAM_VONG_HOC_CAM:
+            ra.append(f"chuoi {n.value}")
+    return ra
+
+
+def test_G2_may_soan_chi_nhap_ba_ham_doc_cua_vong_hoc_gia_va_khong_cham_thi_truong_gia():
+    assert set(FILE_MAY_SOAN) <= DUOC_NHAP
+    for ten in FILE_MAY_SOAN:
+        assert _vi_pham_may_soan(ast.parse((GOC / ten).read_text(encoding="utf-8"))) == [], ten
+    got = _nhap_hoac_nhac(ast.parse((GOC / "soan_ung_vien.py").read_text(encoding="utf-8")))
+    assert got == {"vong_hoc_gia"}, f"soan_ung_vien.py chỉ được chạm vong_hoc_gia, không chạm thi_truong_gia: {got}"
+    assert _nhap_hoac_nhac(ast.parse((GOC / "tools/soan_ung_vien.py").read_text(encoding="utf-8"))) == set()
+
+
+def test_G2_may_soan_phep_thu_bat_duoc_hai_chieu():
+    for m in ("from vong_hoc_gia import chay_vong", "from vong_hoc_gia import de_xuat, nang_cap", "import vong_hoc_gia",
+              "from thi_truong_gia import ho_spec_f", "import thi_truong_gia as T", "x = V.khai_ung_vien(1)",
+              "f = chay_vong", "getattr(V, 'nang_cap')"):
+        assert _vi_pham_may_soan(ast.parse(m)), m
+    for m in ("from vong_hoc_gia import de_xuat, thong_ke_null, cat_den_phien", "import numpy as np",
+              "from cham_bong import so_cap", "x = de_xuat(1, 2)"):
+        assert not _vi_pham_may_soan(ast.parse(m)), m
 
 
 def test_G2_phep_do_bat_duoc_importer_la_ca_dang_chuoi():
