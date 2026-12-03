@@ -1,0 +1,838 @@
+{
+  "_ghi_chu": "So ho de xuat cua may soan (C3 Lat 1, BUOC 317, DO 40). CHI THEM, khong sua, khong xoa. MOI lan chay co mot khoi lan_chay va MOI phieu cua ho F (ke ca phieu bi loai): mau so cua viec chon. K cua so ung vien van la so dong da KHAI (docs/ung-vien.json); phieu bi loai khong vao K.",
+  "lan_chay": [
+    {
+      "ngay": "2026-12-03",
+      "commit_ky": "df34cf71b35fa76ee85a7ad23008878fad0d27f0",
+      "commit_ma": "7e7768afd44e75b91b7f18aea606d90de3c32ff2",
+      "bam_cache": "e739087f31502c12345fe9aeccffd24ad131a69ed3cf2ddf45bab21881d245d9",
+      "cache": "C:\\Users\\cuong\\Vibe_Stock_Analysis\\vibe_preview\\backtest\\cache",
+      "cua_so_s": "2023-01-04",
+      "sigma": 8.740057308994954,
+      "tran": 0.018312605152227004,
+      "tran_h20": 0.01893631527720407,
+      "rao": {
+        "hien_tai": 0.025515541304588992,
+        "do21": 0.06767165302521429,
+        "buoc7": 0.04936702556757436
+      },
+      "k": 1,
+      "k_phay": 13,
+      "so_cua_so_252": 33,
+      "ket_cuc": "KHONG DAT",
+      "lan": 1,
+      "so_phieu": 11
+    }
+  ],
+  "phieu": [
+    {
+      "ten": "mono_trend_score",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "trend_score": 1.0
+        }
+      },
+      "dan_xuat": {
+        "loai": "mono",
+        "tham_so": [
+          "trend_score"
+        ]
+      },
+      "delta": 0.0066312524625974645,
+      "z": 1.0106047458655394,
+      "sd_null": 0.008280917571095137,
+      "ic_spec": 0.015256666292748855,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.012279739177840497,
+        "trung_vi": 0.015294614872881992,
+        "max": 0.017269563274585373
+      },
+      "mde80": 0.057087326829359845,
+      "kiem_phieu": "PASS",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "PASS"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": 0.0066312524625974645,
+        "mde80": 0.057087326829359845,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "c57c4d7cd7ede5a8e762742fb92c6a576516d7b862ee431d75b2721cfd01b8c3",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta 0.0066 < MDE80 0.0571",
+      "lan": 1
+    },
+    {
+      "ten": "bo_momentum_score",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "trend_score": 0.3333333333333333,
+          "volume_score": 0.26666666666666666,
+          "sr_score": 0.19999999999999998,
+          "risk_score": 0.19999999999999998
+        }
+      },
+      "dan_xuat": {
+        "loai": "bo_mot",
+        "tham_so": [
+          "momentum_score"
+        ]
+      },
+      "delta": 0.00181151519191145,
+      "z": 0.5912223622568208,
+      "sd_null": 0.004543132994273163,
+      "ic_spec": 0.01043692902206284,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.0066059093142959765,
+        "trung_vi": 0.008093947835692547,
+        "max": 0.009415391456967697
+      },
+      "mde80": 0.030210753868358312,
+      "kiem_phieu": "PASS",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "PASS"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": 0.00181151519191145,
+        "mde80": 0.030210753868358312,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "d6152ec852b6f9efe63fff1c2493c97f44be47c11ead5e69576463ec56b36d3a",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta 0.0018 < MDE80 0.0302",
+      "lan": 1
+    },
+    {
+      "ten": "bo_sr_score",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "trend_score": 0.29411764705882354,
+          "momentum_score": 0.29411764705882354,
+          "volume_score": 0.23529411764705885,
+          "risk_score": 0.17647058823529413
+        }
+      },
+      "dan_xuat": {
+        "loai": "bo_mot",
+        "tham_so": [
+          "sr_score"
+        ]
+      },
+      "delta": 0.0020259506724239432,
+      "z": 0.5543701276016723,
+      "sd_null": 0.005595879827204801,
+      "ic_spec": 0.010651364502575334,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.007888173932868645,
+        "trung_vi": 0.0103228272478238,
+        "max": 0.012276961463929613
+      },
+      "mde80": 0.03853007204152602,
+      "kiem_phieu": "PASS",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "PASS"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": 0.0020259506724239432,
+        "mde80": 0.03853007204152602,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "b7ddcc524c71c908feec70dc443abc4f3f9b733f8f07592dbcd2358dad336176",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta 0.0020 < MDE80 0.0385",
+      "lan": 1
+    },
+    {
+      "ten": "mono_risk_score",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "risk_score": 1.0
+        }
+      },
+      "dan_xuat": {
+        "loai": "mono",
+        "tham_so": [
+          "risk_score"
+        ]
+      },
+      "delta": 0.016735937600499386,
+      "z": 0.5087536094994642,
+      "sd_null": 0.021432434296442468,
+      "ic_spec": 0.025361351430650776,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.03360344243327499,
+        "trung_vi": 0.040753469298184505,
+        "max": 0.045844231143502744
+      },
+      "mde80": 0.1521127952937695,
+      "kiem_phieu": "PASS",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "PASS"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": 0.016735937600499386,
+        "mde80": 0.1521127952937695,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "ac05026b573f59c7ccece2bfd9e6eda88b0ae127fbe89fd17f666a702d19c0dc",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta 0.0167 < MDE80 0.1521",
+      "lan": 1
+    },
+    {
+      "ten": "mono_volume_score",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "volume_score": 1.0
+        }
+      },
+      "dan_xuat": {
+        "loai": "mono",
+        "tham_so": [
+          "volume_score"
+        ]
+      },
+      "delta": -0.00017254008238976049,
+      "z": -0.2934857719340003,
+      "sd_null": 0.010397830298801116,
+      "ic_spec": 0.00845287374776163,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.01787276811822891,
+        "trung_vi": 0.019434878752254744,
+        "max": 0.022236840760593964
+      },
+      "mde80": 0.07254090962343307,
+      "kiem_phieu": "PASS",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "PASS"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": -0.00017254008238976049,
+        "mde80": 0.07254090962343307,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "6e7a378d569161be116c3e352109d262709e741bbe08d993d11924183d5c731e",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta -0.0002 < MDE80 0.0725",
+      "lan": 1
+    },
+    {
+      "ten": "bo_volume_score",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "trend_score": 0.3125,
+          "momentum_score": 0.3125,
+          "sr_score": 0.18749999999999997,
+          "risk_score": 0.18749999999999997
+        }
+      },
+      "dan_xuat": {
+        "loai": "bo_mot",
+        "tham_so": [
+          "volume_score"
+        ]
+      },
+      "delta": -0.003839279179345201,
+      "z": -0.787992516300375,
+      "sd_null": 0.004793707075961691,
+      "ic_spec": 0.004786134650806189,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.007803310525632057,
+        "trung_vi": 0.008451073500185306,
+        "max": 0.009225649379558784
+      },
+      "mde80": 0.03154372953969725,
+      "kiem_phieu": "PASS",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "PASS"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": -0.003839279179345201,
+        "mde80": 0.03154372953969725,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "08c7ccf76b1ccd2197f467a977cf8ff706cebf1fff2baa7cf97ab1adc1d24e12",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta -0.0038 < MDE80 0.0315",
+      "lan": 1
+    },
+    {
+      "ten": "mono_momentum_score",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "momentum_score": 1.0
+        }
+      },
+      "dan_xuat": {
+        "loai": "mono",
+        "tham_so": [
+          "momentum_score"
+        ]
+      },
+      "delta": -0.01019149905028162,
+      "z": -1.23530428712539,
+      "sd_null": 0.011560297547831012,
+      "ic_spec": -0.0015660852201302305,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.01767091805870812,
+        "trung_vi": 0.02037421780120913,
+        "max": 0.024410228866112528
+      },
+      "mde80": 0.07604700348306451,
+      "kiem_phieu": "PASS",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "PASS"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": -0.01019149905028162,
+        "mde80": 0.07604700348306451,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "37baad68d78f0a3e37cc241e95143a8536db16bd38ac286dafe3d9308b1a7601",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta -0.0102 < MDE80 0.0760",
+      "lan": 1
+    },
+    {
+      "ten": "bo_risk_score",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "trend_score": 0.29411764705882354,
+          "momentum_score": 0.29411764705882354,
+          "volume_score": 0.23529411764705885,
+          "sr_score": 0.17647058823529413
+        }
+      },
+      "dan_xuat": {
+        "loai": "bo_mot",
+        "tham_so": [
+          "risk_score"
+        ]
+      },
+      "delta": -0.004421905545536251,
+      "z": -1.3362300272254846,
+      "sd_null": 0.0031133233033335712,
+      "ic_spec": 0.0042035082846151395,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.004103511216397013,
+        "trung_vi": 0.005790708544439409,
+        "max": 0.006854508938075968
+      },
+      "mde80": 0.021613886586716525,
+      "kiem_phieu": "REJECT",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "REJECT"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": -0.004421905545536251,
+        "mde80": 0.021613886586716525,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "571c6a6dde44578aeafff0be51dcc0e394cabcd0327ae329b555ba3e4d3b7cf3",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta -0.0044 < MDE80 0.0216",
+      "lan": 1
+    },
+    {
+      "ten": "bo_trend_score",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "momentum_score": 0.3333333333333333,
+          "volume_score": 0.26666666666666666,
+          "sr_score": 0.19999999999999998,
+          "risk_score": 0.19999999999999998
+        }
+      },
+      "dan_xuat": {
+        "loai": "bo_mot",
+        "tham_so": [
+          "trend_score"
+        ]
+      },
+      "delta": -0.01689112823162428,
+      "z": -1.657711438472031,
+      "sd_null": 0.01409881651489994,
+      "ic_spec": -0.00826571440147289,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.022394699648507616,
+        "trung_vi": 0.026352831092897842,
+        "max": 0.02945836690404148
+      },
+      "mde80": 0.0983622467111979,
+      "kiem_phieu": "PASS",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "PASS"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": -0.01689112823162428,
+        "mde80": 0.0983622467111979,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "8bb998636fda2371db9f80c5691983fee017d6650db148802140ba4dd96d922d",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta -0.0169 < MDE80 0.0984",
+      "lan": 1
+    },
+    {
+      "ten": "mono_sr_score",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "sr_score": 1.0
+        }
+      },
+      "dan_xuat": {
+        "loai": "mono",
+        "tham_so": [
+          "sr_score"
+        ]
+      },
+      "delta": -0.02924564310748597,
+      "z": -2.0218386823837955,
+      "sd_null": 0.02015134298285638,
+      "ic_spec": -0.02062022927733458,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.03419612538315921,
+        "trung_vi": 0.03765867753083209,
+        "max": 0.04240800894209221
+      },
+      "mde80": 0.140561449244193,
+      "kiem_phieu": "PASS",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "PASS"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": -0.02924564310748597,
+        "mde80": 0.140561449244193,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "31ab2f1b0a3e44bf59c657faa9aa0e199479e83689376c95df8ff64b1d46aa76",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta -0.0292 < MDE80 0.1406",
+      "lan": 1
+    },
+    {
+      "ten": "deu",
+      "spec": {
+        "loai": "trong_so",
+        "trong_so": {
+          "trend_score": 0.2,
+          "momentum_score": 0.2,
+          "volume_score": 0.2,
+          "sr_score": 0.2,
+          "risk_score": 0.2
+        }
+      },
+      "dan_xuat": {
+        "loai": "deu",
+        "tham_so": []
+      },
+      "delta": -0.007100563244585716,
+      "z": -2.7999129703924255,
+      "sd_null": 0.0027725527484334074,
+      "ic_spec": 0.0015248505855656742,
+      "ic_diem_tinh_lai": 0.00862541383015139,
+      "n_phien": 872,
+      "n_ma": 65,
+      "sigma_null_252": {
+        "n_cua_so": 30,
+        "n_cua_so_tong": 33,
+        "min": 0.00472554940423694,
+        "trung_vi": 0.005355458501779561,
+        "max": 0.005778647245233981
+      },
+      "mde80": 0.019989310770697072,
+      "kiem_phieu": "PASS",
+      "kiem_phieu_muc": [
+        [
+          1,
+          "PASS"
+        ],
+        [
+          2,
+          "PASS"
+        ],
+        [
+          3,
+          "PASS"
+        ],
+        [
+          4,
+          "PASS"
+        ],
+        [
+          5,
+          "PASS"
+        ]
+      ],
+      "cong_kha_thi": {
+        "c": 0.45999999999999996,
+        "sigma": 8.740057308994954,
+        "rao": 0.025515541304588992,
+        "tran": 0.018312605152227004,
+        "qua": false
+      },
+      "cong_luc": {
+        "delta": -0.007100563244585716,
+        "mde80": 0.019989310770697072,
+        "qua": false,
+        "khong_doc_duoc": false
+      },
+      "qua_ca_hai": false,
+      "bam": "8a1f7daabb7ddc893ec13d9386222f96f2921db6993a6ea08e44f397b4279b57",
+      "trang_thai": "LOAI_CA_HAI",
+      "m": 11,
+      "ly_do": "rao 0.0255 > tran 0.0183 (c = 0.46); delta -0.0071 < MDE80 0.0200",
+      "lan": 1
+    }
+  ]
+}
