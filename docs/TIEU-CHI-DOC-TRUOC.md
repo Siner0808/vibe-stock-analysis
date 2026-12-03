@@ -5521,3 +5521,148 @@ Chỉ đọc cửa, không chạy gì: `./.venv/Scripts/python.exe -X utf8 tools
 - Lệnh tái lập (đọc lại 01/12/2026, trên `origin/main` @ `e72d093900258a995d1ced4c454fbdf1623962a2`): `./.venv/Scripts/python.exe -X utf8 -c "import json,collections; d=json.load(open('docs/ngay-ra-soat-ro-hose.json',encoding='utf-8'))['ky']; print(len(d), collections.Counter((e['loai'],e['nguon_loai']) for e in d))"` cho ra 39 dòng; `dinh_ky`·`thu_cap` 35, `dinh_ky`·`khong_tim_duoc` 3, `ngoai_ky`·`thu_cap` 1 (trước khi ba dòng đổi sang `thu_cap_du_bao`).
 
 **Chưa ai thấy số đo nào.** Kiểm bằng lệnh (01/12/2026, trên `origin/main` @ `e72d093900258a995d1ced4c454fbdf1623962a2`): `git grep -n "Kết quả ĐO 39" origin/main -- docs/STATE.md docs/HANDOFF.md` → **0 dòng**; `git ls-tree origin/main -- docs/do39-ket-qua.json` → **rỗng** (tệp kết quả chưa có). Các điều trên được chọn theo hình học của hàm và theo bảng tay, không theo một con số nào của chuỗi thật. Nếu một điều bị phát hiện sai SAU khi lượt chạy xong, chỗ sửa là một mục mới nói rõ nó viết SAU khi thấy số (số chính đã đọc thì chỉ có một ĐO mới), không phải sửa khối này.
+
+
+## ĐO 40 — C3 LÁT 1, MÁY SOẠN ỨNG VIÊN: trần IC của năm điểm thành phần ở h = 21 (điểm TÍNH LẠI), rào hoà vốn ở chi phí HIỆN TẠI, lực phát hiện ở K′ = 13 và hai cổng khả thi · lực loại phiếu trên họ F (11 spec `trong_so`); KÝ bảng M1–M8 và cách đọc TRƯỚC KHI dụng cụ tồn tại; một lượt chạy tay duy nhất (khai 03/12/2026)
+
+
+> **Khai 03/12/2026, TRƯỚC khi có một dòng mã của máy soạn và TRƯỚC khi lượt chạy tay đọc một nến của `backtest/cache`, ở một commit RIÊNG (BƯỚC 317 = C3 Lát 1; một tệp văn bản).** ĐO này KHÔNG chạy gì và KHÔNG sinh một con số nào của phép đo: mọi số dưới đây là số của PHÉP TÍNH hay của hằng số đang đọc được, kèm lệnh (mục *Đọc lại lúc ký*). Đặc tả nguồn `DAC-TA-C3-LAT1.md` (03/12/2026, phiên con của leader; nằm NGOÀI repo, chưa vào `docs/`). **Văn bản dưới đây là bản tự đủ: thứ cần để làm Lát 1 và để đọc kết quả nằm ở đây, không nằm ở tệp ngoài repo.** Nơi đặc tả và văn bản này khác nhau (hai chỗ, nêu ở mục *Khác đặc tả*), văn bản này thắng.
+
+
+**Đã tra trùng:** BƯỚC 7 · BƯỚC 142 · BƯỚC 153 · BƯỚC 154 · BƯỚC 155 · BƯỚC 156 · BƯỚC 162 · BƯỚC 305 — BƯỚC 7 đo "Trần A" (trần IC trong mẫu của năm điểm agent) = 0,0115 · 0,0093 · 0,0071 ở h = 5 · 10 · 20 trên 63.389 phiên / 69 mã, ở chi phí 0,89; chưa ai đo nó ở h = 21 là nhịp của vòng xác nhận (`cham_bong.NHIP`). BƯỚC 142 (ĐO 21) đo rào hoà vốn hiện hành 0,0586 ở h = 21 (σ nhãn 10,10% trên `cache_2018`, chi phí 1,22) và kết cục C. BƯỚC 153 · 155 · 156 là sổ ứng viên: cổng tiền đăng ký, một vòng, UV-001 (bỏ `risk_score`). BƯỚC 154 (ĐO 23) là phép đối chiếu điểm tính lại với điểm đã ghi, `docs/sang-doi-chieu.json` ghi `"ket_cuc": "KHONG DAT"`. BƯỚC 162 ghim mốc đọc 252 phiên có nhãn. BƯỚC 305 dựng bảng kiểm xác định chỉ in. Kiểm lại bằng lệnh (03/12/2026, cây `42d83bc` = `origin/main`):
+- `git grep -n -i "soan_ung_vien\|ho-de-xuat" -- '*.py' '*.json'` → **0 dòng**: không mã nào, không sổ họ nào có sẵn. Đã chạy lệnh này ở cây làm việc lúc ký.
+- Không phép đo nào từng tính rào hoà vốn Ở CHI PHÍ 0,46 cho một ứng viên, và không phép đo nào từng đặt MỘT cổng khả thi hay MỘT cổng lực lên ứng viên trước khi khai: BƯỚC 305 là bảng kiểm CHỈ IN (quyết định của leader: nó vẫn chỉ in); `cham_bong.kiem_so_ung_vien` chỉ đếm trần mỗi tháng.
+- Số "0,0071" của BƯỚC 7 là số TRONG TÀI LIỆU: `git log --oneline -S"Trần A" -- '*.py'` → rỗng (theo đặc tả, lệnh chạy ở đặc tả), nên không có lệnh tái lập ở repo; ĐO này đo lại trần ở h = 20 như số BÁO KÈM B2 (không phán) để so với nó.
+- Điều đã quyết trước đó mà ĐO này phải gánh: ĐO 23 KHÔNG ĐẠT khoá `sang_ung_vien` khỏi lệnh CLI `bang-day` và `sang`; người dùng cho phép dùng hàm thư viện `diem_day` CHỈ để đo trần/σ/lực (mục *Gốc và quyết định*, điều 6), không để sàng.
+
+**Đọc lại lúc ký (03/12/2026, cây `42d83bc`; thư mục chạy lệnh là gốc repo; `PY` = `../vibe_preview/.venv/Scripts/python.exe -B -X utf8` ở worktree):**
+- **Số ĐO kế:** `grep -o '^## ĐO [0-9]*' docs/TIEU-CHI-DOC-TRUOC.md | sed 's/## ĐO //' | sort -n | tail -1` → **39** (trước khi thêm mục này) ⇒ số kế là **40**.
+- **Chi phí một vòng tầng 1:** `PY -c "import paper_metrics as P; print(P.ROUND_TRIP_COST_PCT)"` → `0.45999999999999996` (tức 0,46%).
+- **E[z | top 5%]:** `PY -c "import experiment_tran_dac_trung as E; print(E.e_z_tren(0.05))"` → `2.0627128075074306`.
+- **Rào ở σ = 10,10% (σ của `cache_2018` ở ĐO 21, KHÔNG phải cửa sổ của máy này; ƯỚC LƯỢNG cho DỰ BÁO, không vào phép phán):** `c / (σ · e_z_tren(0.05))` với c = 0,46 · 1,22 · 0,89 → **0,0221 · 0,0586 · 0,0427**. Ở c = 1,22 khớp 0,0586 của ĐO 21. Trần 0,0071 (BƯỚC 7, h = 20) bằng **0,322** rào rẻ nhất (`0.0071 / 0.0221`); để trần = rào ở c = 0,46 cần σ ≈ **31,41%** (`0.46/(0.0071*2.0627)`).
+- **Hệ số lực:** `PY -c "from statistics import NormalDist as N; print([round(N().inv_cdf(1-0.025/k)+0.842,3) for k in (2,13)])"` → `[3.083, 3.733]`. **Đặc tả viết 3,732 cho K′ = 13; lệnh cho 3,733; văn bản này theo lệnh (Quy tắc 2).**
+- **Hằng đọc ở `cham_bong.py` và `cham_xac_nhan.py`:** `NHIP` = 21 · `MOC_DOC` = 252 · `MIN_MA` = 40 · `ALPHA` = 0,05 · `BIEN_KHAI_NGAY` = `">="` · `LOAI_SPEC` = `("trong_so",)`; `experiment_tran_dac_trung.MIN_HIST` = 250; `tools/sang_ung_vien.py` `MOC_DA_NHIN` = `"2026-08-10"`.
+- **Họ F và K:** `thi_truong_gia.ho_spec_f()` có **11** spec (5 `mono_*` · 5 `bo_*` · `deu`); `cham_bong.so_da_sang(cham_bong.doc_so_ung_vien())` → **1** (UV-001); K′ = K + 12 = **13**.
+
+**Đã thấy trước khi ký (khai thẳng).** Chỉ số của TÀI LIỆU và của HẰNG SỐ ở trên, cộng ba số đã in ở các BƯỚC cũ: BƯỚC 7 (0,0115 · 0,0093 · 0,0071), ĐO 21 (σ nhãn 10,10% · rào 0,0586), ĐO 23 (ρ(risk) = 0,7494 giữa điểm tính lại và điểm đã ghi). **CHƯA thấy:** một cột điểm tính lại nào, σ của cửa sổ máy này, trần ở h = 21, σ_null ở cỡ 252, Δ hay z của bất kỳ spec nào trên bảng điểm tính lại; **KHÔNG đọc một nến nào của `backtest/cache` để ký** (không chạy `diem_day`, không chạy `khop_va_rho`).
+
+**Dụng cụ:** `tools/soan_ung_vien.py` và mô-đun `soan_ung_vien.py` CHƯA tồn tại lúc ký (BƯỚC 317 viết chúng NGAY SAU commit này). **Không có dụng cụ vì:** mục này ký TRƯỚC để tiêu chí không thể sửa sau khi thấy số, nên ở thời điểm ký chưa có dòng mã nào của máy soạn; lệnh chính thức là `tools/soan_ung_vien.py --ghi`, chạy MỘT lần ở cuối BƯỚC 317.
+
+
+### Câu hỏi
+Có spec `trong_so` nào của họ F (11 spec) vừa THOẢ cổng khả thi (rào hoà vốn ở chi phí tầng 1 thấp hơn hay bằng trần IC của năm điểm thành phần ở h = 21) vừa THOẢ cổng lực (Δ trong mẫu ≥ MDE₈₀ ở K′ = 13) trên dữ liệu ĐÃ nhìn (phiên < `MOC_DA_NHIN`) hay không? Đây là phép đo ĐẾM và CHẶN: nó không khai ứng viên, không sàng ai, không đo lợi nhuận. Kết cục của nó là cách T5 của `docs/LO-TRINH.md` (một ứng viên do máy soạn mỗi tháng) được đếm trong tháng này.
+
+
+### Gốc và quyết định
+- **Người dùng, 03/12/2026**, bốn câu trả lời liên tiếp: *"C3: máy tự soạn ứng viên (Recommended)"* · *"Gemini, chung trần $5 của B1 (Recommended)"* (Lát 2, KHÔNG thuộc BƯỚC này) · *"PR + Telegram, bấm Merge (Recommended)"* (Lát 3, KHÔNG thuộc BƯỚC này) · *"Có ≥ 1 phiếu qua cổng, tới tay anh (Recommended)"* (cách T5 đếm).
+- **Người dùng, 03/12/2026**, sau khi thấy trần 0,0071 so với rào 0,048: *"Lát 1 nhỏ, ghi không đạt (Recommended)"*: dựng máy soạn, hai cổng, sổ họ; chạy TAY một lần; lượt ấy tính lại rào ở chi phí HIỆN TẠI để máy tự chứng; không phiếu nào qua thì T5 ghi "không đạt" kèm lý do; Lát 2–3 dừng tới khi có nguồn dữ liệu mới (giai đoạn D).
+- **Người dùng, 03/12/2026**, điều 6: *"Cho dùng, chỉ để đo trần (Recommended)"*. Phép đo gọi hàm thư viện `sang_ung_vien.diem_day` dù ĐO 23 KHÔNG ĐẠT và CLI bị khoá; nó được dùng CHỈ để đo trần, σ và lực, KHÔNG để sàng ai; mọi số của nó mang nhãn "điểm tính lại". `docs/STATE.md` ghi chỗ lệch với ý của khoá.
+- **Người dùng, 03/12/2026**, điều 7: *"K′ = 13, chặt hơn (Recommended)"*.
+- **Người dùng, 03/12/2026**: *"Duyệt, giao viết mã (Recommended)"* cho đặc tả `DAC-TA-C3-LAT1.md`, gồm việc ký tiêu chí ở một commit riêng trước mã, hai cổng, một lượt chạy tay, ghi T5 "không đạt" hoặc chạy mục 8 nếu có phiếu qua.
+- **Quyết định của leader, KHÔNG phải của người dùng (03/12/2026):** (1) không gian giả thuyết = `trong_so`; (2) bảng kiểm BƯỚC 305 vẫn CHỈ IN, kết quả của nó hiện trên phiếu, chỉ HAI cổng mới loại; (3) cửa sổ máy nhìn là dữ liệu tới `MOC_DA_NHIN`; (4) rào tính ở `paper_metrics.ROUND_TRIP_COST_PCT`, σ ĐO trên cửa sổ; (5) sửa cổng G2 của `tests/test_vong_hoc_thi_truong_gia.py` nằm trong Lát 1; (6) mục này là ĐO 40, được ký ở `docs/TIEU-CHI-DOC-TRUOC.md` (đặc tả viết "file luật chạm: 0"; điều ấy không còn đúng vì kết luận "không spec `trong_so` nào khả thi" nếu ra sẽ là MỘT KẾT LUẬN ĐO MỚI nên phải hỏi sổ tay thật); (7) M1b (B2 dưới đây), bảng KẾT CỤC (M8) và việc nhãn dự báo "0/10" không được ảnh hưởng ngưỡng nào, thêm sau khi đọc đặc tả.
+- **Không đổi:** `cham_bong.py`, `docs/ung-vien.json` (kể cả dòng UV-001), `TRUONG_UNG_VIEN`, `LOAI_SPEC`, `docs/sang-doi-chieu.json`; khoá CLI của `tools/sang_ung_vien.py` còn nguyên.
+
+
+### Cấu hình ghim (một giá trị cho mỗi tham số; ĐO không thử giá trị khác)
+- **Giá và bảng điểm:** cache giá `backtest/cache` của bản làm việc chính, đọc CHỈ ĐỌC; nạp bằng `sang_ung_vien.nap_gia` (cắt từng nến ngày `≥ MOC_DA_NHIN` ngay lúc nạp, TRƯỚC mọi phép tính); nhãn là `experiment_tran_dac_trung.nhan_vuot_ro` ở h = `cham_bong.NHIP` = 21 (log lợi nhuận vượt rổ đều, vào ở giá mở cửa T+1, ĐÃ nhân 100 nên đơn vị là %); điểm là `sang_ung_vien.diem_day` với bộ nhớ hậu kiểm TẮT, `bat_dau_hang` = `MIN_HIST` = 250. Nhãn của 22 phiên cuối trước mốc cắt là NaN (nhãn cần `shift(-h-1)`), KHÔNG được điền từ nến ≥ mốc; số phiên mất vì chân trời nhãn được IN.
+- **Cửa sổ:** `sang_ung_vien.cua_so_sang` (phiên đầu `s` mà ≥ `MIN_MA` = 40 mã có điểm VÀ nhãn ở mọi phiên từ `s` tới hết); mọi số dưới đây tính trên các mã "đủ từ `s`" và các phiên từ `s` tới cuối bảng có nhãn. Không đủ 40 mã thì KHÔNG có số (kết cục KHÔNG ĐỌC ĐƯỢC).
+- **p = 0,05** cho E[z | top p] = `experiment_tran_dac_trung.e_z_tren(0.05)` (ƯỚC LƯỢNG chọn trước, như BƯỚC 7 và ĐO 21; không nhạy: p = 0,001 mới cho 3,37).
+- **c** của cổng khả thi = `paper_metrics.ROUND_TRIP_COST_PCT` (0,46), đọc lúc chạy bằng nhập tên, KHÔNG gõ số; hàm rào mới nhận c tường minh và dùng lại `e_z_tren` (hàm cũ `experiment_tran_dac_trung.rao_hoa_von` gõ cứng c = 0,89 nên KHÔNG được gọi).
+- **Trượt giá tầng 2 KHÔNG vào cổng.** c = 0,46 là cận DƯỚI chi phí thật (`CLAUDE.md`), nên cổng chỉ loại khi ngay cả ở mức rẻ nhất vẫn bất khả. Chiều đảo lại không có nghĩa gì: qua cổng ở 0,46 KHÔNG phải bằng chứng có lãi.
+- **Trần IC:** `experiment_tran_dac_trung.khop_va_rho` (OLS KHÔNG ràng buộc, pooled, trong mẫu, rồi tương quan hạng) trên năm cột `cham_bong.THANH_PHAN` ở h = 21. Là cận trên TRONG MẪU, trọng số được phép âm (`cham_bong.kiem_spec` cấm âm nên trần của ta không thấp hơn trần của mọi spec hợp lệ). Sàn nhiễu dịch vòng `experiment_tran_dac_trung.san_nhieu` ở h = 21 nằm trong `NHIP_DA_DOI_CHIEU` (không báo "chưa đối chiếu"); ở h = 20 nó KHÔNG nằm trong danh sách ấy nên B2 chịu cảnh báo đó.
+- **σ** = `float(y.std())` (numpy, ddof = 0) của chính vector nhãn h = 21 mà trần dùng (CÙNG hàng với M1), đơn vị %. KHÔNG suy ngược từ rào cũ.
+- **Cổng lực:** mốc đọc = `cham_bong.MOC_DOC` = 252 phiên CÓ NHÃN từ `khai_ngay` (`cham_xac_nhan.BIEN_KHAI_NGAY` = `">="`), ≥ `MIN_MA` mã; α = `cham_bong.ALPHA` = 0,05; ngưỡng hai phía 0,05/K′, K′ = K + 12 = 13 (K = 1 hiện tại; +1 chính phiếu; +11 vì chờ đọc ≈ 13 tháng sau khai và trần ≤ 1/tháng làm K có thể tăng trước lúc đọc; ƯỚC LƯỢNG chọn trước, chiều CHẶT). σ_null đo ở cỡ 252 trên MỌI cửa sổ 252 phiên có nhãn liên tiếp (bước 21 phiên) của bảng điểm có ≥ 40 mã đủ trong cửa sổ ấy, bằng `vong_hoc_gia.thong_ke_null` trên `cham_bong.ma_tran_cap` ở từng cửa sổ; **GIỮ TRUNG VỊ làm số phán**, in min · trung vị · max và số cửa sổ. KHÔNG co giãn theo √N. MDE₈₀ = (z₁₋₀,₀₂₅/K′ + 0,842) · trung vị σ_null, hệ số 0,842 viết thẳng.
+- **Δ trong mẫu của spec:** `vong_hoc_gia.de_xuat` trên MỌI phiên có nhãn của bảng điểm (cửa sổ `s` tới cuối), xếp theo z; Δ = IC(spec) − IC(điểm tính lại). Là số LẠC QUAN vì spec do máy chọn trên chính dữ liệu ấy.
+- **Một lượt chạy:** MỘT lần, `--ghi`, ở cuối BƯỚC 317. Lượt chạy in số liệu thô (nến cắt, số mã, số phiên, `s`, số cửa sổ 252, băm tệp kê cache) ngay dưới con số.
+
+
+### Bảng đã ký
+| # | Đại lượng | Có thể nói | KHÔNG thể nói |
+|---|---|---|---|
+| M1 | trần IC trong mẫu của năm điểm tính lại ở h = 21 | cận trên TRONG MẪU của mọi cách gộp tuyến tính năm điểm này trên dữ liệu đã nhìn | rằng nguồn ấy có tín hiệu ngoài mẫu; rằng điểm ĐÃ GHI cũng đạt số ấy (ρ 0,7494, ĐO 23) |
+| M2 | σ nhãn h = 21 của cửa sổ máy | thang của rào hoà vốn trên cửa sổ này | rằng σ này đúng cho dữ liệu sau mốc |
+| M3 | rào hoà vốn `c / (σ · E[z∣top 5%])` ở c = 0,46 | IC cần để nhóm 5% đầu bù nổi chi phí tầng 1 | rằng vượt rào là có lãi (c là cận dưới) |
+| M4 | σ_null của Δ ở cỡ 252 (min · trung vị · max) | độ phân tán của Δ dưới null ở đúng cỡ vòng xác nhận | rằng σ_null co giãn theo √N |
+| M5 | MDE₈₀ ở K′ = 13 = 3,733 × trung vị σ_null | Δ nhỏ nhất mà vòng xác nhận 252 phiên bắt được ở lực 80% | rằng Δ trong mẫu đại diện cho Δ tương lai |
+| M6 | Δ · z · σ_null · IC trong mẫu của từng spec của họ F | xếp hạng lạc quan của 11 spec trên dữ liệu đã nhìn | rằng spec đứng đầu là tốt hơn điểm hiện hành |
+| M7 | số spec qua cổng khả thi · qua cổng lực · qua CẢ HAI | bao nhiêu phiếu sống sau hai cổng | rằng phiếu qua cổng sẽ xác nhận |
+| M8 | KẾT CỤC của ĐO (ba loại, mục dưới) | T5 của tháng này | điều gì về tháng sau |
+
+**Cổng khả thi (phán ở mức NGUỒN, mọi phiếu cùng nguồn cùng kết cục):** QUA ⇔ M3 ≤ M1 (≤: bằng thì qua). **Cổng lực (phán từng spec):** QUA ⇔ Δ (M6) ≥ MDE₈₀ (M5) của chính spec ấy. **Phiếu qua** ⇔ qua CẢ HAI. Bảng kiểm `kiem_de_xuat` (BƯỚC 305) CHỈ IN trên phiếu, không loại; `bo_risk_score` trùng UV-001 (|Δw| ≤ 1e-4, mục 4 của bảng kiểm REJECT) nên KHÔNG tính như một phiếu mới ở lời nói ("còn ≤ 10 phiếu sống") nhưng M7 vẫn ĐẾM nó nếu nó qua hai cổng, và nói riêng.
+
+**KẾT CỤC (M8), đúng ba loại, ký trước:**
+- **KHÔNG ĐẠT — 0 phiếu qua cả hai cổng** ⇔ M7(cả hai) = 0 ⇒ T5 ghi *"không đạt"* cho tháng này, kèm lý do là cổng nào chặn ở mức nguồn (khả thi: M3 > M1) hay từng spec (lực).
+- **CÓ PHIẾU QUA** ⇔ M7(cả hai) ≥ 1 ⇒ KHÔNG phải kết luận. Chạy mục 8 của đặc tả (Quy tắc 1 ngược: số đẹp thì nghi lỗi trước; mục *Đối chứng của máy đo* dưới đây), rồi BÁO leader; chưa ghi STATE/HANDOFF kết luận nào trước đó.
+- **KHÔNG ĐỌC ĐƯỢC** ⇔ lượt chạy hỏng trước khi in số (nổ), hay không có cửa sổ ≥ 40 mã, hay một gác rò dữ liệu nổ. Không phán; leader quyết với người dùng lượt đó có tính hay không.
+
+**Quy tắc dừng của B2 (M1b), ký trước:** nếu `|trần h = 20 (B2) − 0,0071| > 0,02` thì đọc là *"nghi rò / lỗi cửa sổ"*: chạy mục 8 điều 2–3 của đặc tả (dịch vòng nhãn ngẫu nhiên > h ⇒ trần rơi về sàn nhiễu; cấy một nến ≥ mốc ⇒ lõi nổ) TRƯỚC khi tin BẤT KỲ số nào của lượt chạy, kể cả kết cục. Ngưỡng 0,02 là ƯỚC LƯỢNG chọn trước (gần gấp ba trần cũ). Nó CHỈ chặn niềm tin, không đổi kết cục KHÔNG ĐẠT/CÓ PHIẾU QUA đã tính.
+
+**Dự báo, ƯỚC LƯỢNG (khai trước, KHÔNG ảnh hưởng ngưỡng nào ở trên):** 0/10 phiếu qua. Cơ sở: mục *Đọc lại lúc ký* (rào 0,0221 ở σ = 10,10% so với trần cũ 0,0071). Dự báo này sai là chuyện bình thường, và nếu sai thì chiều sai là điều phải nghi trước.
+
+**Cỡ và thời gian:** ƯỚC LƯỢNG cùng bậc 512 giây của BƯỚC 7 cho `diem_day` (chưa đo ở phiên này).
+
+
+### Nhãn của con số (BƯỚC 299, từ ĐO 38) và phần KÝ
+Cách đọc nhãn: mục *Nhãn của con số* ở phần mở đầu tệp. Mã `M1` · … · `M8` TRÙNG tên với bảng trên; mã `B1` · … là báo kèm. Mọi con số lượt chạy báo ra mang MỘT trong ba nhãn, và **mọi số có nguồn là điểm tính lại mang thêm chữ "điểm tính lại"**.
+
+**Đã khai (phần KÝ):**
+- **M1** trần IC trong mẫu: `experiment_tran_dac_trung.khop_va_rho` trên năm cột `cham_bong.THANH_PHAN` của bảng điểm tính lại, nhãn h = 21, các hàng (mã đủ từ `s`, phiên từ `s` có nhãn), cache cắt `< MOC_DA_NHIN`; ngưỡng đọc: bằng so với M3 trong cổng khả thi (M3 ≤ M1 thì qua), không khoảng tin cậy (leader — người dùng giao: *"Duyệt, giao viết mã (Recommended)"*)
+- **M2** σ nhãn h = 21 (`float(y.std())`, ddof = 0, %) của đúng các hàng của M1; ngưỡng đọc: chỉ đầu vào của M3, không đọc riêng (leader — người dùng giao: *"Duyệt, giao viết mã (Recommended)"*)
+- **M3** rào hoà vốn `c / (σ · e_z_tren(0.05))` ở c = `paper_metrics.ROUND_TRIP_COST_PCT` (0,46) và σ = M2; ngưỡng đọc: M3 ≤ M1 thì cổng khả thi QUA, M3 > M1 thì loại cả nguồn (leader — người dùng giao: *"Lát 1 nhỏ, ghi không đạt (Recommended)"*)
+- **M4** σ_null của Δ ở cỡ 252 phiên có nhãn trên mọi cửa sổ liên tiếp bước 21 phiên có ≥ 40 mã đủ, `vong_hoc_gia.thong_ke_null` trên `cham_bong.ma_tran_cap`, theo từng spec; min · trung vị · max và số cửa sổ; ngưỡng đọc: số phán là TRUNG VỊ, không co giãn √N, không cửa sổ nào ≥ 40 mã thì cổng lực của mọi spec là KHÔNG ĐỌC ĐƯỢC (leader — người dùng giao: *"Duyệt, giao viết mã (Recommended)"*)
+- **M5** MDE₈₀ = (`NormalDist().inv_cdf(1 - 0.025/13)` + 0,842) × trung vị σ_null của M4, K′ = 13, từng spec; ngưỡng đọc: Δ (M6) ≥ MDE₈₀ thì cổng lực QUA (leader — người dùng giao: *"K′ = 13, chặt hơn (Recommended)"*)
+- **M6** Δ · z · σ_null · IC(spec) · IC(điểm tính lại) của 11 spec họ F từ `vong_hoc_gia.de_xuat` trên mọi phiên có nhãn của bảng điểm; ngưỡng đọc: Δ là số LẠC QUAN trong mẫu (spec do máy chọn trên chính dữ liệu), chỉ so với M5, không so spec này với spec kia để kết luận (leader — người dùng giao: *"Duyệt, giao viết mã (Recommended)"*)
+- **M7** số spec qua cổng khả thi · qua cổng lực · qua cả hai (và, riêng, số trong số ấy bị bảng kiểm BƯỚC 305 gắn REJECT); ngưỡng đọc: đếm trên 11 spec, không tỷ lệ, không khoảng tin cậy (leader — người dùng giao: *"Có ≥ 1 phiếu qua cổng, tới tay anh (Recommended)"*)
+- **M8** KẾT CỤC: KHÔNG ĐẠT — 0 phiếu qua cả hai cổng · CÓ PHIẾU QUA (chưa phải kết luận, chạy mục 8 rồi báo leader) · KHÔNG ĐỌC ĐƯỢC; đọc từ M1 · M3 (cổng khả thi) và M5 · M6 (cổng lực) như mục *Bảng đã ký* (leader — người dùng giao: *"Có ≥ 1 phiếu qua cổng, tới tay anh (Recommended)"*)
+
+**Báo kèm (khai trước là báo kèm; không quyết định gì, không dùng để đổi tiêu chí):**
+- **B1** sàn nhiễu dịch vòng `experiment_tran_dac_trung.san_nhieu` ở h = 21 (phân vị 95, hạt cố định, `SO_HOAN_VI` hoán vị) đặt cạnh M1
+- **B2** trần IC ở h = 20 trên CÙNG bảng điểm và CÙNG cửa sổ (nhãn h = 20), đặt cạnh 0,0071 của BƯỚC 7; quy tắc dừng ở mục *Bảng đã ký*
+- **B3** rào hoà vốn ở c = 1,22 (0,46 + 0,76, cách tính của ĐO 21) và c = 0,89 (BƯỚC 7), cùng σ của M2; KHÔNG phán
+- **B4** số nến bị cắt vì `≥ MOC_DA_NHIN` và số phiên mất vì chân trời nhãn (nhãn NaN ở cuối); số mã · số phiên · `s` · số cửa sổ 252; băm tệp kê cache (dữ liệu của lúc chạy chứ không của phép đo)
+- **B5** kết quả bảng kiểm `kiem_de_xuat` (BƯỚC 305) cho từng phiếu, chỉ in
+- **B6** thời gian chạy của lượt (giây)
+
+**Sau khi nhìn (không mã):** *Không có* ở lúc ký.
+
+
+### Đối chứng của máy đo (Quy tắc 1 ngược; trượt thì DỪNG, KHÔNG ghi kết quả vào STATE)
+Ở bước làm mã (TRƯỚC lượt chạy tay), bằng test: (a) rào = 0,0586 khi c = 1,22 và σ = 10,10 (ca đã biết của ĐO 21); (b) c được đọc từ `paper_metrics.ROUND_TRIP_COST_PCT` bằng AST; (c) một nến gai cấy ở ngày ≥ `MOC_DA_NHIN` KHÔNG đổi nhãn nào và KHÔNG đổi M nào; (d) hai cổng ở ca biên (bằng ⇒ qua); (e) băm tiền đăng ký đổi khi đổi bất kỳ khoá nào; (f) sổ họ giữ cả phiếu bị loại và băm tính lại khớp; (g) gác G2 hẹp. Chín đột biến (mục *Lát 1*), lặp tới khi mọi phát đỏ; phát đầu dựng lại nguyên văn lỗi thật là dùng `experiment_tran_dac_trung.rao_hoa_von` (c = 0,89).
+Sau lượt chạy, NẾU có phiếu qua (mục 8 của đặc tả): đơn vị (σ ≈ 10, không ≈ 0,10); tái lập ca cũ (trần h = 20 gần 0,0071, quá 0,02 thì nghi); rò (dịch vòng nhãn ngẫu nhiên, cấy nến ≥ mốc); điều khiển dương/âm (tiêm một cột IC biết trước, như `chung_cu_duong`; nhãn xáo thì cổng khả thi phải TRƯỢT); cổng rỗng (nguồn qua mà IC trong mẫu của MỌI spec < rào ⇒ "qua rỗng", không gửi); chạy lại ở c = 1,22 và c = 0,89 và trên `backtest/cache_2018` (ĐO 24: 34% `close` lệch giữa hai cache), kết cục phải cùng chiều; mọi đường chạy cùng một hàm và băm tiêu chí đọc lại so với commit ký.
+
+
+### Tiền đăng ký có băm và sổ họ
+- `bam` = sha256 của JSON chuẩn tắc (khoá sắp, `ensure_ascii=False`) gồm: `spec`, `dan_xuat`, mọi hằng số tiêu chí ĐỌC lúc chạy (α, 0,80, p, c, h, K′, `MOC_DOC`, `MIN_MA`, `MOC_DA_NHIN`, `BIEN_KHAI_NGAY`), N cần = 252, cửa sổ đọc; KHÔNG gồm `khai_ngay`. Ai sửa `MOC_DOC` hay α sau lượt chạy làm gác tính lại băm ĐỎ.
+- Sổ họ `docs/ho-de-xuat.json`, CHỈ THÊM: mỗi lượt một khối `lan_chay` (ngày, mã băm commit ký, băm tệp kê cache, σ, trần, rào ba mức c, K, K′, số phiếu quét M) và MỌI phiếu của họ F kể cả bị loại. **K vẫn là số dòng đã KHAI** (tiền lệ C4 Q5): phiếu bị loại hay chưa merge KHÔNG vào K và KHÔNG ăn suất tháng; M in trên mọi phiếu để thấy mẫu số của việc chọn.
+- Mã băm chỉ chứng thứ tự khi đi cùng thứ tự commit (luật (e) của cổng tiền đăng ký, BƯỚC 153): commit ký này PHẢI đã tới `origin/main` TRƯỚC lượt chạy chính thức, nên PR gộp bằng `--merge`, không squash.
+
+
+### Điều chưa kiểm
+1. **Chưa chạy `diem_day` ở phiên này:** thời gian (ƯỚC LƯỢNG cùng bậc 512 giây), σ của cửa sổ máy (10,10% là của `cache_2018`, không phải của cửa sổ này), cỡ cửa sổ `s`, số cửa sổ 252 có ≥ 40 mã.
+2. **Chưa kiểm** `backtest/cache` ở máy chạy có đủ 69 mã và bản nào của giá (ĐO 24: hai cache lệch `close` ở 34% nến); băm tệp kê cache được ghi lúc chạy. Chạy lại trên `cache_2018` chỉ làm khi có phiếu qua.
+3. **Chưa kiểm** trần của khối ngoại (0,0387, BƯỚC 113, h nào chưa kiểm) và BCTC/giao dịch nội bộ: ngoài phạm vi Lát 1, chỉ năm điểm thành phần là nguồn của Lát 1.
+4. **Mức duyệt của chi tiết:** người dùng duyệt đặc tả ở mức tổng (*"Duyệt, giao viết mã (Recommended)"*) và chọn K′ = 13; các chi tiết (p = 0,05, bước 21 phiên của cửa sổ 252, hệ số 0,842, hạt, quy tắc dừng 0,02) do đặc tả và leader viết, người dùng không đọc từng ô. Nên nhãn `(leader — người dùng giao: …)` ở phần KÝ là nhãn của HƯỚNG, không bảo đảm người dùng đã đọc từng ngưỡng.
+5. **Họ F cố định và cửa sổ cố định** ⇒ xếp hạng, trần và lực ĐỀU TĨNH: "mỗi tháng một phiếu" chỉ là đi xuống danh sách tối đa 10 spec sống; nguồn mới (giai đoạn D, từ 03/2027) mới đổi được điều ấy.
+6. **Điểm tính lại KHÔNG phải điểm đã ghi** (ρ(risk) = 0,7494, ĐO 23): một trần đo trên điểm tính lại là bằng chứng gián tiếp về trần của điểm đã ghi. Lệch với ý của khoá ĐO 23 được người dùng cho phép (điều 6) và ghi ở STATE.
+7. **Không có lệnh tái lập ở repo cho 0,0071 của BƯỚC 7**, nên B2 là phép so LẦN ĐẦU giữa hai số, không phải tái lập.
+
+
+### Điều ĐO này KHÔNG làm
+Không viết ứng viên vào `docs/ung-vien.json`, không mở PR ứng viên, không Telegram, không Gemini, không Sheets (Lát 2–3 dừng tới giai đoạn D); không sàng ai (hàm thư viện `diem_day` chỉ để đo trần/σ/lực); không đo lợi nhuận; không đổi `cham_bong.py`, `LOAI_SPEC`, `TRUONG_UNG_VIEN`, `docs/sang-doi-chieu.json`, `docs/LO-TRINH.md`, `NGUYEN-TAC-DO-LUONG.md`; không đổi ngưỡng, `p`, K′ hay c sau khi thấy số; không chạy lại; không thêm spec ngoài họ F. Dòng T5 của `docs/LO-TRINH.md` và các dòng luật cũ chờ BƯỚC riêng của chúng; T5 "không đạt" chỉ ghi `docs/STATE.md` và `docs/HANDOFF.md`.
+
+
+### Lát 1 (BƯỚC 317) — tệp và việc
+Mô-đun `soan_ung_vien.py` (hàm thuần: rào, lực, băm, dựng phiếu, kiểm sổ họ; nhập `vong_hoc_gia` CHỈ `de_xuat`, `thong_ke_null`, `cat_den_phien`), `tools/soan_ung_vien.py` (chạy tay, CHỈ ĐỌC cache, ghi đúng một tệp `docs/ho-de-xuat.json` khi có `--ghi`), `tests/test_soan_ung_vien.py`, sửa gác G2 ở `tests/test_vong_hoc_thi_truong_gia.py` (thêm hai tệp vào `DUOC_NHAP` và một gác AST hẹp: không nhập `chay_vong`, `nang_cap`, `khai_ung_vien` của `vong_hoc_gia` và không nhập `thi_truong_gia` trực tiếp). Chín đột biến, lặp tới khi MỌI phát đỏ: c gõ 0,89 (nguyên văn lỗi thật) · bỏ ×100 của σ · p 0,05 → 0,5 · `≤` → `<` · K′ = K · bỏ cắt `MOC_DA_NHIN` · băm thiếu một khoá · loại phiếu bị bác khỏi sổ họ · nhập `chay_vong` trong `soan_ung_vien.py`.
+
+
+### Sổ tay NotebookLM
+BƯỚC 317 chạm file luật (`docs/TIEU-CHI-DOC-TRUOC.md`) nên hỏi THẬT: mục `BƯỚC 317` của `docs/soat-notebooklm.json` ghi `cau_hoi` nguyên văn, kết quả và cách tự kiểm; mục `ĐO 40` là bản sao của nó (gác `tests/test_soat_notebooklm.py` đòi một dòng khoá cho mỗi ĐO). Câu hỏi nhắm vào CHÍNH thay đổi này (dùng điểm tính lại chỉ để đo trần; loại spec khi rào hoà vốn ở chi phí cận dưới vượt trần đo trong mẫu); câu của đặc tả mục 10 về cách T5 đếm một tháng không phiếu được GIỮ ở `docs/STATE.md` cho BƯỚC chạm `docs/LO-TRINH.md` sau này. ĐO này không nêu kết quả của câu hỏi ấy.
+
+
+### Khác đặc tả (hai chỗ, văn bản này thắng)
+1. Hệ số lực ở K′ = 13: đặc tả 3,732; lệnh ở mục *Đọc lại lúc ký* cho **3,733**. Văn bản này đọc 3,733 (dữ liệu: lệnh chạy lúc ký).
+2. Đặc tả mục 7 viết "file luật chạm: 0"; điều ấy được thay bằng quyết định (6) ở mục *Gốc và quyết định*: BƯỚC 317 chạm `docs/TIEU-CHI-DOC-TRUOC.md` (chỉ mục này) và hỏi sổ tay thật.
+
+
+### Lượt chạy
+MỘT lần, bằng `tools/soan_ung_vien.py --ghi` trên commit mã đã được đẩy lên GitHub, sau commit ký này. Toàn bộ đầu ra vào `chay_chinh_thuc.log` ngoài repo. Kết quả ghi vào `docs/STATE.md` (ba khối *Đã khai · Báo kèm · Sau khi nhìn*, mở bằng `**Kết quả ĐO 40:**`, kèm `**Khai ở commit:**` và `**Chạy trên origin/main:**` theo BƯỚC 299; nếu commit ký chưa là tổ tiên của `origin/main` lúc chạy thì khai `**Khai trước bằng:** commit cục bộ — vì <lý do>` và gắn nhãn bằng chứng yếu) và `docs/ho-de-xuat.json`; không viết lại tiêu chí. Lượt đầu in số rồi nổ nửa chừng thì KHÔNG chạy lại cho tới khi leader quyết; số đã in là số của lượt ấy.
