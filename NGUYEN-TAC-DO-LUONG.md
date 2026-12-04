@@ -215,10 +215,17 @@ con số được diễn giải thành kết luận.
 >
 > ⚠️ **Vế "không tìm thấy ở đâu" HẾT ĐÚNG — đo lại 14/10/2026 (BƯỚC 190, lỗi 177).**
 > Bản báo cáo vẫn còn, NGOÀI repo, trong thư mục làm việc của Antigravity:
-> `~/.gemini/antigravity/brain/94db5080-33a8-473d-9aa7-24e6bc20d5a5/20loop_custom71_18m_optimization_report.md`
+> `~/.gemini/antigravity/brain/94db5080-33a8-473d-9aa7-24e6bc20d5a5/20loop_custom71_18m_optimization_report.md` <!-- duong-da-chet: thư mục brain/94db5080-… của Antigravity bị gỡ ngày 03/12/2026 bởi thứ nằm ngoài repo (BƯỚC 315, STATE Phát hiện 9); dòng này giữ làm sử liệu của lỗi 177 -->
 > (3.912 byte, ghi 12/08/2026 23:35, có `+636.11%` và ngưỡng `50.0`). Lượt soát
 > 18/09 chỉ tìm trong cây repo nên không thấy. Vế *git chưa bao giờ theo dõi
 > `brain/`* vẫn đúng. Câu cũ giữ nguyên làm sử liệu.
+>
+> ⚠️ **SAI MỘT PHẦN từ 03/12/2026 (BƯỚC 315 phát hiện; ghi ở BƯỚC 318, 04/12/2026) — chỉ nơi này, không đổi luật hay số đo nào.**
+> Câu *"Bản báo cáo vẫn còn, NGOÀI repo"* đúng lúc đo (14/10/2026) và KHÔNG còn đúng: thư mục
+> `brain/94db5080-…` của Antigravity không còn ở máy (`ls` ra không có; `find ~/.gemini -iname '20loop_custom71*'` rỗng, đo 03/12/2026).
+> Các số của báo cáo (3.912 byte, `+636.11%`, ngưỡng `50.0`) nay KHÔNG KIỂM ĐƯỢC từ máy này; số `+636,11%` vẫn được ghi ở
+> mục *Lần thứ tư* ngay dưới, nơi tài liệu này nêu nó tái lập được từ `paper_custom20loop_18m_loop_11.db` (không đổi). Hai câu cũ giữ nguyên
+> làm sử liệu; dòng đường dẫn mang cửa thoát `duong-da-chet` của `tools/kiem_duong_ngoai_repo.py`.
 >
 > Giữ nguyên hai câu vì chúng là **sử liệu** của sự cố 12/08/2026. Thêm dấu
 > vì một câu ở thì hiện tại về một thư mục đã mất thì mời người đọc đi tìm
