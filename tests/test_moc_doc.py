@@ -379,7 +379,10 @@ def test_phan_quyet_la_DUONG_DUY_NHAT_toi_so_cap_cua_vong_xac_nhan():
 #: `de_xuat` xếp 11 spec trên cửa sổ ĐÃ NHÌN ("KHÔNG chạy `so_cap`: không có phán ở dữ liệu đã nhìn") và
 #: `kiem_tien_ve_truoc` đo ΔIC thực hiện sau nâng cấp. Cả hai gọi `ma_tran_cap` không cắt `MOC_DOC` có chủ ý; chúng
 #: không đi tới `so_cap` (gác G6 ở `tests/test_vong_hoc_thi_truong_gia.py`) và không có `trang_thai` nào.
-MA_TRAN_CAP_KHONG_PHAN = {("vong_hoc_gia.py", "de_xuat"), ("vong_hoc_gia.py", "kiem_tien_ve_truoc")}
+#: BƯỚC 317 (C3 Lát 1, ĐO 40): `soan_ung_vien.sigma_null_cac_cua_so` là chỗ thứ ba — đo σ_null của Δ ở từng cửa sổ 252
+#: phiên (nó TRUYỀN `phien_toi_da=MOC_DOC` của `cham_bong`, không gõ số), không `so_cap`, không `trang_thai`, không phán.
+MA_TRAN_CAP_KHONG_PHAN = {("vong_hoc_gia.py", "de_xuat"), ("vong_hoc_gia.py", "kiem_tien_ve_truoc"),
+                          ("soan_ung_vien.py", "sigma_null_cac_cua_so")}
 
 
 def test_ma_tran_cap_chi_goi_voi_phien_toi_da_bang_MOC_DOC_ngoai_vong_sang_cu():

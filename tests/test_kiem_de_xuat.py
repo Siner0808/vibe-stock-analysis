@@ -493,7 +493,9 @@ def test_G2_khong_module_nao_nhap_kiem_de_xuat_tru_cong_cu_dong_lenh_va_test_nay
         nhap, _ = _nhap_va_goi(p.read_text(encoding="utf-8"))
         if "kiem_de_xuat" in nhap:
             ra.add(rel.as_posix())
-    assert ra == {"tools/kiem_phieu_de_xuat.py", "tests/test_kiem_de_xuat.py"}, sorted(ra)
+    # BƯỚC 317 (ĐO 40, B5): máy soạn ứng viên IN kết quả bảng kiểm lên phiếu (chỉ in, không loại): thêm nó có chủ đích
+    assert ra == {"tools/kiem_phieu_de_xuat.py", "tests/test_kiem_de_xuat.py", "tools/soan_ung_vien.py",
+                  "tests/test_soan_ung_vien.py"}, sorted(ra)
     for ten in ["cham_bong.py", "cham_xac_nhan.py", "vong_hoc_gia.py", "master_agent.py", "run_daily.py",
                 "sheets_store.py", *[p.name for p in GOC.glob("paper_*.py")]]:
         assert ten not in ra, ten
