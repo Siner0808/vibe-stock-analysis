@@ -30,6 +30,19 @@
 
 ---
 
+## Các câu ký đã hết đúng theo thời gian — chỉ dấu ngày, văn bản ký KHÔNG đổi (BƯỚC 318, 04/12/2026)
+
+Thân mục ĐO 37 và ĐO 38 là **BẢN GHI BẤT BIẾN của lượt chạy**: băm sha256 của thân mục nằm ở `git.sha_do` của `docs/thi-truong-gia-ket-qua.json` và `docs/thi-truong-gia-ket-qua-do38.json`; thêm một chữ vào thân thì băm ấy không còn khớp chữ đã chạy (ĐO 37 còn có gác sống: `tests/test_chay_chinh_thuc_thi_truong_gia.py::test_ban_ghi_that_sha_do_la_bam_cua_than_DO37_o_cay_nen_khong_ai_sua_tieu_chi_sau_khi_ky`). Nên hai câu của ĐO 38 dưới đây được đánh dấu Ở ĐÂY, không tại chỗ; bảy câu của ĐO 39 được đánh dấu tại chỗ (ĐO 39 không có băm thân trong bản ghi nào).
+
+| Câu ký (trích nguyên văn) | Ở đâu | Hết đúng vì | Đối chiếu |
+|---|---|---|---|
+| *"ĐO này KHÔNG chạy gì."* (cuối đoạn *"Tiêu chí v1.0 T6 …"*) | thân ĐO 38, mục *Câu hỏi* | đúng lúc ký (26/11/2026); từ 27/11/2026 (BƯỚC 304) ĐO 38 ĐÃ chạy, bốn dòng hạt 6 · 7 · 9 · 8, mỗi dòng MỘT lần | `grep -n "KẾT CỤC: DAT" docs/STATE.md` (BƯỚC 304, mục A) |
+| *"(ước lượng, chưa đo)"* của P3 (hàng **P** của bảng) | thân ĐO 38, bảng tiêu chí | đúng lúc ký; P3 đã ĐO ở lượt chạy BƯỚC 304 và ĐẠT ngưỡng ≥ 90 đã ký | `grep -n 'P3 \*\*100\*\*' docs/STATE.md` (BƯỚC 304, M5) |
+
+Văn bản ký của ĐO 37 và ĐO 38 giữ nguyên từng byte (`git diff origin/main -- docs/TIEU-CHI-DOC-TRUOC.md` không chạm dòng nào của hai mục).
+
+---
+
 ## Đính chính trước tiên: "~2,5 giờ mỗi lượt" là con số CHƯA AI ĐO
 
 Ngày 08/09/2026 tôi nhắc con số ấy nhiều lần như một sự thật. Đo lại:
@@ -5335,6 +5348,8 @@ MỘT lần cho mỗi dòng hạt, bằng ĐÚNG các lệnh ở trên (6, 7, 9 
 
 **Dụng cụ:** `tools/mo_ta_dow_hai_chi_so.py` (Lát 3), mô-đun `dow_hai_chi_so.py` (Lát 2), `chuoi_chi_so.py` (Lát 1) — CHƯA tồn tại lúc ký. **Không có dụng cụ vì:** phép đo này chạy ở Lát 3 sau khi Lát 1 (dữ liệu sạch và chế độ chỉ số của phần 1) và Lát 2 (hàm ghép) đã vào `main`; mục này ký TRƯỚC để tiêu chí không thể sửa sau khi thấy số, nên ở thời điểm ký chưa có dòng mã nào của phần 2.
 
+⚠️ **HẾT ĐÚNG 04/12/2026 (BƯỚC 318, soát định kỳ 20, `docs/STATE.md` BƯỚC 315 Phát hiện 1; văn bản ký giữ nguyên):** câu *"CHƯA tồn tại lúc ký"* chỉ đúng lúc ký (27/11/2026); ba dụng cụ nay đều có ở `main` (`ls tools/mo_ta_dow_hai_chi_so.py dow_hai_chi_so.py chuoi_chi_so.py` ra đủ ba tệp ngày 04/12/2026).
+
 
 ### Câu hỏi
 Hai chuỗi chỉ số VN30 và VNMidcap có cùng đảo chiều cấp swing trong một khoảng ngắn hay không, và nếu có thì lệch nhau bao nhiêu phiên? Đây là phép đo MÔ TẢ: nó đếm và liệt kê, nó không phán đúng–sai, không so với lợi nhuận. Nó là nền cho ô trạng thái "xác nhận / không xác nhận / đang chờ" của Lát 4. Ô ấy **không phải tín hiệu**, không phải bộ lọc vào lệnh, không vào điểm, kế hoạch hay lệnh ảo.
@@ -5375,6 +5390,7 @@ Một ô MÔ TẢ. Không là tín hiệu, bộ lọc, vùng kế hoạch, thàn
 - **Lật (flip).** Với mỗi chuỗi chạy phần 1; một lật = một `SuKienPha` cấp **swing**, loại `CHOCH` (thiên hướng swing đổi chiều; `chieu ∈ {tang, giam}`), mang `ngay_biet = ngay_xay_ra` (đóng cửa phá mốc là biết ngay) và `chi_so_biet`. `KHOI_DAU` KHÔNG là lật. Các lật của MỘT chuỗi luân phiên chiều. Nhãn trên ô: "đảo chiều swing (xấp xỉ)", không "xu hướng chính".
 - **Ghép đoạn** `ghep_cap(lat_a, lat_b, w)` (hàm THUẦN; đoạn `Doan` mang `lead`, `chieu`, `k_mo`/`ngay_mo`, `ket_qua ∈ {xac_nhan, khong_xac_nhan, dang_cho}`, `k_ket`/`ngay_ket`, `tre = k_ket − k_mo`, `ly_do`). Quét từng hàng `k` của bảng đã căn; ở mỗi `k`, theo ĐÚNG thứ tự: (1) đoạn đang mở có `k − k_mo > w` → `khong_xac_nhan`, `ly_do = het_han`; (2) chuỗi `lead` lật lại (ngược chiều đoạn) → đoạn đóng `khong_xac_nhan`, `ly_do = lead_dao_chieu`; (3) chuỗi kia lật NGƯỢC chiều đoạn → đóng `khong_xac_nhan`, `ly_do = ben_kia_nguoc`; (4) chuỗi kia lật CÙNG chiều (và `k − k_mo ≤ w`) → `xac_nhan`, `ngay_ket` = ngày MUỘN hơn trong hai ngày phá = hôm nay (= `confirmed_ts`), `tre = k − k_mo`; (5) mỗi lật CHƯA dùng ở bước 1–4: nếu không có đoạn mở và lật CHƯA dùng gần nhất của chuỗi kia cùng chiều nằm trong `w` hàng → `xac_nhan` ngay (lead = chuỗi kia), nếu không → mở đoạn `dang_cho` (lead = chuỗi vừa lật); hai chuỗi lật cùng chiều cùng ngày → chuỗi A mở, chuỗi B xác nhận ở bước 4 cùng hàng, `tre = 0`, `lead` ghi `dong_thoi`. Mỗi lật dùng tối đa MỘT đoạn. Đối xứng: đổi A↔B ra cùng trạng thái, chỉ `lead` đổi nhãn.
 - **Trạng thái cặp tại hàng `t`:** lấy ĐOẠN MỚI NHẤT có `k_mo ≤ t`; một đoạn mà `k_ket > t` đọc như `dang_cho`; `chua_du` khi chưa có lật nào ở cả hai chuỗi (hay một chuỗi chưa đọc được). Bốn giá trị: `xac_nhan` · `khong_xac_nhan` · `dang_cho` · `chua_du`. `xac_nhan` và `khong_xac_nhan` GIỮ tới khi một lật mới mở đoạn kế (không hết hạn tự động).
+- ⚠️ **HẾT ĐÚNG 04/12/2026 (BƯỚC 318, soát định kỳ 20, `docs/STATE.md` BƯỚC 315 Phát hiện 1; văn bản ký giữ nguyên):** *"lấy ĐOẠN MỚI NHẤT có `k_mo ≤ t`"* đã bị THAY bởi S4 của khối `### SỬA ĐO 39` ở cuối mục này (BƯỚC 310, 01/12/2026): lấy đoạn được TẠO sau cùng (`k_tao ≤ t`). Khối ấy nói *"Khi chữ ở khối này khác chữ ở trên, khối này thắng"*.
 - **Không vẽ lại:** trạng thái tại `t` chỉ dùng lật có `chi_so_biet ≤ t` và đếm hàng tới `t`; hết hạn là hàm của số hàng, không của đồng hồ. Gác chính: với MỌI `t`, cắt cả hai bảng ở `t`, chạy lại phần 1 RỒI `ghep_cap`, phải ra đúng trạng thái như chạy đủ rồi đọc tại `t`, không dung sai. Đây là phép thử của HÀM, không chứng minh nguồn không sửa số cũ.
 - **Ví dụ làm tay** (chuỗi tổng hợp, `w = 3`, 16 hàng `p1…p16`, lật A↓p2 · B↓p4 · A↑p7 · B↑p12 · B↓p14 · A↓p15; bản tham chiếu viết nháp ngoài repo khớp): E1 xác nhận ở p4 (`tre` 2, lead A); E2 mở p7 và hết hạn ở p11 (`het_han`); E3 mở p12 (lật A↑ ở p7 đã cũ 5 hàng > 3 nên KHÔNG tính) và đóng `lead_dao_chieu` ở p14; E4 mở p14, xác nhận p15 (`tre` 1, lead B). Cùng chuỗi lật với `w = None`: E2 xác nhận ở p12 (`tre` 5, lead A), E3 không mở; E1 và E4 như trên. Bài học viết vào test: một ô của lưới `w` đổi số đoạn và nhãn, nên MỌI ô phải báo.
 
@@ -5392,6 +5408,8 @@ Mô tả thuần: **không lợi nhuận, không so với lệnh ảo, không h�
 | M5 | M1–M3 cho cặp **VN30–VN100**; cùng ATR, `w`, cửa sổ | nếu M2/M3 hai cặp na ná nhau thì ô VN30–VNMidcap chưa cho thêm gì hơn cặp gần như trùng | rằng VNMidcap "có thông tin"; chênh lệch có thể chỉ là nhiễu của rổ nhỏ |
 
 **Ngày hiệu lực kỳ rà soát rổ (M4).** Nguồn: HOSE, *Ground Rules for Management of the HOSE-Index Series* v4.0: thay đổi hiệu lực thứ Hai đầu tiên của tháng 2 · 5 · 8 · 11; đổi thành phần chỉ ở kỳ tháng 2 và tháng 8 (số 2026 đọc lại ở mục *Đọc lại lúc ký*). **Bản v4.0 hiệu lực từ 03/2025 và các bản cũ chưa được đọc**, nên **mọi ngày trước 03/2025 phải lấy từ thông báo của HOSE, từng ngày một kèm đường dẫn, lưu ở `docs/ngay-ra-soat-ro-hose.json`**; ngày nào không tìm được thì M4 BỎ phần mẫu đó và nói. Thay đổi NGOÀI kỳ (ví dụ DGC rời VN30 ngày 13/05/2026) ghi riêng, không tính vào lịch. Bản PDF đã đọc là bản dịch lẫn chú thích của người soát: đối chiếu với bản chính thức lúc Lát 3 (không phải lúc ký).
+
+⚠️ **HẾT ĐÚNG 04/12/2026 (BƯỚC 318, soát định kỳ 20, `docs/STATE.md` BƯỚC 315 Phát hiện 1; văn bản ký giữ nguyên):** câu *"mọi ngày trước 03/2025 phải lấy từ thông báo của HOSE, từng ngày một kèm đường dẫn"* đã bị THAY bởi S1 của khối `### SỬA ĐO 39` (BƯỚC 310, 01/12/2026; người dùng chọn phương án (a) 28/11/2026): ngày lấy từ bài báo đưa tin KẾT QUẢ của từng kỳ, M4 mang nhãn "nguồn thứ cấp", và thứ M4 đọc là `docs/ngay-ra-soat-ro-hose.json`. Khối ấy thắng.
 
 **Cỡ mẫu (nói thẳng) và quy tắc đọc ký trước.** ƯỚC LƯỢNG, chưa đo: kỳ vọng khoảng **3** đảo chiều chính trong 9,24 năm mỗi chuỗi (`0,287` mỗi năm × 9,24 = `2,65`; số tác giả repo ngoài tự báo, áp lên Việt Nam chưa kiểm). Định nghĩa lật ở đây (CHoCH swing, k = 4) LỎNG hơn luật của repo ấy nên số thật có thể lớn hơn; **cố ý KHÔNG chạy phần 1 trên hai chuỗi để đếm** (làm vậy là nhìn số mô tả trước khi ký ĐO). Với n lật như thế: 3/3 đoạn xác nhận vẫn tương hợp với xác suất xác nhận thật từ **0,292** tới 1 (khoảng Clopper–Pearson hai phía 95%, cận dưới = 0,025^(1/n); n = 5 → 0,478; n = 10 → 0,692; số đọc lại ở mục *Đọc lại lúc ký*). **Quy tắc đọc, ký trước:**
 - n lật < 5 mỗi chuỗi → chỉ LIỆT KÊ từng sự kiện, không tỷ lệ, không trung vị.
@@ -5428,6 +5446,7 @@ Cách đọc nhãn: mục *Nhãn của con số* ở phần mở đầu tệp. �
 5. **Ngày hiệu lực kỳ rà soát trước 03/2025** chưa đọc thông báo HOSE gốc; các ngày 02/02, 04/05, 03/08, 02/11/2026 là phép TÍNH theo luật v4.0 (chỉ 03/08 có bài báo khớp theo đặc tả; 04/05 và 02/11 chưa đối chiếu thông báo). Việc ấy ở Lát 3.
 6. **Chưa đo** thời gian mở app với hai lượt kéo mạng thêm (ƯỚC LƯỢNG vài giây, Lát 4 đo bằng lệnh); chưa đo cỡ dòng mã thật (cỡ ở mục *Các lát* là ước lượng); chưa kiểm ba nguồn công khai còn chạy sau 22/11 (endpoint riêng của công ty chứng khoán, không điều khoản công bố).
 7. **Điều đặc tả chưa nêu, thấy ở BƯỚC này (27/11/2026): cột `high`/`low`.** `cau_truc_gia.chuan_bi_nen` BẮT BUỘC các cột `time · high · low · close` (thiếu thì `ValueError`), và ATR14 dùng `high − low`; nhưng bảng ba CSV thô của báo cáo dữ liệu chỉ lưu `time · close · volume` (dụng cụ của báo cáo bỏ `open · high · low`). Đã kiểm MỘT phần: VNDirect trả `high`, `low` thật của VN30 và VNMID trên 37 phiên gần nhất (xem *Đã thấy trước khi ký*). **CHƯA kiểm** cho toàn 2.307 hàng (`high == low` ở phiên cũ, hay `high`/`low` bị điền bằng `close`, làm ATR sai hay bằng 0) và chưa kiểm cho iBoard/VPS. Lát 1 PHẢI đọc `high`/`low` thật, kiểm hình dạng (`low ≤ close ≤ high`, tỷ lệ phiên `high == low`) và nói thẳng nếu chuỗi cũ thiếu; nếu VNDirect cũ thiếu `high`/`low` thì ĐO 39 dừng và hỏi người dùng (không điền bằng `close`).
+   ⚠️ **HẾT ĐÚNG 04/12/2026 (BƯỚC 318, soát định kỳ 20, `docs/STATE.md` BƯỚC 315 Phát hiện 1; văn bản ký giữ nguyên):** câu *"CHƯA kiểm cho toàn 2.307 hàng"* hết đúng từ BƯỚC 307 (28/11/2026): VNDirect cho `high`/`low` THẬT trên cả cửa sổ của ba chuỗi (cửa sổ khi đó 2.311 hàng, 0 hàng `h == l == c`, 0 hàng `h < l`; `grep -n "trên cả 2.311 hàng" docs/STATE.md`).
 8. **Mức duyệt của chi tiết:** người dùng duyệt đặc tả ở mức tổng (23/11 *"đồng ý"* và 25/11 *"duyệt"* cho năm khuyến nghị); các tham số chi tiết (±3 phiên là nền ngẫu nhiên của M4, quy tắc cỡ mẫu, năm ô `w`, bảng ghép đoạn) do đặc tả viết và leader chuyển, người dùng không đọc từng ô. Nên nhãn `(người dùng)` ở phần KÝ là nhãn của HƯỚNG và của năm đại lượng, không bảo đảm người dùng đã đọc từng ngưỡng; đây là chỗ để leader hay người dùng chỉnh TRƯỚC Lát 1 nếu muốn.
 9. **Không xét:** hai chuỗi ngành, UPCoM, HNX (báo cáo dữ liệu thấy tương quan thấp hơn nhưng chưa là "thông tin hơn"); phần thay CHoCH bằng nhãn thủy triều (khuyến nghị 1, lựa chọn (b)); bán khống; hồi quy trạng thái lên lợi suất (cấm).
 
@@ -5440,6 +5459,8 @@ Cách đọc nhãn: mục *Nhãn của con số* ở phần mở đầu tệp. �
 | **2** | `dow_hai_chi_so.py`: `ghep_cap`, `trang_thai_cap_tai`, hiển thị; chưa dữ liệu thật; bảng ví dụ làm tay từng hàng; đối xứng A↔B; một-đối-một; bất biến khi cắt trên chuỗi dựng tay ĐI QUA phần 1; gác nhập và lời | `dow_hai_chi_so.py`, `tests/test_dow_hai_chi_so.py`, `tests/test_dow_hai_chi_so_buc_tuong.py` | cả hai gác xanh; ví dụ làm tay xanh; ƯỚC LƯỢNG 250 dòng mã + 500 dòng test |
 | **3** | Dụng cụ đo + MỘT lượt chạy dưới văn bản này | `tools/mo_ta_dow_hai_chi_so.py`, `docs/ngay-ra-soat-ro-hose.json`, `docs/do39-ket-qua.json`, `tests/test_mo_ta_dow_hai_chi_so.py` | đối chứng (i)–(vi) xanh; bảng khớp JSON; kết quả ghi `docs/STATE.md` theo ba khối của BƯỚC 299 (`**Kết quả ĐO 39:**`); dụng cụ không nhập `do_dow_cau_truc`; ƯỚC LƯỢNG 300 dòng mã + 400 test |
 | **4** | Ô trên app (khối `DOW2-…`), chân khối khớp JSON và nêu "ĐO 39" | `app.py`, `tests/test_dow_hai_chi_so_app.py` | bốn nhãn × màu; "Không đọc được" khi mất chuỗi; chụp `http://localhost:8511/` ở ba tình huống; thời gian mở lần đầu đo bằng lệnh; ƯỚC LƯỢNG 120 dòng + 250 test |
+
+⚠️ **HẾT ĐÚNG 04/12/2026 (BƯỚC 318, soát định kỳ 20, `docs/STATE.md` BƯỚC 315 Phát hiện 1; văn bản ký giữ nguyên):** ở hàng **3** của bảng trên, *"ƯỚC LƯỢNG 300 dòng mã + 400 test"* chỉ là ước lượng lúc ký và đã sai; đo 04/12/2026: `tools/mo_ta_dow_hai_chi_so.py` có 829 dòng không rỗng và không phải chú thích (`grep -cvE "^\s*(#.*)?$" tools/mo_ta_dow_hai_chi_so.py`), `tests/test_mo_ta_dow_hai_chi_so.py` có 220 test (`./.venv/Scripts/python.exe -X utf8 -m pytest tests/test_mo_ta_dow_hai_chi_so.py --collect-only -q` → `220 tests collected`).
 
 Thứ tự đặt Lát 3 TRƯỚC Lát 4 (ngược phần 1) vì chân khối của ô phải mang con số của ĐO 39. Mỗi lát tự khai phần luật của nó; chỉ Lát 0 chạm tệp luật (`docs/TIEU-CHI-DOC-TRUOC.md`, `docs/LO-TRINH.md`). Lát 1 chạm `cau_truc_gia.py` nhưng không đổi hành vi cổ phiếu; `pha_wyckoff.py` và `muc_fibonacci.py` không đổi. Việc này **không làm chậm** các mốc sản phẩm A/B/C đang chờ ở `docs/LO-TRINH.md` (đặc tả mục 7 câu 3): nó là hàng B7, ngoài lịch 30/11/2026 của giai đoạn B.
 
@@ -5471,6 +5492,8 @@ MỘT lần, bằng dụng cụ của Lát 3, trên cây làm việc bằng `ori
 **Đã thấy:** chỉ DỮ LIỆU của tệp ngày đổi rổ (ngày, nguồn, số dòng theo nguồn; mục *Số của tệp và ngày đổi rổ*) và số của dữ liệu đã nêu ở *Đã thấy trước khi ký*. KHÔNG có số đo nào của chuỗi chỉ số (mục *Chưa ai thấy số đo nào*).
 
 **Chưa đọc gì:** số chính của ĐO 39. Chưa ai thấy một lật, một đoạn, một trạng thái hay một độ trễ nào của VN30, VNMidcap hay VN100: phần 1 (`cau_truc_gia`) chưa từng chạy trên ba chuỗi ấy; `ghep_cap` và dụng cụ chỉ chạy trên bảng TỔNG HỢP và chuỗi dựng tay; BƯỚC 309 không đọc một nến thật. Kiểm bằng lệnh ở mục *Chưa ai thấy số đo nào*.
+
+⚠️ **HẾT ĐÚNG 04/12/2026 (BƯỚC 318, soát định kỳ 20, `docs/STATE.md` BƯỚC 315 Phát hiện 1; văn bản ký giữ nguyên):** câu *"Chưa đọc gì: số chính của ĐO 39"* hết đúng từ BƯỚC 311 (02/12/2026): lượt chạy chính thức duy nhất `--chinh-thuc` đã đọc số chính; bản ghi `docs/do39-ket-qua.json` (commit `7ca2fd98432682970e3dcf8b8d60c9036f656a62`), kết quả ở `docs/STATE.md` mục `**Kết quả ĐO 39:**`.
 
 **Commit tới origin/main:** `6354a2e512e40cc7945e295edec1a2125a4b85d7` (BƯỚC 306, ngày 27/11/2026: commit KÝ ĐO 39, đã tới `origin/main`; kiểm: `git merge-base --is-ancestor 6354a2e512e40cc7945e295edec1a2125a4b85d7 origin/main` mã thoát 0). Khối này tới `origin/main` TRƯỚC lượt chạy: cửa của dụng cụ (điều 3 và điều 4a) đòi thân ĐO 39 ở `origin/main` nêu lệnh chính thức và bằng thân ở cây làm việc.
 
@@ -5521,6 +5544,8 @@ Chỉ đọc cửa, không chạy gì: `./.venv/Scripts/python.exe -X utf8 tools
 - Lệnh tái lập (đọc lại 01/12/2026, trên `origin/main` @ `e72d093900258a995d1ced4c454fbdf1623962a2`): `./.venv/Scripts/python.exe -X utf8 -c "import json,collections; d=json.load(open('docs/ngay-ra-soat-ro-hose.json',encoding='utf-8'))['ky']; print(len(d), collections.Counter((e['loai'],e['nguon_loai']) for e in d))"` cho ra 39 dòng; `dinh_ky`·`thu_cap` 35, `dinh_ky`·`khong_tim_duoc` 3, `ngoai_ky`·`thu_cap` 1 (trước khi ba dòng đổi sang `thu_cap_du_bao`).
 
 **Chưa ai thấy số đo nào.** Kiểm bằng lệnh (01/12/2026, trên `origin/main` @ `e72d093900258a995d1ced4c454fbdf1623962a2`): `git grep -n "Kết quả ĐO 39" origin/main -- docs/STATE.md docs/HANDOFF.md` → **0 dòng**; `git ls-tree origin/main -- docs/do39-ket-qua.json` → **rỗng** (tệp kết quả chưa có). Các điều trên được chọn theo hình học của hàm và theo bảng tay, không theo một con số nào của chuỗi thật. Nếu một điều bị phát hiện sai SAU khi lượt chạy xong, chỗ sửa là một mục mới nói rõ nó viết SAU khi thấy số (số chính đã đọc thì chỉ có một ĐO mới), không phải sửa khối này.
+
+⚠️ **HẾT ĐÚNG 04/12/2026 (BƯỚC 318, soát định kỳ 20, `docs/STATE.md` BƯỚC 315 Phát hiện 1; văn bản ký giữ nguyên):** câu *"Chưa ai thấy số đo nào"* hết đúng từ BƯỚC 311 (02/12/2026): hai lệnh kiểm ở trên nay cho kết quả KHÁC (`git grep -n "Kết quả ĐO 39" origin/main -- docs/STATE.md docs/HANDOFF.md` có dòng; `git ls-tree origin/main -- docs/do39-ket-qua.json` có blob, đo 04/12/2026).
 
 
 ## ĐO 40 — C3 LÁT 1, MÁY SOẠN ỨNG VIÊN: trần IC của năm điểm thành phần ở h = 21 (điểm TÍNH LẠI), rào hoà vốn ở chi phí HIỆN TẠI, lực phát hiện ở K′ = 13 và hai cổng khả thi · lực loại phiếu trên họ F (11 spec `trong_so`); KÝ bảng M1–M8 và cách đọc TRƯỚC KHI dụng cụ tồn tại; một lượt chạy tay duy nhất (khai 03/12/2026)

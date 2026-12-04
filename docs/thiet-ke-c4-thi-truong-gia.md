@@ -708,3 +708,5 @@ Hai hàng còn lại của cùng bản ghi, cùng nhãn: Z (`doi_cho_trend_sr`) 
 4. p̂ = 0,2631 thấp hơn 3/11 = 0,2727 gần một điểm phần trăm (≈ 3 SE); chiều ra cho thấy bản sửa không thiên về dễ đạt: ngưỡng 307 thấp hơn 317 của ĐO 37.
 
 **Điều CHƯA làm.** Chưa ký ĐO 38 (BƯỚC 303: sổ tay thật, TIEU-CHI-DOC-TRUOC, đổi dòng `max(ĐO) == 37` của `tests/test_chay_chinh_thuc_thi_truong_gia.py`, tổng quát hoá cửa, M2 ở mã); chưa chạy dòng 6–9 (BƯỚC 304); M1/M2 chưa có số ở dòng 9. Mọi con số 9001 ở 21.6–21.7 vẫn là số THỬ và KHÔNG được dùng thay các số trên.
+
+⚠️ **HẾT ĐÚNG 27/11/2026 (BƯỚC 304; ghi dấu 04/12/2026, BƯỚC 318, `docs/STATE.md` BƯỚC 315 Phát hiện 2; câu trên giữ nguyên):** *"Chưa ký ĐO 38"*, *"chưa chạy dòng 6–9"* và *"M1/M2 chưa có số ở dòng 9"* chỉ đúng lúc viết: ĐO 38 đã ký (BƯỚC 303), dòng 6 · 7 · 9 · 8 đã chạy MỘT lần (BƯỚC 304, `KẾT CỤC: DAT`), M1 · M2 có số ở `docs/STATE.md` BƯỚC 304, mục *Kết quả ĐO 38*. Câu *"Mọi con số 9001 … là số THỬ"* vẫn đúng.
