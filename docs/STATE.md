@@ -30203,3 +30203,63 @@ BƯỚC chạm file luật `docs/LO-TRINH.md` nên HỎI THẬT một lượt (m
 - **KHÔNG nói:** *"T1/T2/T4 sẽ đạt trước v1.0"*; *"`PB-001` là phương án khác đường thật"*; *"giờ ghi trễ 28 phút của #128 là một lỗi của lượt viết"* (nguyên nhân đo được chỉ là giờ chạy của lượt).
 
 **Năm cổng:** chạy ở commit cuối bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_319/nam_cong`, cùng `tools/buoc_cham_luat.py 319`, kết quả ghi ở mô tả PR (để khỏi đổi commit sau cổng).
+
+## BƯỚC 320 — `hau-kiem-loi.yml` CHẠY NGAY SAU MỖI LƯỢT QUÉT THÀNH CÔNG (`workflow_run`), CRON 18:17 GIỮ LÀM DỰ PHÒNG; GÁC `tests/test_hau_kiem_sau_quet.py` (12/12 ĐỘT BIẾN ĐỎ); T2 VẪN GHI TRƯỢT (04/12/2026)
+
+**Mốc:** T2 — sửa GIỜ chạy của hậu kiểm bằng lời (không đổi cách đếm T2, không đổi ngưỡng)
+
+Việc sản phẩm: T2 trượt một lệnh vì giờ chạy (BƯỚC 319 mục C). Không đổi mã Python, ngưỡng, văn bản ký hay file luật; chỉ sửa MỘT workflow, thêm MỘT file test, ghi tài liệu. Vì vậy BƯỚC khai `khong_bat_buoc_vi` ở sổ tay (lý do cụ thể ở mục *Sổ tay*), sau khi `tools/buoc_cham_luat.py 320` xác nhận không chạm file luật.
+
+**Quyết định (ghi rõ AI quyết).**
+- **NGƯỜI DÙNG** (nguyên văn), 04/12/2026, ba câu:
+  1. Việc kế: *"Hậu kiểm chạy ngay sau quét (Recommended)"*. Phương án ấy nói: `hau-kiem-loi` chạy ngay khi một lượt `quet-so-lenh` thành công (sự kiện `workflow_run`, không xếp hàng theo cron), cron 18:17 giữ làm dự phòng, có gác bằng test, không đổi ngưỡng nào.
+  2. Cách đếm T2: *"Giữ luật, T2 ghi trượt (Recommended)"*. Phương án ấy nói: KHÔNG đổi quy tắc đếm sau khi đã thấy số (bất biến 7); #128 là một lần trượt vĩnh viễn; v1.0 nói thẳng T2 chưa đạt, như T5; vẫn sửa giờ chạy, và kết quả SAU khi sửa chỉ báo kèm, không thay lần trượt. (Dòng trạng thái T2 ở `docs/LO-TRINH.md` KHÔNG thuộc BƯỚC này: leader đưa vào một lô sửa file luật sau.)
+  3. Tác vụ Windows: *"Thêm thử lại và ghi log (Recommended)"* — xem mục *D* (đã làm NGOÀI repo, không phải việc của PR này).
+- **LEADER (không phải người dùng), QUYẾT ĐỊNH CỦA LEADER 04/12/2026, theo ủy quyền 22/11/2026, năm câu của vòng hỏi trước khi làm, cả năm "đồng ý":** (1) KHÔNG thêm chốt trong mã cho hạn mức 20 request/ngày — chỉ ghi F1–F4 và điều kiện chạm trần (mục *C*); (2) bắt chước `gui-ban-tin-telegram.yml`: `workflow_run` + `branches: [main]` + cùng `if:` của job; cron, `workflow_dispatch`, `concurrency` giữ nguyên; (3) file test mới, tên workflow đọc từ `quet-so-lenh.yml`, sáu đột biến đỏ TRƯỚC khi sửa workflow và đỏ vì ĐÚNG khẳng định; (4) lỗi 212 chỉ mở nếu thật sự mắc lỗi; (5) thêm một dòng chú thích nói cron là dự phòng.
+- **PHIÊN CON:** viết gác, sửa workflow, đột biến, tài liệu. KHÔNG ghi Sheets, không chạy `run_daily` hay `tools/hau_kiem_loi.py`, không gọi API trả tiền hay mô hình, không `gh workflow run`, không merge, không canh CI.
+
+**Đánh số:** BƯỚC 320; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **212**: `grep -oE "^\| *[0-9]+ " .claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md | tr -d '| ' | sort -n | tail -1` → 211, đọc lại khi ghi). Nhánh `t2/hau-kiem-sau-quet-320` từ `origin/main` @ `0a248ec`, cây làm việc `vibe_wt_320`. Dụng cụ và nhật ký nằm NGOÀI repo: `../vibe_logs_320/`.
+
+### A. Vì sao (BƯỚC 319 mục C, đọc lại)
+
+T2 trượt đúng một lệnh: #128 TCB, dòng `DAT` ghi 30/10 00:28:56 (hạn hết 29/10), do lượt lịch `hau-kiem-loi.yml` (cron `17 11 * * 1-5` UTC = 18:17 ICT) bắt đầu khoảng sáu giờ muộn. Cả năm lệnh đạt cũng được ghi sau nửa đêm ICT (00:03 đến 03:49): lề ngắn. Chạy NGAY SAU lượt quét thành công bỏ phần chờ của cron.
+
+### B. Làm gì
+
+1. `.github/workflows/hau-kiem-loi.yml`: thêm `workflow_run` (`workflows: ["Quét sổ lệnh"]`, `types: [completed]`, `branches: [main]`) và `if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'` ở job; GIỮ cron `17 11 * * 1-5`, `workflow_dispatch`, `concurrency` (`group: hau-kiem-loi`, `cancel-in-progress: false`). Chú thích đầu file nói cron nay là dự phòng và `workflow_run` chỉ kiểm được sau khi vào `main`.
+2. `tests/test_hau_kiem_sau_quet.py`: **7 test**, mỗi test một khẳng định để đột biến đỏ có tên: máy đo còn đo được (`test_workflow_doc_duoc_cau_truc`) · tên workflow đúng (ĐỌC từ `quet-so-lenh.yml` dòng `name:`, không gõ lại) · `types` · `branches` · điều kiện `success` · cron và `workflow_dispatch` còn · `concurrency` riêng. **Đọc VĂN BẢN theo thụt lề, KHÔNG `import yaml`**: PyYAML không nằm trong `requirements.txt`, trên CI một `import yaml` là `ModuleNotFoundError` (ghi chú đầu `tests/test_cua_so_du_lieu_quet.py`); đọc văn bản cũng tránh chuyện PyYAML đọc khoá `on:` thành `True`.
+3. **Đột biến, viết và chạy TRƯỚC khi sửa workflow.** (a) Phát đầu, dựng lại lỗi thật: chạy file test trên workflow CHƯA sửa → **5 đỏ, 2 xanh** (`../vibe_logs_320/baseline_truoc_sua.log`; hai test xanh là cron và `concurrency`, vốn đã đúng). (b) Sau khi sửa: 47 test xanh (`tests/test_hau_kiem_sau_quet.py` + `tests/test_tools_hau_kiem_loi.py`). (c) Bộ **12 đột biến** `../vibe_logs_320/dot_bien_320.py` (kết quả `../vibe_logs_320/dot_bien_320.log`): bỏ cả khối `workflow_run` · gõ sai tên workflow · `types` đổi thành `requested` · bỏ dòng `branches` · `branches` đổi thành `dev` · điều kiện `success` đổi thành `failure` · xoá dòng `if` của job · xoá dòng cron · đổi giờ cron · xoá `workflow_dispatch` · `concurrency` chung nhóm với quét · `cancel-in-progress` đổi thành `true`. Mỗi phát chạy CẢ file, hoàn trả từng byte (`va_an_toan.kiem_hoan_tra`, `kiem_khong_de_rac`), và chỉ tính ĐÚNG khi test dự kiến nằm trong tập đỏ VÀ `test_workflow_doc_duoc_cau_truc` KHÔNG đỏ (để không phải đỏ vì file hỏng cú pháp). Kết quả: **12/12 đỏ đúng khẳng định**. **Một lần sửa gác giữa chừng, nói thẳng:** lượt chạy đầu cho 10/12 vì test máy đo cũng đòi `workflow_run` và `workflow_dispatch` có mặt, nên xoá hai khoá ấy làm đỏ máy đo lẫn gác riêng của chúng (M1 và M10 SỐNG/SAI theo định nghĩa trên); đã thu hẹp máy đo chỉ còn bốn khoá cấp cao và một job rồi chạy lại cả bộ → 12/12.
+4. Giới hạn của gác (không nói quá): nó khoá HÌNH DẠNG file workflow. Nó KHÔNG chứng minh GitHub sẽ kích `workflow_run`: GitHub chỉ đọc `workflow_run` từ nhánh mặc định, nên chỉ kiểm được SAU khi vào `main` (mục *Việc kiểm sau merge*).
+
+### C. Hạn mức Gemini 20 request/ngày/model — sự kiện (đọc mã 04/12/2026, không chạy gì)
+
+Tên tắt: `T` = `tools/hau_kiem_loi.py`, `H` = `hau_kiem_loi.py`. Hạn mức: `docs/HANDOFF.md` :532; "tính riêng từng model": `H` :33–:35.
+- **F1 — không lệnh mới → KHÔNG gọi mô hình.** `T` :161–:165 (`can_viet` trả rỗng cả hai → "không có lệnh nào cần viết", thoát 0 trước khi dựng client ở `T` :211–:223). Cũng không gọi khi chỉ còn lệnh ở nhóm `het` đã hỏng thật ≥ `SO_LAN_TOI_DA` = 2 (`H` :50): `T` :181–:193 chỉ cho vào lại khi `lan_hong_that` < 2, rồi `T` :198–:201 thoát. Một lượt như vậy chỉ tốn cài gói, đọc Sheets, tải giá.
+- **F2 — lệnh đã có dòng `DAT` bị bỏ qua:** `H` :519–:520.
+- **F3 — lệnh hỏng được làm lại ở MỌI lượt.** (a) Lệnh ít hơn 2 dòng, chưa có `DAT` → `can` (`H` :521); ≥ 2 dòng chưa `DAT` (ví dụ #120 PVT, 3 dòng, 0 `DAT`) → `het` và chỉ làm lại khi `lan_hong_that` < 2 (`H` :531–:549, `T` :183–:189): dòng `BI_BAC` mà văn vẫn qua máy kiểm hiện hành không tính là lần hỏng. #120 nay còn được làm lại hay không thì KHÔNG biết (cần đọc tab thật, ngoài phạm vi). (b) Lỗi TẠM (503/504) KHÔNG ghi dòng nào: `T` :265–:266 (`resp is None → continue`), nên lệnh ấy chưa bao giờ chạm trần 2 dòng và được thử lại ở MỌI lượt. Ví dụ thật: lượt `40368535591` (27/10/2026), cả bảy lệnh nhận 503, 0 dòng ghi (STATE, dòng chứa `gh run view 40368535591`). Số lời gọi: tối đa `len(CHUOI_MODEL)` = 2 mỗi lệnh (`T` :63, :240–:264; SDK không thử lại, `SO_LAN_THU` = 1, `T` :69) và tối đa `SO_LENH_MOI_LUOT` = 10 lệnh mỗi lượt (`H` :48, `T` :194): **≤ 10 request trên model chính và ≤ 10 trên model dự phòng mỗi lượt**.
+- **Điều kiện chạm trần:** với 4 lượt một ngày, model chính chạm 20 chỉ khi có ≥ 5 lệnh liên tục hỏng lỗi tạm (4 × 5 = 20; bảy lệnh như 27/10 cho 28). Đó là một ƯỚC LƯỢNG TỪ MÃ, không phải số đo: kích cỡ tồn đọng hiện tại và mức dùng thật trong ngày KHÔNG đọc được từ repo (503 không để lại dòng nào; STATE còn mục *"Chưa kiểm: 503 có tính vào hạn mức 20 request/ngày không"* — **VẪN CHƯA KIỂM**).
+- **Khi chạm trần thì sao:** 429 → `::warning::`, dừng lượt, thoát 0 (`T` :253–:258, `T` :263–:264). Không đỏ, không email, không tốn tiền; ngày sau hạn mức đặt lại. Rủi ro còn lại: các lượt đầu ngày ăn hết hạn mức vào lệnh 503 rồi lượt dự phòng 18:17 gặp 429.
+- **F4 — `concurrency: hau-kiem-loi`, `cancel-in-progress: false`** (`.github/workflows/hau-kiem-loi.yml`, khối `concurrency`; chú thích đầu file nói về nhóm một-lượt-chờ): một lượt chạy, tối đa MỘT lượt chờ; lượt chờ mới THAY lượt chờ cũ, lượt đang chạy không bị huỷ. Các lượt nối đuôi nên không hai lượt cùng ghi tab; lượt chờ bị thay không mất việc vì mỗi lượt xử lý MỌI lệnh còn thiếu.
+- **QUYẾT ĐỊNH CỦA LEADER:** không thêm chốt đếm trong mã (một chốt đếm cần cột hay tab mới vì 503 không để lại dòng). Theo dõi bằng lệnh ở mục dưới.
+
+### Việc kiểm sau merge (leader chạy; PHIÊN CON không chạy được vì `workflow_run` chỉ đọc từ nhánh mặc định)
+
+1. Sau lượt `quet-so-lenh` thành công kế tiếp trên `main`, lượt `hau-kiem-loi` có `event` = `workflow_run` phải xuất hiện: `gh run list --workflow hau-kiem-loi.yml --event workflow_run --limit 5 --json databaseId,event,createdAt,conclusion`.
+2. MỘT tuần sau merge, xem hạn mức: `gh run list --workflow hau-kiem-loi.yml --limit 40 --json databaseId,event,createdAt,conclusion`, rồi với mỗi `databaseId` đọc log và đếm `429`: `gh run view <databaseId> --log | grep -c "429"` (hoặc tìm trong step summary dòng `Hậu kiểm lời: … lời gọi`). Có `429` ở lượt đầu ngày mà lượt 18:17 vẫn viết được lệnh thì không cần chốt; có `429` lặp lại và lệnh chờ lâu thì mở câu hỏi thiết kế (chốt đếm).
+3. Quần thể T2 mới (lệnh đóng từ sau merge) báo KÈM, không thay lần trượt #128.
+
+### D. Tác vụ Windows `VibeStock_BamQuet_1540` — đổi NGOÀI repo (người dùng chọn *"Thêm thử lại và ghi log (Recommended)"*)
+
+Không thuộc diff của PR này; ghi để dấu vết không mất. **Lời khai của leader, phiên con chỉ ĐỌC lại bằng lệnh ở dưới, không sửa:** `../vibe_bam_quet/bam_quet.ps1` nay ghi dòng `BAT DAU` trước, mỗi lần gọi `gh` chờ tối đa 60 giây rồi dừng nó, thử tối đa 3 lần (lý do: 03/12 tác vụ không bấm, `LastTaskResult` 267014; BƯỚC 319 mục B). Bản cũ: `../vibe_bam_quet/bam_quet.ps1.bak-2026-12-04`. **Chạy thử qua đúng tác vụ ngày 04/12/2026 14:16 → kết quả 0.** Phiên con đọc lại 04/12/2026: `tail -n 2 ../vibe_bam_quet/bam_quet.log` → `2026-12-04 14:16:02 BAT DAU THU (khong bam)` và `2026-12-04 14:16:04 THU (khong bam) ma=0 lan=1 Quét sổ lệnh - quet-so-lenh.yml | ID: 333615721 |  | Total runs 215`; `grep -n "BAT DAU\|CHO_MS\|SO_LAN" ../vibe_bam_quet/bam_quet.ps1` → `$CHO_MS = 60000`, vòng `for ($lan = 1; $lan -le $SO_LAN; …)`. Chưa kiểm: lần chạy 15:40 thật kế tiếp (chạy thử là chế độ `THU`, không bấm quét).
+
+### Sổ tay NotebookLM
+
+BƯỚC không đổi luật hay kết luận đo, và (`tools/buoc_cham_luat.py 320`) không chạm file luật: mục `BƯỚC 320` của `docs/soat-notebooklm.json` khai `khong_bat_buoc_vi` (lý do cụ thể ở mục ấy).
+
+### Điều chưa kiểm · giả thuyết bị bác
+
+- **Chưa kiểm:** `workflow_run` có kích hoạt thật không (chỉ sau merge); 503 có tính vào hạn mức 20 request/ngày không; kích cỡ tồn đọng lệnh chưa có `DAT` hiện nay và #120 còn được làm lại không (cần đọc tab `hau_kiem`); lượt `workflow_run` ngay sau quét có thật sự sớm hơn cron bao nhiêu phút (chưa có lượt nào).
+- **Giả thuyết bị bác:** *"gác YAML cần PyYAML để đọc khoá `on:` thành `True`"* — bỏ vì PyYAML không có trên CI; đọc văn bản theo thụt lề đủ và không phụ thuộc gói. **Ước lượng sai:** không có.
+- **KHÔNG nói:** *"T2 đạt"* hay *"sẽ đạt"* (cách đếm KHÔNG đổi, #128 là lần trượt vĩnh viễn); *"hậu kiểm sẽ không bao giờ chạm trần Gemini"* (mục C nêu điều kiện chạm); *"`workflow_run` đã chạy"* (chưa merge).
+
+**Năm cổng:** chạy ở commit cuối bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_320/nam_cong`, cùng `tools/buoc_cham_luat.py 320`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).
