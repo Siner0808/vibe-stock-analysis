@@ -3,6 +3,13 @@
 # bản tin chỉ đọc. Đặc tả: docs/thiet-ke-b1-hau-kiem-loi.md. File này chỉ gọi
 # tools/hau_kiem_loi.py.
 #
+# KÍCH HOẠT (BƯỚC 320): NGAY SAU mỗi lượt "Quét sổ lệnh" kết thúc THÀNH CÔNG (workflow_run,
+# khuôn gui-ban-tin-telegram.yml), cộng cron 18:17 ICT làm DỰ PHÒNG và nút bấm tay. Lý do: cron
+# trễ ~6 giờ (GitHub gộp nhịp) làm dòng `DAT` của lệnh #128 viết trễ 28 phút so với hạn mốc T2
+# (docs/STATE.md BƯỚC 319 mục C). Lượt không có lệnh mới thì KHÔNG gọi model (tools/hau_kiem_loi.py
+# :161-165), nên chạy 2–4 lần mỗi ngày không ăn thêm hạn mức; điều kiện chạm trần ở BƯỚC 320.
+# GitHub chỉ đọc `workflow_run` từ nhánh mặc định: chỉ kiểm được SAU khi vào main.
+#
 # Khoá: secret GEMINI_API_KEY, người dùng tự đặt (BƯỚC 229). Tắt:
 # `gh workflow disable hau-kiem-loi.yml` · bật: `gh workflow enable`.
 #
@@ -19,8 +26,12 @@
 name: Hậu kiểm bằng lời
 
 on:
+  workflow_run:
+    workflows: ["Quét sổ lệnh"]
+    types: [completed]
+    branches: [main]
   schedule:
-    # 11:17 UTC = 18:17 ICT — sau lượt quét cuối và sau ba chuông 16:23–16:53 ICT. LỆCH khỏi
+    # DỰ PHÒNG (BƯỚC 320). 11:17 UTC = 18:17 ICT — sau lượt quét cuối và sau ba chuông 16:23–16:53 ICT. LỆCH khỏi
     # :00 và :30 có chủ đích: hai mốc nghẽn của GitHub (docs/STATE.md BƯỚC 89, 101).
     - cron: '17 11 * * 1-5'
   workflow_dispatch:
@@ -34,6 +45,8 @@ concurrency:
 
 jobs:
   hau-kiem-loi:
+    # Chỉ khi lượt quét xong và THÀNH CÔNG; cron và bấm tay thì luôn chạy.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     # Tat telemetry vnstock (Q11, BUOC 172): chi chan vnai gui ten ham/thoi gian
     # chay len hq.vnstocks.com/analytics; du lieu va kiem hang goi khong doi.
