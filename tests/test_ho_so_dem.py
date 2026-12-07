@@ -19,6 +19,7 @@ VAO_cua_bon_chi_muc_deu_nam_trong_VAN_TAY` suy danh sách đầu vào ra từ
 **chữ ký thật của bốn hàm chỉ mục**, chứ không gõ lại — thêm nguồn thứ
 năm mà quên vân tay thì nó đỏ.
 """
+import copy
 import inspect
 import json
 import sys
@@ -32,32 +33,76 @@ import ho_so  # noqa: E402
 
 
 # ══ 1. Đệm phải ra ĐÚNG thứ bản dựng-từ-đầu ra ═════════════════════════
-def test_DEM_ra_DUNG_thu_ban_DUNG_TU_DAU_ra():
-    """Trên một quần thể CÓ NỘI DUNG — quần thể rỗng thì mọi đệm đều đúng."""
-    ten = ho_so.ten_dang_bom()
+def test_DEM_ra_DUNG_thu_ban_DUNG_TU_DAU_ra(tmp_path, monkeypatch):
+    """Trên một quần thể CÓ NỘI DUNG — quần thể rỗng thì mọi đệm đều đúng.
+
+    BƯỚC 321 (chỉ tốc độ, không nới gì): bản trước dựng chỉ mục TỪ ĐẦU 75 lần
+    (mỗi file một lần, ~1,3 giây một lần, tổng ~110 giây) trong khi chỉ mục dựng
+    từ đầu KHÔNG phụ thuộc file đang hỏi (`tools/ho_so.py` `_dung_chi_muc` không
+    nhận đối số). Nay mã THẬT dựng đúng MỘT lần ở ngoài vòng, và `_dung_chi_muc`
+    bị thay bằng bản ĐẾM lượt gọi, trả một bản chép sâu của lần dựng ấy. Cùng
+    75 file, cùng đường `doc_ho_so(dung_dem=False)` và `doc_ho_so(dung_dem=True)`,
+    cùng phép so. Ba điều giữ phép so khỏi thành "đệm so với đệm":
+      (a) file đệm do mã THẬT ghi (trước khi thay), ở một đường riêng của test;
+      (b) `dung_dem=False` gọi `_dung_chi_muc` đúng MỘT lần mỗi file, còn
+          `dung_dem=True` KHÔNG LẦN NÀO (nó phải ĐỌC file đệm);
+      (c) file đệm giống từng byte trước và sau vòng.
+    """
+    gia = tmp_path / "dem_that.json"
+    monkeypatch.setattr(ho_so, "duong_dan_dem", lambda: gia)
+    ten = ho_so.ten_dang_bom()          # dung_dem=True: mã THẬT dựng rồi ghi `gia`
     assert len(ten) >= 10, (
         f"quan the chi co {len(ten)} file — qua mong de phan biet duoc gi")
+    assert gia.is_file(), (
+        "ma that khong ghi duoc file dem — phep so duoi day se la dem voi dem")
+    dem_truoc = gia.read_bytes()
+    assert json.loads(dem_truoc.decode("utf-8"))["van_tay"] == ho_so.van_tay()
+
+    mot_lan = ho_so._dung_chi_muc()      # ĐÚNG MỘT lượt dựng từ đầu bằng mã thật
+    so_goi: list[int] = []
+
+    def dung_tu_dau_co_dem_goi():
+        so_goi.append(1)
+        return copy.deepcopy(mot_lan)
+    monkeypatch.setattr(ho_so, "_dung_chi_muc", dung_tu_dau_co_dem_goi)
 
     tong = 0
-    for t in ten:
+    for i, t in enumerate(ten):
         moc = asdict(ho_so.doc_ho_so(t, dung_dem=False))
+        assert len(so_goi) == i + 1, (
+            f"{t}: dung_dem=False phai dung tu dau DUNG MOT lan, "
+            f"da goi {len(so_goi)} lan sau {i + 1} file")
         dem = asdict(ho_so.doc_ho_so(t, dung_dem=True))
+        assert len(so_goi) == i + 1, (
+            f"{t}: dung_dem=True dung lai thay vi DOC file dem — "
+            f"phep so dang la ban dung voi chinh no")
         assert moc == dem, f"{t}: dem KHAC ban dung tu dau\n{moc}\n{dem}"
         tong += (len(moc["test"]) + len(moc["buoc"]) + len(moc["do"])
                  + len(moc["loi_cho_hong"]) + len(moc["loi_gac"]))
+    assert gia.read_bytes() == dem_truoc, "file dem doi giua vong so"
     assert tong >= 100, (
         f"ca quan the chi co {tong} tham chieu — phep so nay khong phan "
         f"biet duoc mot dem RONG voi mot dem DUNG")
     print(f"PASS  {len(ten)} file · {tong} tham chieu · dem trung khop hoan toan")
 
 
-def test_DEM_giu_TUPLE_chu_khong_tra_ve_LIST():
+def test_DEM_giu_TUPLE_chu_khong_tra_ve_LIST(tmp_path, monkeypatch):
     """JSON không có tuple. Quên chuẩn hoá thì đệm đọc ra một kiểu khác.
 
     Chỗ này im lặng nhất trong cả phép đệm: `[68, "chua-do"]` in ra y hệt
     `(68, "chua-do")` ở mọi chỗ trừ một phép so `==`.
+
+    BƯỚC 321: bản trước đọc đệm DÙNG CHUNG ở thư mục tạm và chỉ đi qua
+    `_chuan_hoa` nhờ test đứng trước đã ghi sẵn file ấy (nếu file chưa có thì
+    lượt gọi đầu DỰNG, trả thẳng tuple, và phép kiểm xanh mà không đi qua nó).
+    Nay lượt một ghi đệm vào đường riêng, lượt hai ĐỌC lại từ file: phép kiểm
+    đi qua `_chuan_hoa` dù thứ tự test hay trạng thái thư mục tạm ra sao.
     """
-    ci = ho_so.chi_muc(dung_dem=True)
+    gia = tmp_path / "dem_tuple.json"
+    monkeypatch.setattr(ho_so, "duong_dan_dem", lambda: gia)
+    ho_so.chi_muc(dung_dem=True)            # lượt một: dựng và GHI file đệm
+    assert gia.is_file(), "khong ghi duoc dem — phep kiem duoi day se khong di qua _chuan_hoa"
+    ci = ho_so.chi_muc(dung_dem=True)       # lượt hai: ĐỌC từ file, qua _chuan_hoa
     co_tuple = False
     for v in ci["loi"].values():
         for ds in v.values():
