@@ -16,6 +16,7 @@ sha256 của tệp thật GHIM ở `SHA_KET_QUA_MOT_LUOT`, test nào đổi nó 
 from __future__ import annotations
 
 import ast
+import copy
 import dataclasses
 import hashlib
 import json
@@ -57,6 +58,80 @@ def _khong_ghi_file_that(monkeypatch, tmp_path):
     """Cửa an toàn của cả file: đường kết quả CHÍNH THỨC luôn trỏ vào thư mục tạm."""
     monkeypatch.setattr(M, "DUONG_KET_QUA", tmp_path / "chinh_thuc" / "do39-ket-qua.json")
     yield
+
+
+# ── BƯỚC 321 (chỉ tốc độ): nhớ phần 1 (`cau_truc_gia.doc_cau_truc`) theo NỘI DUNG bảng + MÃ nó đọc ────────────────────────────────
+# Đối chứng (iii) chạy lại phần 1 trên từng đoạn đầu của bảng (O(n^2): ~500 lần `doc_cau_truc` mỗi bảng, ~1,6 giây) và `do_tren_bang`
+# gọi nó trên chính các bảng ấy; ~40 test gọi `do_tren_bang` trên ba bảng chuẩn nên tính lại ~40 lần (~65 giây); các test vá `D.ghep_cap`
+# hay bọc `C.doc_cau_truc` cũng tính lại mà đầu vào của phần 1 không đổi. Bản nhớ này đứng TRƯỚC `doc_cau_truc` thật và trả bản CHÉP SÂU
+# của kết quả đã tính (0,2-0,4 ms, so với 3-5 ms để tính). KHÓA: (1) nội dung bảng — tên cột, kiểu, số hàng, băm từng ô KÈM chỉ số hàng —
+# và đối số; (2) DẤU VẾT MÃ của module `cau_truc_gia`: mọi hàm / lớp / đối tượng theo `id`, mọi hằng dữ liệu thuần theo `repr`, trừ chính
+# `doc_cau_truc`. Nên vá BẤT KỲ hàm nào trong `cau_truc_gia` (`chuan_bi_nen`, `cap_nhat`, …) ra KHÓA KHÁC và tính lại THẬT; test nào bọc
+# `C.doc_cau_truc` (`_doi_su_kien`, `doc` ở các test (iii)/(v)) vẫn bọc ĐÚNG bản nhớ này và vẫn bị gọi ở MỌI đoạn đầu (nó đứng trên). Giữ
+# tham chiếu mạnh tới các đối tượng trong khóa để `id` không bị cấp lại cho một hàm vá khác sau khi hàm cũ bị thu hồi. Ba test cuối khối
+# (`test_BAN_NHO_*`) canh chính bản nhớ: khóa thiếu nội dung, thiếu dấu vết mã, hay trả đối tượng dùng chung đều ĐỎ.
+_DOC_THAT = C.doc_cau_truc
+_NHO_DOC: dict = {}
+_DU_LIEU_THUAN = (int, float, str, bytes, bool, type(None), tuple, frozenset, dict, list)
+
+
+def _dau_vet_cau_truc_gia():
+    """(khóa, các đối tượng giữ sống) — dấu vết MÃ của `cau_truc_gia`, trừ `doc_cau_truc` (bản nhớ này đứng trên nó)."""
+    muc, giu = [], []
+    for k, v in vars(C).items():
+        if k.startswith("__") or k == "doc_cau_truc":
+            continue
+        if isinstance(v, _DU_LIEU_THUAN):
+            muc.append((k, repr(v)))
+        else:
+            muc.append((k, id(v)))
+            giu.append(v)
+    return tuple(sorted(muc)), giu
+
+
+def _doc_cau_truc_co_nho(df, *a, **kw):
+    dau_vet, giu = _dau_vet_cau_truc_gia()
+    khoa = (dau_vet, tuple(df.columns), tuple(str(t) for t in df.dtypes), len(df),
+            hashlib.sha256(pd.util.hash_pandas_object(df, index=True).to_numpy().tobytes()).hexdigest(),
+            repr(a), repr(sorted(kw.items())))
+    if khoa not in _NHO_DOC:
+        _NHO_DOC[khoa] = (giu, _DOC_THAT(df, *a, **kw))
+    return copy.deepcopy(_NHO_DOC[khoa][1])
+
+
+@pytest.fixture(autouse=True)
+def _nho_phan_1(monkeypatch):
+    monkeypatch.setattr(C, "doc_cau_truc", _doc_cau_truc_co_nho)
+    yield
+
+
+def test_BAN_NHO_khoa_co_NOI_DUNG_bang_hai_bang_cung_hinh_dang_khac_o_nhau_ra_hai_ket_qua_khac_nhau():
+    a, b = _chuoi(LEGS_A), _chuoi(LEGS_B)
+    assert len(a) == len(b) and list(a.columns) == list(b.columns) and not a.equals(b)
+    ra_a, ra_b = C.doc_cau_truc(a, la_chi_so=True), C.doc_cau_truc(b, la_chi_so=True)
+    assert ra_a == _DOC_THAT(a, la_chi_so=True) and ra_b == _DOC_THAT(b, la_chi_so=True)
+    assert ra_a != ra_b
+    with pytest.raises(ValueError):                                 # cùng giá trị từng ô, cột `close` đổi tên: KHÔNG được trả kết quả của `a`
+        C.doc_cau_truc(a.rename(columns={"close": "dong_cua"}), la_chi_so=True)
+
+
+def test_BAN_NHO_khoa_co_DAU_VET_MA_va_mot_ham_ben_trong_cau_truc_gia_thi_tinh_lai_that(monkeypatch):
+    df = _chuoi(LEGS_A).iloc[:60].reset_index(drop=True)
+    C.doc_cau_truc(df, la_chi_so=True)                              # đã nhớ
+    goi, goc = [], C.chuan_bi_nen
+
+    def theo_doi(*a, **kw):
+        goi.append(1)
+        return goc(*a, **kw)
+    monkeypatch.setattr(C, "chuan_bi_nen", theo_doi)
+    C.doc_cau_truc(df, la_chi_so=True)
+    assert goi, "vá `chuan_bi_nen` mà bản nhớ vẫn trả kết quả cũ: khóa thiếu dấu vết mã"
+
+
+def test_BAN_NHO_tra_BAN_CHEP_khong_phai_doi_tuong_dung_chung():
+    df = _chuoi(LEGS_A).iloc[:60].reset_index(drop=True)
+    x, y = C.doc_cau_truc(df, la_chi_so=True), C.doc_cau_truc(df, la_chi_so=True)
+    assert x == y and x is not y, "bản nhớ trả CÙNG một đối tượng cho hai lượt gọi: người gọi sửa một lượt là hỏng lượt kia"
 
 
 # ═════════════════════════════ dữ liệu dựng tay ═════════════════════════════════════════════
