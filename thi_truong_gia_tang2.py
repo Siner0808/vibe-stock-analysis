@@ -16,9 +16,11 @@ Phần này làm HAI việc, và chỉ hai:
 
 Hai bẫy đã đo khi dựng (BƯỚC 292), nói ở đây vì chúng nằm đúng chỗ cần cẩn thận:
 
-* `paper_runner._ANALYZE_CACHE` khoá bằng `(mã, số dòng, ngày cuối, ngày phiên)` + dấu vân bộ nhớ — KHÔNG chứa nội dung giá.
+* `paper_runner._ANALYZE_CACHE` TỪNG khoá bằng `(mã, số dòng, ngày cuối, ngày phiên)` + dấu vân bộ nhớ — KHÔNG chứa nội dung giá.
   Hai thị trường giả cùng tên mã (`GIA01`…), cùng lịch ngày, khác hạt → CÙNG khoá → thị trường thứ hai nhận điểm của
-  thị trường thứ nhất. Nên mọi lượt chấm ở đây xoá cache trước và sau, mỗi mã một lần (kèm test dựng đúng va chạm đó).
+  thị trường thứ nhất. Nên mọi lượt chấm ở đây xoá cache trước và sau, mỗi mã một lần. ⚠️ **ĐÃ CHỮA ở BƯỚC 322:** khoá nay mang
+  băm nội dung giá (`paper_runner._khoa_phan_tich`), va chạm không còn; việc xoá cache ở đây GIỮ NGUYÊN (giữ bộ nhớ gọn: mỗi nến
+  một khoá riêng), và test của va chạm nay khẳng định điều ngược lại. Câu cũ giữ làm lịch sử.
 * `paper_trading`/`master_agent` gọi `post_mortem_learning.get_learning_engine()`, mà việc dựng engine mặc định ĐỌC
   `sl_pattern_memory.json` nếu file có ở thư mục hiện hành (kể cả khi engine tắt). Nên lượt chấm đặt một engine TẮT trỏ vào
   đường không có file, rồi trả engine cũ.

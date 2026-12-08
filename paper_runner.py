@@ -170,14 +170,41 @@ def _xoa_cache_phan_tich() -> None:
     _ANALYZE_CACHE.clear()
 
 
+def _khoa_phan_tich(symbol: str, history: pd.DataFrame, last_time: str, exchange: str,
+                    session_date: str | None) -> tuple:
+    """Khoá của `_ANALYZE_CACHE`: MỌI thứ làm điểm đổi mà không nằm sẵn trong tham số hàm thuần.
+
+    BƯỚC 322. Bản cũ khoá bằng `(mã, số dòng, ngày cuối, ngày phiên)` + dấu vân bộ nhớ, tức KHÔNG chứa nội dung giá:
+    hai chuỗi giá khác nhau cùng mã, cùng độ dài, cùng ngày cuối nhận CHUNG một kết quả (nguồn viết lại các nến cũ sau
+    ngày GDKHQ mà giữ nguyên số nến và ngày cuối; hai thị trường giả cùng tên mã). Đo (ACB, 701 nến, nến cũ nhân 0,90):
+    điểm ghi nhớ 47, tính thật 61. Nay khoá thêm ba phần:
+
+      · `exchange` — vào gói dữ liệu và cổng chất lượng;
+      · băm blake2b 16 byte của TOÀN BẢNG `history` (mọi cột, `index=False`: chỉ số không đổi điểm) cùng tên cột;
+      · cờ `paper_trading.DUNG_MUC_FIBONACCI`, đọc LÚC GỌI qua thuộc tính module (`_ap_muc_fibonacci` ghi đè SL/TP).
+
+    Toàn bảng chứ không chỉ OHLCV: cột nào agent đọc cũng được phủ, khỏi phải liệt kê. Giữ nguyên bốn phần cũ để khoá còn
+    đọc được bằng mắt. Không có va chạm thì kết quả KHÔNG đổi một byte (chỉ khoá dài hơn).
+    """
+    import hashlib
+
+    import paper_trading as _pt
+
+    vet = hashlib.blake2b(digest_size=16)
+    vet.update(repr(tuple(str(c) for c in history.columns)).encode("utf-8"))
+    vet.update(pd.util.hash_pandas_object(history, index=False).to_numpy().tobytes())
+    return ((symbol, len(history), last_time, str(session_date or ""), exchange, vet.hexdigest(),
+             bool(_pt.DUNG_MUC_FIBONACCI))
+            + _dau_van_bo_nho())
+
+
 def _analyze(symbol: str, history: pd.DataFrame, exchange: str = "HOSE",
              session_date: str | None = None) -> dict:
     """Chạy pipeline thật trên lịch sử đã cắt tới ngày T."""
     global _ANALYZE_CACHE
     _gac_da_luong()
     last_time = str(history["time"].iloc[-1]) if "time" in history.columns and len(history) else ""
-    cache_key = ((symbol, len(history), last_time, str(session_date or ""))
-                 + _dau_van_bo_nho())
+    cache_key = _khoa_phan_tich(symbol, history, last_time, exchange, session_date)
     if cache_key in _ANALYZE_CACHE:
         return _ANALYZE_CACHE[cache_key]
 
