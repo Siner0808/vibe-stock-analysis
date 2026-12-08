@@ -24,7 +24,7 @@ import google_sheets_sync as gss  # noqa: E402
 import san_dau as sd  # noqa: E402
 import sheets_store as ss  # noqa: E402
 import sinh_bang_vang_phien as S  # noqa: E402
-from test_san_dau import _sach_cache_phan_tich  # noqa: E402
+from test_san_dau import _nap_cli, _sach_cache_phan_tich  # noqa: E402
 from test_san_dau_b6 import _bang, _ke_hoach_tu  # noqa: E402
 
 assert _sach_cache_phan_tich
@@ -114,7 +114,7 @@ def test_bang_cho_tab_co_mot_hang_moi_tai_khoan_va_KTC_la_nguyen_chuoi_cua_dinh_
     cli, b, *_ = bang
     hien = sd.bang_cho_tab(b)
     ten = [r["Tài khoản"] for r in hien["tai_khoan"]]
-    assert ten[0].startswith("duong that") and ten[1:4] == ["PB-001", "PB-002", "PB-003"]
+    assert ten[0] == "Đường thật phát lại" and ten[1:4] == ["PB-001", "PB-002", "PB-003"]
     assert ten[4].startswith("Rổ") and len(ten) == 5
     for r, h in zip(hien["tai_khoan"][:4], [b["that"], *b["phuong_an"]]):
         assert r["KTC thước 1"] == h["ktc"]["thuoc1"]["dong"], "KTC phải là chuỗi đã ghép, không tự ghép lại"
@@ -146,11 +146,11 @@ def test_duong_von_cua_moi_tai_khoan_va_cua_so_rieng_cua_PB003(gia):
     tu = S.PHIEN[60]
     _, b, *_ = _bang(gia, lambda qd: _ke_hoach_tu(qd, tu))
     dv = sd.duong_von(b)
-    assert dv.columns[0].startswith("duong that")
-    assert list(dv.columns[1:]) == ["PB-001", "PB-002", "PB-003", "Rổ đều"]
+    assert dv.columns[-1] == "Đường thật phát lại", "đường thật vẽ SAU CÙNG: không bị phương án trùng nó che (BƯỚC 323)"
+    assert list(dv.columns[:-1]) == ["PB-001", "PB-002", "PB-003", "Rổ đều"]
     assert list(dv.index) == b["phien"]
     for h in [b["that"], *b["phuong_an"]]:
-        cot = dv[h["ten"] if h["id"] is None else h["id"]].dropna()
+        cot = dv["Đường thật phát lại" if h["id"] is None else h["id"]].dropna()
         assert list(cot.index) == h["phien_dung"]
         assert cot.iloc[-1] == pytest.approx(h["cong_don"]) if len(cot) else h["cong_don"] == 0
     pb3 = dv["PB-003"]
@@ -328,3 +328,125 @@ def test_app_nhap_san_dau_la_ngoai_le_G2_da_duoc_mo():
     """G2 (đặc tả mục 11): `app.py` ĐƯỢC nhập `san_dau`; nay nó nhập thật (trong hàm)."""
     van = ast.unparse(_ham(_cay("app.py"), "_khoi_san_dau"))
     assert "import san_dau as _sd" in van
+
+
+# ── 4. BƯỚC 323: chữ có dấu trong tab, và đường thật NHÌN THẤY ĐƯỢC ─────────────────────────────
+# Hai lỗi người dùng thấy ở tab: ghi chú và nhãn dòng in không dấu ("gia: 71/71 ma, nen cuoi…", "duong that phat lai");
+# đường thật phát lại bị phương án PB-001 vẽ đè (hai đường bằng nhau trong cửa sổ). Chỉ canh các chuỗi đã liệt kê
+# (không quét mọi chữ ASCII: mã như MUA_NGAY hay tên file là đúng chỗ của chúng).
+TEN_THAT = "Đường thật phát lại"
+
+
+def _dv(**cot):
+    return pd.DataFrame(cot, index=[f"2026-10-0{d}" for d in range(1, 6)])
+
+
+def test_ten_hien_cua_duong_that_la_chu_Viet_co_dau_o_ba_noi_hang_cot_va_hang_bang():
+    assert sd.TEN_DUONG_THAT == TEN_THAT
+
+
+def test_ten_trung_duong_that_so_cac_so_VE_RA_va_liet_ke_moi_phuong_an_trung():
+    n = float("nan")
+    that = [0.0, 0.1, 0.3, 0.2, 0.5]
+    dv = _dv(**{"PB-001": that, "PB-002": [0.0, 0.1, 0.3, 0.2, 0.6], "PB-003": [n, n, 0.3, 0.2, 0.5],
+                "PB-004": [x + 1e-12 for x in that], "PB-005": [x + 1e-6 for x in that],
+                "PB-006": [n] * 5, "PB-007": [0.0, 0.1, 0.3, 0.2, 0.5], "PB-008": [x - 0.1 for x in that],
+                "Rổ đều": that, TEN_THAT: that})
+    assert sd.ten_trung_duong_that(dv) == ["PB-001", "PB-003", "PB-004", "PB-007"], (
+        "trùng = mọi ngày PB có số thì đường thật có CÙNG số (sai số 1e-9); PB-002 lệch ở một ngày, PB-005 lệch 1e-6, "
+        "PB-006 không có số nào, PB-008 thấp hơn đường thật (lệch MỘT phía vẫn là lệch); Rổ không phải phương án")
+    dv2 = _dv(**{"PB-001": [0.0, 0.1, 0.3, 0.2, 0.5], TEN_THAT: [0.0, 0.1, n, 0.2, 0.5], "Rổ đều": that})
+    assert sd.ten_trung_duong_that(dv2) == [], "đường thật THIẾU số ở ngày PB có số: đường PB không bị che"
+
+
+def test_cau_trung_duong_that_khong_co_phuong_an_trung_thi_khong_co_cau_va_nguoc_lai_liet_ke_het():
+    assert sd.cau_trung_duong_that([]) is None
+    mot = sd.cau_trung_duong_that(["PB-001"])
+    assert mot.startswith("PB-001 trùng đường thật phát lại trong cửa sổ này")
+    hai = sd.cau_trung_duong_that(["PB-001", "PB-003"])
+    assert hai.startswith("PB-001, PB-003 trùng đường thật phát lại trong cửa sổ này")
+
+
+def test_duong_von_ve_duong_that_cuoi_cung_va_mau_dong_thuan_tung_cot(bang):
+    _, b, *_ = bang
+    dv = sd.duong_von(b)
+    mau = sd.mau_duong_von(dv)
+    assert len(mau) == len(dv.columns) and len(set(mau)) == len(mau), "mỗi cột một màu riêng"
+    assert dv.columns[-1] == TEN_THAT and mau[-1] == sd.MAU_DUONG_THAT
+
+
+def test_bang_cho_tab_nhan_du_lieu_la_chu_Viet_khong_phai_ma_va_dung_ten(bang):
+    _, b, *_ = bang
+    hien = sd.bang_cho_tab(b)
+    cot = [r["Nhãn dữ liệu (lệnh)"] for r in hien["tai_khoan"]]
+    for c in cot:
+        for ma in ("TIEN_VE_TRUOC", "DA_NHIN", "CHUA_NHIN", "MO_PHONG"):
+            assert ma not in c, (ma, c)
+    assert cot[0] == "tiến về trước: 11" and cot[1] == "chưa nhìn: 1, đã nhìn: 9" and cot[4] == "—"
+    assert set(sd.TEN_NHAN_HIEN) == {sd.NHAN_MO_PHONG, sd.NHAN_DA_NHIN, sd.NHAN_CHUA_NHIN, sd.NHAN_TIEN_VE_TRUOC}
+    assert sd.TEN_NHAN_HIEN[sd.NHAN_DA_NHIN] == "đã nhìn" and sd.TEN_NHAN_HIEN[sd.NHAN_CHUA_NHIN] == "chưa nhìn"
+
+
+def test_bang_cho_tab_ghi_chu_B6_khong_in_nguyen_dict_Python(bang):
+    _, b, *_ = bang
+    ghi = sd.bang_cho_tab(b)["ghi_chu"]
+    b6 = next(g for g in ghi if g.startswith("PB-003 — kế hoạch B6"))
+    assert "phán quyết áp lên lệnh đã qua các cổng khác: MUA_NGAY: 11;" in b6
+    assert not any("{" in g or "}" in g for g in ghi)
+
+
+def _cli_gia(monkeypatch, gia_tra, vni=None):
+    """`bang_cho_app` của tools/san_dau.py với mạng/đĩa thay bằng giả; `dung_bang` giả vì chỉ canh chuỗi nó ghép."""
+    cli = _nap_cli()
+    monkeypatch.setattr(cli, "tai_gia_mang", lambda ma_list, den_ngay, ghi=print: gia_tra)
+    monkeypatch.setattr(cli, "tai_vni_mang", lambda den_ngay: vni)
+    monkeypatch.setattr(cli, "doc_bang_do_phu", lambda duong=None: None)
+    monkeypatch.setattr(cli, "doc_so_phuong_an", lambda duong=None: {})
+    monkeypatch.setattr(cli, "dung_bang", lambda *a, **k: {"gia": "dung_bang giả"})
+    return cli
+
+
+def test_bang_cho_app_ghi_chu_la_chu_Viet_co_dau_va_noi_dung_van_la_cac_so_do_duoc(monkeypatch):
+    gia = {"AAA": pd.DataFrame({"time": ["2026-10-02"], "close": [1.0]})}
+    qd = [{"symbol": "AAA", "signal_date": "2026-10-05"}]
+    cli = _cli_gia(monkeypatch, gia)
+    kq = cli.bang_cho_app([], qd, [], tu_ngay="2026-10-01")
+    assert kq["ghi_chu"] == [
+        "giá: 1/1 mã, nến cuối 2026-10-02; quyết định tới 2026-10-05; VN-INDEX: KHÔNG có",
+        "giá dừng trước quyết định cuối (2026-10-02 < 2026-10-05); quyết định sau đó bị bỏ",
+        "không có bảng độ phủ (docs/san-dau-do-phu.json) → không in KTC nào"]
+    cli = _cli_gia(monkeypatch, {"AAA": pd.DataFrame({"time": ["2026-10-05"], "close": [1.0]})}, vni=object())
+    kq = cli.bang_cho_app([], qd, [], tu_ngay="2026-10-01")
+    assert kq["ghi_chu"][0] == "giá: 1/1 mã, nến cuối 2026-10-05; quyết định tới 2026-10-05; VN-INDEX: có"
+    assert len(kq["ghi_chu"]) == 2 and kq["ghi_chu"][1].startswith("không có bảng độ phủ")
+
+
+def test_bang_cho_app_thieu_dau_vao_noi_bang_chu_Viet_co_dau(monkeypatch):
+    cli = _cli_gia(monkeypatch, {})
+    with pytest.raises(cli.KhongDocDuoc) as e:
+        cli.bang_cho_app([], [{"symbol": "AAA", "signal_date": "2026-09-01"}], [], tu_ngay="2026-10-01")
+    assert str(e.value) == "không có quyết định nào từ 2026-10-01"
+    with pytest.raises(cli.KhongDocDuoc) as e:
+        cli.bang_cho_app([], [{"symbol": "AAA", "signal_date": "2026-10-05"}], [], tu_ngay="2026-10-01")
+    assert str(e.value) == "không tải được chuỗi giá nào"
+
+
+def test_khoi_san_dau_hien_cau_trung_duong_that_sau_do_thi_va_chi_khi_that_su_trung(bang, monkeypatch):
+    """Bảng dựng thật: PB-003 (MUA_NGAY mọi tín hiệu) trùng đường thật trong cửa sổ riêng; PB-001/PB-002 thì không."""
+    _, b, *_ = bang
+    st = _St(bam=True)
+    _chay_khoi(st, kq={"bang": b, "ghi_chu": ["gia: x"], "ma_thieu_gia": []})
+    ten = [x[0] for x in st.log]
+    cau = [(i, x[1][0]) for i, x in enumerate(st.log) if x[0] == "caption" and "trùng đường thật" in x[1][0]]
+    assert len(cau) == 1 and cau[0][1].startswith("PB-003 trùng đường thật phát lại trong cửa sổ này")
+    assert "PB-001" not in cau[0][1] and "PB-002" not in cau[0][1]
+    assert ten.index("line_chart") < cau[0][0], "câu nằm SAU đồ thị"
+    bieu_do = next(x for x in st.log if x[0] == "line_chart")
+    assert bieu_do[1][0].columns[-1] == TEN_THAT and bieu_do[2]["color"] == sd.mau_duong_von(bieu_do[1][0])
+    # không phương án nào trùng thì không có câu nào
+    khac = sd.duong_von(b)
+    khac["PB-003"] = khac["PB-003"] + 0.5
+    monkeypatch.setattr(sd, "duong_von", lambda _b: khac)
+    st = _St(bam=True)
+    _chay_khoi(st, kq={"bang": b, "ghi_chu": ["gia: x"], "ma_thieu_gia": []})
+    assert not [x for x in st.log if x[0] == "caption" and "trùng đường thật" in x[1][0]]
