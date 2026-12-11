@@ -1015,7 +1015,11 @@ def _khoi_san_dau():
     for g in hien["ghi_chu"]:
         st.caption(g)
     st.markdown("**Đường vốn cộng dồn**")
-    st.line_chart(_sd.duong_von(b))
+    dv = _sd.duong_von(b)
+    st.line_chart(dv, color=_sd.mau_duong_von(dv))
+    cau = _sd.cau_trung_duong_that(_sd.ten_trung_duong_that(dv))
+    if cau:
+        st.caption(cau)
 
 
 def _tip(chuoi) -> str:

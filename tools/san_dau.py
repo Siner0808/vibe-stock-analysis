@@ -725,22 +725,23 @@ def bang_cho_app(lenh: list[dict], qd: list[dict], ke_hoach: list[dict], *, tu_n
     ma_list = sorted({str(r["symbol"]) for r in qd if sd.ngay10(r["signal_date"]) >= tu_ngay}
                      | {str(m["symbol"]) for m in mang})
     if not ma_list:
-        raise KhongDocDuoc(f"khong co quyet dinh nao tu {tu_ngay}")
+        raise KhongDocDuoc(f"không có quyết định nào từ {tu_ngay}")
     cuoi_qd = max(sd.ngay10(r["signal_date"]) for r in qd)
     thong_bao: list = []
     gia = tai_gia_mang(ma_list, cuoi_qd, ghi=lambda s: thong_bao.append(str(s).strip()))
     if not gia:
-        raise KhongDocDuoc("khong tai duoc chuoi gia nao")
+        raise KhongDocDuoc("không tải được chuỗi giá nào")
     vni = tai_vni_mang(cuoi_qd)
     cuoi_gia = max(sd.ngay10(df["time"].iloc[-1]) for df in gia.values())
     do_phu = doc_bang_do_phu()
     b = dung_bang(lenh, qd, gia, vni, phuong_an, tu_ngay=tu_ngay, do_phu=do_phu, ke_hoach=ke_hoach)
-    ghi_chu = [f"gia: {len(gia)}/{len(ma_list)} ma, nen cuoi {cuoi_gia}; quyet dinh toi {cuoi_qd}; "
-               f"VN-INDEX: {'co' if vni is not None else 'KHONG co'}"]
+    # Chữ CÓ DẤU vì chỉ tab đọc các dòng này (BƯỚC 323); hai bản dòng lệnh ở `lenh_bang` giữ ASCII (test đọc chúng).
+    ghi_chu = [f"giá: {len(gia)}/{len(ma_list)} mã, nến cuối {cuoi_gia}; quyết định tới {cuoi_qd}; "
+               f"VN-INDEX: {'có' if vni is not None else 'KHÔNG có'}"]
     if cuoi_gia < cuoi_qd:
-        ghi_chu.append(f"gia dung truoc quyet dinh cuoi ({cuoi_gia} < {cuoi_qd}); quyet dinh sau do bi bo")
+        ghi_chu.append(f"giá dừng trước quyết định cuối ({cuoi_gia} < {cuoi_qd}); quyết định sau đó bị bỏ")
     if do_phu is None:
-        ghi_chu.append("khong co bang do phu (docs/san-dau-do-phu.json) -> khong in KTC nao")
+        ghi_chu.append("không có bảng độ phủ (docs/san-dau-do-phu.json) → không in KTC nào")
     return {"bang": b, "cuoi_gia": cuoi_gia, "cuoi_qd": cuoi_qd,
             "ma_thieu_gia": sorted(set(ma_list) - set(gia)), "ghi_chu": ghi_chu + thong_bao}
 
