@@ -1441,6 +1441,21 @@ def ktc_co_nhan(a: Any, b: Any, dang: str, bang_do_phu: Optional[dict], *, do_da
 #: Biểu ngữ trên cùng của tab: KHÔNG tắt được (một dòng `st.warning`, không nút đóng).
 BIEU_NGU = "THĂM DÒ — không bao giờ lên bản"
 
+#: Tên HIỆN của đường thật phát lại trong tab (BƯỚC 323). `tools/san_dau.py` đặt `ten` ASCII ("duong that phat lai") vì
+#: đầu ra dòng lệnh được test đọc; tab dịch ở lớp hiển thị này, không đụng bản chuẩn.
+TEN_DUONG_THAT = "Đường thật phát lại"
+TEN_RO = "Rổ đều"
+#: Tên hiện của bốn nhãn dữ liệu (cột "Nhãn dữ liệu (lệnh)"); khoá là hằng số `NHAN_*` ở đầu file.
+TEN_NHAN_HIEN = {NHAN_MO_PHONG: "mô phỏng", NHAN_DA_NHIN: "đã nhìn", NHAN_CHUA_NHIN: "chưa nhìn",
+                 NHAN_TIEN_VE_TRUOC: "tiến về trước"}
+#: Hai đường vốn cộng dồn coi là TRÙNG khi mọi ngày phương án có số, đường thật có cùng số trong sai số này
+#: (điểm % vốn); 1e-9 chỉ chừa bụi float của phép cộng dồn.
+SAI_SO_TRUNG = 1e-9
+#: Màu đường thật (cam, đủ tương phản trên nền sáng lẫn tối); các cột khác lấy từ `MAU_PHUONG_AN` theo thứ tự.
+MAU_DUONG_THAT = "#ff6d00"
+MAU_RO = "#8d8d8d"
+MAU_PHUONG_AN = ("#1f77b4", "#2ca02c", "#9467bd", "#17becf", "#bcbd22", "#8c564b")
+
 
 def _so(x: Any, nd: int = 2, dau: bool = True) -> str:
     return "—" if x is None else (f"{x:+.{nd}f}" if dau else f"{x:.{nd}f}")
@@ -1471,7 +1486,7 @@ def bang_cho_tab(b: dict) -> dict:
         n = h["lenh"]
         a = h["alpha_lenh"]
         t1 = h["thuoc1"]
-        ten = h["ten"] if h["id"] is None else h["id"]
+        ten = TEN_DUONG_THAT if h["id"] is None else h["id"]
         tai_khoan.append({
             "Tài khoản": ten,
             "Lệnh đóng/mở/chờ/hết hạn": f"{n['dong']}/{n['mo']}/{n['cho']}/{n['het_han']}",
@@ -1481,7 +1496,8 @@ def bang_cho_tab(b: dict) -> dict:
             "Alpha từng lệnh": "chưa đủ (n=%d)" % a["n"] if a["alpha"] is None else f"{a['alpha']:+.2f} (n={a['n']})",
             "Sụt giảm tối đa": _so(h["sut_giam"], 2, False),
             "Số phiên": len(h["phien_dung"]),
-            "Nhãn dữ liệu (lệnh)": ", ".join(f"{k}: {v}" for k, v in sorted(h["nhan"].items())) or "—",
+            "Nhãn dữ liệu (lệnh)": ", ".join(f"{TEN_NHAN_HIEN.get(k, k)}: {v}"
+                                             for k, v in sorted(h["nhan"].items())) or "—",
             "Độ phủ cổng": _do_phu_cong(h),
             "Cổng chặn": _cong_chan(h),
         })
@@ -1503,38 +1519,87 @@ def bang_cho_tab(b: dict) -> dict:
         if "b6" in h:
             c = h["b6"]
             cv = c["cho_vung"]
+            dat = ", ".join(f"{k}: {v}" for k, v in sorted(c["dat"].items())) or "chưa có"
             ghi_chu.append(
                 f"{h['id']} — kế hoạch B6 (tín hiệu từ {c['tu']}): {c['ke_hoach_dong']} dòng kế hoạch; phán quyết áp lên "
-                f"lệnh đã qua các cổng khác: {c['dat'] or 'chưa có'}; lệnh giới hạn chờ vùng: khớp {cv['khop']}, hết hạn "
+                f"lệnh đã qua các cổng khác: {dat}; lệnh giới hạn chờ vùng: khớp {cv['khop']}, hết hạn "
                 f"{cv['het_han']}, còn chờ {cv['cho']}, huỷ {cv['huy']}; khớp ở giá không cao hơn cắt lỗ ban đầu: "
                 f"{c['khop_duoi_cat_lo']}.")
     ro = b["ro"]
     tai_khoan.append({
-        "Tài khoản": "Rổ đều (mua–giữ, không phí)", "Lệnh đóng/mở/chờ/hết hạn": "—",
+        "Tài khoản": TEN_RO + " (mua–giữ, không phí)", "Lệnh đóng/mở/chờ/hết hạn": "—",
         "Lãi/lỗ cộng dồn (điểm % vốn)": _so(ro["cong_don"]), "Thước 1: x TB mỗi phiên giữ": "—",
         "KTC thước 1": "không có (rổ là thước đo, không phải một hiệu)", "Alpha từng lệnh": "—",
         "Sụt giảm tối đa": _so(ro["sut_giam"], 2, False), "Số phiên": len(ro["phien"]),
         "Nhãn dữ liệu (lệnh)": "—", "Độ phủ cổng": "—", "Cổng chặn": "—"})
     if b["phien_loai"]:
         ghi_chu.append(f"{len(b['phien_loai'])} phiên bị LOẠI khỏi cửa sổ của MỌI tài khoản vì độ rộng thị trường "
-                       f"vẫn thiếu: {b['phien_loai']}")
+                       f"vẫn thiếu: {', '.join(b['phien_loai'])}")
     return {"tai_khoan": tai_khoan, "so_voi_duong_that": so_voi, "khoi": khoi, "ghi_chu": ghi_chu}
 
 
 def duong_von(b: dict) -> "pd.DataFrame":
-    """Đường vốn cộng dồn (điểm % vốn) của đường thật phát lại, mỗi phương án và rổ, trên các phiên của bảng.
-    Một tài khoản chỉ có giá trị ở các phiên trong CỬA SỔ của nó (PB-003: từ ngày có kế hoạch), chỗ khác để trống."""
+    """Đường vốn cộng dồn (điểm % vốn) của các phương án, rổ và đường thật phát lại, trên các phiên của bảng.
+    Một tài khoản chỉ có giá trị ở các phiên trong CỬA SỔ của nó (PB-003: từ ngày có kế hoạch), chỗ khác để trống.
+
+    THỨ TỰ CỘT (BƯỚC 323): phương án, rổ, rồi đường thật SAU CÙNG. Đồ thị vẽ cột sau lên trên cột trước, và đường
+    thật là thứ mọi phương án phải so với; đặt nó đầu thì một phương án trùng nó (PB-001 khi luật nghỉ 7 ngày chưa
+    kích hoạt) vẽ đè mất nó. Phép trừ và số liệu không phụ thuộc thứ tự cột."""
     phien = list(b["phien"])
-    cot = {}
+    cot, that = {}, {}
     for h in [b["that"], *b["phuong_an"]]:
         cum, tong = {}, 0.0
         for d in h["phien_dung"]:
             tong += h["r"][d]
             cum[d] = tong
-        cot[h["ten"] if h["id"] is None else h["id"]] = [cum.get(d) for d in phien]
+        (that if h["id"] is None else cot)[TEN_DUONG_THAT if h["id"] is None else h["id"]] = [
+            cum.get(d) for d in phien]
     ro, tong = {}, 0.0
     for d in b["ro"]["phien"]:
         tong += b["ro"]["r"][d]
         ro[d] = tong
-    cot["Rổ đều"] = [ro.get(d) for d in phien]
+    cot[TEN_RO] = [ro.get(d) for d in phien]
+    cot.update(that)
     return pd.DataFrame(cot, index=phien)
+
+
+def ten_trung_duong_that(dv: "pd.DataFrame") -> list:
+    """Tên các PHƯƠNG ÁN (mọi cột trừ rổ và đường thật) mà đường vẽ bị đường thật che hoàn toàn: ít nhất một ngày có
+    số, và MỌI ngày phương án có số thì đường thật có số và `|hiệu| <= SAI_SO_TRUNG`. So số ĐÃ VẼ (cộng dồn), không so
+    lãi/lỗ từng phiên: cửa sổ riêng của PB-003 bắt đầu cộng dồn từ 0 muộn hơn đường thật nên chỉ trùng nếu số vẽ ra
+    thật sự bằng nhau. Trả [] khi không phương án nào trùng (khi ấy tab không in câu nào)."""
+    that = dv[TEN_DUONG_THAT]
+    ra = []
+    for ten in dv.columns:
+        if ten in (TEN_DUONG_THAT, TEN_RO):
+            continue
+        cot = dv[ten]
+        co = cot.notna()
+        # đường thật THIẾU số ở ngày phương án có số thì hiệu là NaN, phép so cho False: không trùng
+        if co.any() and ((cot[co] - that[co]).abs() <= SAI_SO_TRUNG).all():
+            ra.append(ten)
+    return ra
+
+
+def cau_trung_duong_that(ten: list) -> Optional[str]:
+    """Câu một dòng dưới đồ thị khi có phương án trùng đường thật (`ten` = kết quả `ten_trung_duong_that`); None khi
+    không có: câu ấy không bao giờ được in khi không phương án nào trùng."""
+    if not ten:
+        return None
+    return (f"{', '.join(ten)} trùng đường thật phát lại trong cửa sổ này: đường vốn cộng dồn bằng nhau ở mọi phiên "
+            f"phương án có số, nên đồ thị chỉ thấy một đường (đường thật được vẽ sau cùng).")
+
+
+def mau_duong_von(dv: "pd.DataFrame") -> list:
+    """Danh sách màu theo ĐÚNG thứ tự cột của `duong_von` (tham số `color` của `st.line_chart`): đường thật màu cam
+    tương phản, rổ xám, phương án lần lượt từ `MAU_PHUONG_AN`."""
+    ra, k = [], 0
+    for ten in dv.columns:
+        if ten == TEN_DUONG_THAT:
+            ra.append(MAU_DUONG_THAT)
+        elif ten == TEN_RO:
+            ra.append(MAU_RO)
+        else:
+            ra.append(MAU_PHUONG_AN[k % len(MAU_PHUONG_AN)])
+            k += 1
+    return ra
