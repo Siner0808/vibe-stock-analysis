@@ -395,6 +395,14 @@ def test_bang_cho_tab_ghi_chu_B6_khong_in_nguyen_dict_Python(bang):
     assert not any("{" in g or "}" in g for g in ghi)
 
 
+def test_bang_cho_tab_ghi_chu_phien_bi_loai_liet_ke_ngay_cach_nhau_dau_phay_khong_in_list_Python(bang):
+    _, b, *_ = bang
+    assert len(b["phien_loai"]) >= 2, "fixture phải có ít nhất hai phiên bị loại để canh dấu ngăn cách"
+    ghi = next(g for g in sd.bang_cho_tab(b)["ghi_chu"] if "bị LOẠI khỏi cửa sổ" in g)
+    assert ghi.endswith("vẫn thiếu: " + ", ".join(b["phien_loai"]))
+    assert "[" not in ghi and "'" not in ghi
+
+
 def _cli_gia(monkeypatch, gia_tra, vni=None):
     """`bang_cho_app` của tools/san_dau.py với mạng/đĩa thay bằng giả; `dung_bang` giả vì chỉ canh chuỗi nó ghép."""
     cli = _nap_cli()

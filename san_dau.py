@@ -1534,7 +1534,7 @@ def bang_cho_tab(b: dict) -> dict:
         "Nhãn dữ liệu (lệnh)": "—", "Độ phủ cổng": "—", "Cổng chặn": "—"})
     if b["phien_loai"]:
         ghi_chu.append(f"{len(b['phien_loai'])} phiên bị LOẠI khỏi cửa sổ của MỌI tài khoản vì độ rộng thị trường "
-                       f"vẫn thiếu: {b['phien_loai']}")
+                       f"vẫn thiếu: {', '.join(b['phien_loai'])}")
     return {"tai_khoan": tai_khoan, "so_voi_duong_that": so_voi, "khoi": khoi, "ghi_chu": ghi_chu}
 
 

@@ -287,10 +287,12 @@ def test_cot_bang_decisions_doc_tu_so_that_khong_go_tay():
 
 # ── hai bẫy đã đo ────────────────────────────────────────────────────────────────────────────────────────
 
-def test_BAY_khoa_cache_khong_chua_noi_dung_gia_hai_thi_truong_dung_khoa(tt):
-    """`_ANALYZE_CACHE` khoá bằng (mã, số dòng, ngày cuối, ngày phiên): hai thị trường giả cùng tên mã và lịch, khác
-    hạt, VA CHẠM — thị trường thứ hai nhận NGUYÊN kết quả của thị trường thứ nhất. Lượt chấm của module này xoá cache
-    nên không trúng. (Nếu `paper_runner` đổi khoá và phép thử đầu của ca này đỏ, bẫy đã được chữa: bỏ phần xoá cache.)"""
+def test_khoa_cache_chua_noi_dung_gia_hai_thi_truong_khong_va_cham(tt):
+    """BƯỚC 322 đổi nghĩa phép thử này (tên cũ `test_BAY_khoa_cache_khong_chua_noi_dung_gia_hai_thi_truong_dung_khoa`,
+    BƯỚC 292, khẳng định ĐÚNG va chạm). `_ANALYZE_CACHE` từng khoá bằng (mã, số dòng, ngày cuối, ngày phiên): hai thị
+    trường giả cùng tên mã và lịch, khác hạt, VA CHẠM — thị trường thứ hai nhận NGUYÊN kết quả của thị trường thứ nhất.
+    Nay khoá mang băm nội dung giá (`paper_runner._khoa_phan_tich`) nên KHÔNG va chạm, và phép thử khẳng định điều ngược
+    lại; nó đỏ trên khoá cũ. Lượt chấm của module này VẪN xoá cache (đó là việc giữ bộ nhớ gọn, ngoài phạm vi BƯỚC 322)."""
     import paper_runner as pr
     tt2 = G.sinh_thi_truong_2(LUONG_TEST, 2, KAPPA_2X, so_phien=N_QD, so_khoi_dong=N_KD)
     t, ma = N_KD + 8, "GIA01"
@@ -298,7 +300,7 @@ def test_BAY_khoa_cache_khong_chua_noi_dung_gia_hai_thi_truong_dung_khoa(tt):
     with G.moi_truong_cham():
         a = pr._analyze(ma, cat(tt), "HOSE", tt.ngay[t])
         b = pr._analyze(ma, cat(tt2), "HOSE", tt2.ngay[t])      # KHÔNG xoá cache giữa hai thị trường
-        assert b is a, "khoá cache không còn va chạm giữa hai thị trường: bẫy đã chữa"
+        assert b is not a, "hai thị trường khác hạt nhận CHUNG một kết quả: khoá cache không mang nội dung giá"
         pr._xoa_cache_phan_tich()
         b_that = pr._analyze(ma, cat(tt2), "HOSE", tt2.ngay[t])
     assert b_that is not a and b_that["score_breakdown"] != a["score_breakdown"], "hai thị trường phải cho điểm khác"
