@@ -8459,6 +8459,134 @@
     "BƯỚC 322": {
       "ngay": "2026-12-08",
       "khong_bat_buoc_vi": "Chỉ đổi khoá của MỘT bản ghi nhớ tính toán trong `paper_runner.py` (hàm mới `_khoa_phan_tich`: thêm `exchange`, băm blake2b toàn bảng giá và cờ `paper_trading.DUNG_MUC_FIBONACCI` vào khoá `_ANALYZE_CACHE`, giữ bốn phần cũ), một file test mới `tests/test_khoa_bo_nho_phan_tich.py`, đổi nghĩa một test của BƯỚC 292 (`tests/test_tang2_thi_truong_gia.py`: từ khẳng định va chạm sang khẳng định không va chạm), một câu chú thích ở `thi_truong_gia_tang2.py`, mốc số test `docs/moc_so_test.json`, mục STATE BƯỚC 322, một khối HANDOFF và sổ này. Không đổi điểm, ngưỡng, sổ lệnh, dữ liệu vào hay kết luận đo nào: ba phép chứng minh (phát lại C4 8 mã giống từng byte, P2 `15 15 0 9 524 0`, ba mã x 100 phiên cùng băm SHA-256) cho kết quả giống hệt trên `main` và trên nhánh khi không có va chạm; con số mới duy nhất là THỜI GIAN của khoá (0,413 ms) và số đột biến. Không sửa file luật nào (CLAUDE.md · NGUYEN-TAC-DO-LUONG.md · MO-XE-KIEN-TRUC.md · SKILL.md · docs/TIEU-CHI-DOC-TRUOC.md · docs/LO-TRINH.md); `tools/buoc_cham_luat.py 322` xác nhận BƯỚC không chạm file nào của `FILE_LUAT`."
+    },
+    "BƯỚC 324": {
+      "ngay": "2026-12-11",
+      "nguon": [
+        "CLAUDE.md @86d43d1",
+        "HANDOFF.md @eef5040",
+        "lich-su/CLAUDE-md-2026-09-30.md @13c32a0",
+        "lich-su/CLAUDE-md-2026-11-05.md @aac135f",
+        "lich-su/SKILL-md-2026-09-30.md @13c32a0",
+        "LO-TRINH.md @d61f874",
+        "MO-XE-KIEN-TRUC.md @e99c2e1",
+        "NGUYEN-TAC-DO-LUONG.md @ed9a9ab",
+        "QUYET-DINH-CHO.md @86d43d1",
+        "README.md @e99c2e1",
+        "references/bay.md @13c32a0",
+        "references/cong-thuc-chay.md @e99c2e1",
+        "references/loi-da-mac.md @eef5040",
+        "references/soat-cheo-notebooklm.md @f27bc50",
+        "SKILL.md @014da50",
+        "STATE.md @2cd47f2 phan5/6 (BUOC 212-250)",
+        "STATE.md @3ceb248 phan3/8 (BUOC 117-168)",
+        "STATE.md @3ceb248 phan7/8 (BUOC 275-297)",
+        "STATE.md @61221db phan1/5 (BUOC 2-40)",
+        "STATE.md @61221db phan2/5 (BUOC 41-116)",
+        "STATE.md @61221db phan4/5 (BUOC 169-211)",
+        "STATE.md @eef5040 phan8/8 (BUOC 298-317)",
+        "STATE.md @f0b995a phan6/7 (BUOC 251-274)",
+        "thiet-ke-c1-san-dau.md @3d87a20",
+        "thiet-ke-c4-thi-truong-gia.md @58aa394",
+        "TIEU-CHI-DOC-TRUOC.md @eef5040"
+      ],
+      "_do_tuoi": "ĐO BẰNG NHÃN, không hỏi mô hình (`tools/so_tay.py do-tuoi`, so với origin/main e076f6e): 26 nguồn, 19 tươi; không tươi: HANDOFF.md @eef5040 = CU; LO-TRINH.md @d61f874 = CU; NGUYEN-TAC-DO-LUONG.md @ed9a9ab = CU; STATE.md @3ceb248 phan7/8 (BUOC 275-297) = CU; STATE.md @eef5040 phan8/8 (BUOC 298-317) = CU; thiet-ke-c4-thi-truong-gia.md @58aa394 = CU; TIEU-CHI-DOC-TRUOC.md @eef5040 = CU; THIẾU: docs/STATE.md phan9/9 — kết luận CU.",
+      "cau_hoi": "I am about to write BƯỚC 324 into docs/STATE.md: the re-measurement of T1 and T4 of docs/LO-TRINH.md on 11/12/2026 gives MET (ĐẠT) for both, under the counting rules the user fixed on 04/12/2026. The sources you hold do not yet contain the current dated status lines of docs/LO-TRINH.md, which say: T1 'Trạng thái 04/12/2026: CHƯA ĐẠT ... 17/20 phiên sạch ... T1 đạt khi hết phiên 10/12/2026 NẾU không có lượt bấm tay hay lượt hỏng nào' and T4 'Trạng thái 04/12/2026: CHƯA ĐẠT ... PB-003 mẫu quá ngắn (n=36 < 40): không in KTC'; those dated lines stay and will be marked as superseded. T1 (rule: the 20 latest phiên must all be clean; a phiên is clean when a quet-so-lenh run succeeded by cron or by the Windows task VibeStock_BamQuet_1540 pressed at 15:40; a manual workflow_dispatch, attempt > 1 or a failed run is an intervention): the 20 phiên 12/11 to 10/12/2026 are 20 of 20 clean; a second count that assigns runs to the closed 15:30 candle gives 19 of 20, only because one 15:40 dispatch of 18/11 has no line in the task log and counts as the task by the 15:40-15:45 time rule; T1 still depends on the user's machine being on at 15:40. T4 (rule: tools/san_dau.py bang prints a real confidence interval against the basket for at least 3 arms, none labelled 'mẫu quá ngắn'): PB-001 (n=53), PB-002 (n=53) and PB-003 (n=41) all print one; the intervals of PB-001 and PB-002 contain 0 and the upper end of PB-003 is +0.000; all three arms are exploratory (tham_do), and PB-001 equals the replayed real path; a printed interval is not an edge. T2 is recorded NOT MET on 04/12/2026 and is not re-measured here, T5 is recorded NOT MET and T7 has no measurement line, so v1.0 is not done; no threshold, code or signed text is changed. Is there ANY place in your sources that CONTRADICTS these conclusions or would become FALSE once they are written? For example: a sentence saying T1 or T4 is still open or can only be met after a later date, written as a present fact and not as a dated record, a sentence saying the daily scan needs no Windows-task press, or that GitHub cron alone runs it on time every day, a sentence saying PB-003 cannot have a confidence interval, or that a phiên of PB-003 needs a different n than 40, a sentence saying a confidence interval printed by san_dau.py proves an edge, or that exploratory arms count toward K, a sentence saying stage C or v1.0 can close while T2, T5 or T7 is open. Quote each such sentence exactly and name the file and heading. A dated record that already carries a later marker such as a red circle or 'HẾT ĐÚNG' is not a contradiction. If you find nothing in the sources that contradicts it, say exactly that and do not invent one. Answer in Vietnamese.",
+      "o_thoat": "If you find nothing in the sources that contradicts it, say exactly that and do not invent one.",
+      "tra_loi": {
+        "sha256": "dedbaa0c67c931ee69e280bac14e53b3706b5007e597b96cb1339637b738b590",
+        "dai16": 3176,
+        "trich_dan": [
+          {
+            "n": 1,
+            "nguon": "LO-TRINH.md @d61f874"
+          },
+          {
+            "n": 2,
+            "nguon": "LO-TRINH.md @d61f874"
+          },
+          {
+            "n": 1,
+            "nguon": "LO-TRINH.md @d61f874"
+          },
+          {
+            "n": 2,
+            "nguon": "LO-TRINH.md @d61f874"
+          },
+          {
+            "n": 2,
+            "nguon": "LO-TRINH.md @d61f874"
+          },
+          {
+            "n": 2,
+            "nguon": "LO-TRINH.md @d61f874"
+          },
+          {
+            "n": 2,
+            "nguon": "LO-TRINH.md @d61f874"
+          },
+          {
+            "n": 3,
+            "nguon": "HANDOFF.md @eef5040"
+          },
+          {
+            "n": 4,
+            "nguon": "CLAUDE.md @86d43d1"
+          },
+          {
+            "n": 5,
+            "nguon": "CLAUDE.md @86d43d1"
+          },
+          {
+            "n": 4,
+            "nguon": "CLAUDE.md @86d43d1"
+          },
+          {
+            "n": 4,
+            "nguon": "CLAUDE.md @86d43d1"
+          },
+          {
+            "n": 5,
+            "nguon": "CLAUDE.md @86d43d1"
+          },
+          {
+            "n": 4,
+            "nguon": "CLAUDE.md @86d43d1"
+          },
+          {
+            "n": 5,
+            "nguon": "CLAUDE.md @86d43d1"
+          },
+          {
+            "n": 6,
+            "nguon": "thiet-ke-c1-san-dau.md @3d87a20"
+          },
+          {
+            "n": 7,
+            "nguon": "thiet-ke-c1-san-dau.md @3d87a20"
+          },
+          {
+            "n": 8,
+            "nguon": "thiet-ke-c1-san-dau.md @3d87a20"
+          },
+          {
+            "n": 9,
+            "nguon": "LO-TRINH.md @d61f874"
+          }
+        ]
+      },
+      "phat_hien": [
+        {
+          "noi_dung": "Sổ tay nêu: docs/LO-TRINH.md, hàng C1 (mục ### C — Sân đấu phương án), câu \"PB-003 mới có 15 phiên tiến-về-trước ở lần đo gần nhất, mọi KTC của nó còn là \"mẫu quá ngắn\", xem docs/STATE.md BƯỚC 257.\" sẽ thành SAI khi BƯỚC 324 ghi n = 41 và KTC thật, vì câu chưa có dấu 🔴 hay HẾT ĐÚNG.",
+          "tu_kiem": "Tự kiểm 11/12/2026 ở gốc vibe_wt_324: ../vibe_preview/.venv/Scripts/python.exe -X utf8 ../vibe_logs_324/tu_kiem_so_tay.py > ../vibe_logs_324/tu_kiem_so_tay.txt. Trích dẫn: tools/doi_chieu_trich_dan.py \"PB-003 mới có 15 phiên tiến-về-trước ở lần đo gần nhất, mọi KTC của nó còn là \\\"mẫu quá ngắn\\\", xem docs/STATE.md BƯỚC 257.\" -> KHỚP, LO-TRINH.md. Vị trí ký tự trong dòng C1 của docs/LO-TRINH.md ở nhánh này: dấu \"HẾT ĐÚNG 06/11/2026: PB-003\" ở 568, câu \"15 phiên\" ở 690, dấu \"Trạng thái 04/12/2026 (BƯỚC 319)\" ở 884, \"Câu \"15 phiên\" ở trên giữ nguyên làm lịch sử\" ở 1129, dấu \"Trạng thái 11/12/2026 (BƯỚC 324)\" ở 1182. Cả 19 trích dẫn của sổ tay mang nhãn nguồn cũ \"LO-TRINH.md @d61f874\" (trich_dan_notebooklm_324.json), bản chưa có dấu 04/12 và 11/12 (git diff --stat d61f874 origin/main -- docs/LO-TRINH.md -> 4+/4-).",
+          "phan_quyet": "SAI. Trên cây hiện tại câu đã có hai dấu ngày đứng sau (04/12 và 11/12) và chữ \"giữ nguyên làm lịch sử\"; sổ tay đọc nguồn cũ @d61f874 (nguồn cũ được leader chấp nhận ở mục Độ tươi). Đúng ở một điểm nhỏ: bản thân câu không tự mang dấu, chỉ dấu đứng sau. Việc đã làm: BƯỚC 324 thêm dấu 11/12 cùng hàng, không xoá chữ cũ."
+        },
+        {
+          "noi_dung": "Sổ tay nêu: CLAUDE.md, mục \"## Quét tự động — Actions là nơi duy nhất\", đoạn \"Task Scheduler VibeStock_QuetPhien đã Disabled từ 21/08/2026. Quét chạy ở GitHub Actions (quet-so-lenh.yml; ...)\" không nhắc việc kích hoạt quet-so-lenh hiện dựa vào tác vụ Windows VibeStock_BamQuet_1540 lúc 15:40 trên máy người dùng, nên \"Actions là nơi duy nhất\" không phản ánh đủ thực tế vận hành khi T1 phụ thuộc máy ấy.",
+          "tu_kiem": "Tự kiểm 11/12/2026: tools/doi_chieu_trich_dan.py \"Task Scheduler VibeStock_QuetPhien đã Disabled từ 21/08/2026. Quét chạy ở GitHub Actions\" -> KHỚP, CLAUDE.md; ../vibe_preview/.venv/Scripts/python.exe -X utf8 ../vibe_logs_324/tu_kiem_so_tay.py: số dòng chứa BamQuet: CLAUDE.md 0 · README.md 0 · docs/HANDOFF.md 2 (:339 :341) · docs/LO-TRINH.md 1 (:91) · docs/STATE.md 1; tiêu đề ở CLAUDE.md :272. Quét thật vẫn chạy ở Actions (cron + tác vụ bấm workflow_dispatch).",
+          "phan_quyet": "THẬT, là một chỗ THIẾU và không phải mâu thuẫn với kết luận của BƯỚC 324: tiêu đề đúng về NƠI quét, thiếu AI bấm lượt 15:40. KHÔNG sửa CLAUDE.md ở BƯỚC 324 (file luật, leader chốt); sửa ở BƯỚC 325 nếu người dùng duyệt câu chữ."
+        }
+      ]
     }
   },
   "_gioi_han_NGUON_LA_BAN_CHUP": "NGUON CUA SO TAY LA MOT BAN CHUP, khong phai file dang song trong repo — va mot bản chụp thi cu di trong im lang. Đo 14/09/2026: sổ tay đang đọc một `STATE.md` dừng ở BƯỚC 41 (08/09/2026). Lúc ấy repo đã có 72 mục, cao nhất là BƯỚC 73 — tức 32 mục và 147.821/497.902 ký tự (30%) NẰM NGOÀI tầm nhìn của nó, suốt sáu ngày, và không lượt soát nào ghi điều đó. Ba lượt ĐO 5, ĐO 6, ĐO 8 đều chạy trên bản thiếu ấy; chúng không sai, vì câu trả lời của chúng trỏ vào BƯỚC 8 và BƯỚC 25 — nằm trong phần thấy được — nhưng chúng KHÔNG THỂ phát hiện một phép đo trùng với BƯỚC 42-69. ĐÃ SỬA cùng ngày: nguồn chuyển sang URL thô của nhánh `main` (`https://raw.githubusercontent.com/Siner0808/vibe-stock-analysis/main/...`), nên mỗi lượt nạp lại lấy bản đã merge. LUẬT TỪ NAY: trước khi tin một lượt soát, HỎI sổ tay mục BƯỚC lớn nhất nó đọc được và đối chiếu với `grep -c '^## BƯỚC' docs/STATE.md`. — ĐO LẠI 16/09/2026: sổ tay thấy tới BƯỚC 73, repo ở BƯỚC 85, lệch 12 BƯỚC. Và phép BỎ CHỌN nguồn không sống qua phiên: 15/09 để lại 5 nguồn, 16/09 cả 9 được tích lại. Nên độ tươi phải ĐO LẠI mỗi lượt soát, không được nhớ từ lượt trước. — CÁCH SỬA tìm ra 16/09/2026 (BƯỚC 88): không có nút làm mới, phải XOÁ rồi THÊM LẠI; hộp thêm nguồn nhận nhiều URL ngăn cách bằng dấu cách. Sau lượt ấy sổ tay đi từ BƯỚC 73 lên 87, đúng bằng repo. Nhưng nguồn URL vẫn là ảnh chụp, nên nó sẽ cũ lại từ BƯỚC kế tiếp — đo độ tươi vẫn là việc bắt buộc mỗi lượt soát. — LÀM TƯƠI LẠI 21/09/2026 (BƯỚC 110): 15 nguồn / 5 cặp trùng / chụp ở BƯỚC 106 → 10 nguồn / 0 trùng / cả 10 lấy về hôm nay, sổ tay khai đúng BƯỚC 109. Năm cặp trùng GỌI ĐƯỢC TÊN bằng `aria-label` của từng hàng, không cần nhìn nhãn cắt cụt. Và `git diff --name-only <commit nạp nguồn> HEAD` cho biết tài liệu nào thật sự cũ — bảy trên mười giống hệt từng byte nên xoá bản nào cũng như nhau; chỉ ba file phải xoá hết rồi dán lại.",
