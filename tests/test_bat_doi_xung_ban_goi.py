@@ -358,11 +358,19 @@ def test_BANG_tach_Streamlit_Cloud_khoi_GitHub_Actions_va_khong_khai_free_cho_Ac
 
 
 def test_CAU_CU_free_tren_Cloud_chi_con_duoi_dau_HET_DUNG():
-    """Số/câu cũ được giữ nhưng phải ĐÁNH DẤU (`docs/HANDOFF.md` mục 4)."""
+    """Số/câu cũ được giữ nhưng phải ĐÁNH DẤU (`docs/HANDOFF.md` mục 4).
+
+    BƯỚC 325 (11/12/2026, người dùng *"Chuyển ba câu (Recommended)"*): hai câu cũ này được CHUYỂN
+    NGUYÊN VĂN từ `CLAUDE.md` sang `docs/lich-su/CLAUDE-md-2026-12-11.md` để nhường chỗ dưới trần
+    26.000 ký tự. Chúng vẫn phải còn ở MỘT trong hai nơi và vẫn phải mang dấu HẾT ĐÚNG ở nơi đó:
+    biến mất khỏi cả hai thì phép kiểm này đỏ."""
     khoi = _khoi_bat_doi_xung()
+    lich_su = (GOC / "docs" / "lich-su" / "CLAUDE-md-2026-12-11.md").read_text(encoding="utf-8")
     for cau in ("báo LỆCH trên cloud vĩnh viễn", "Streamlit Cloud: free"):
-        assert cau in khoi, f"câu cũ {cau!r} biến mất — nếu cố ý gỡ thì sửa cả phép kiểm này"
-        i = khoi.index(cau)
-        assert "HẾT ĐÚNG" in khoi[max(0, i - 300): i + 300], (
+        van = khoi if cau in khoi else lich_su
+        assert cau in van, (f"câu cũ {cau!r} biến mất khỏi cả CLAUDE.md lẫn bản lưu BƯỚC 325 — "
+                            "nếu cố ý gỡ thì sửa cả phép kiểm này")
+        i = van.index(cau)
+        assert "HẾT ĐÚNG" in van[max(0, i - 300): i + 300], (
             f"câu cũ {cau!r} đứng TRẦN, không mang dấu HẾT ĐÚNG")
     assert "kiem_goi()" in khoi and "KHỚP (đo 09/10/2026)" in khoi
