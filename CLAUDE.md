@@ -7,8 +7,7 @@ công khai (`nguon_gia_cong_khai`, BƯỚC 267; trước đó `vnstock`). Phát 
 > vào ngữ cảnh mỗi phiên — mỗi KB ở đây là chi phí trả ở MỌI lượt gọi công
 > cụ. Lịch sử (khối 🔴 "HẾT ĐÚNG", các bảng đo đã bị thay, sự cố đã xử lý)
 > nằm ở **`docs/lich-su/CLAUDE-md-2026-09-30.md`** (bản nguyên văn) và
-> `docs/STATE.md`. Tìm lại một khẳng định cũ: `grep -n "<từ khoá>"
-> docs/lich-su/CLAUDE-md-2026-09-30.md`.
+> `docs/STATE.md`.
 >
 > **BẮT ĐẦU Ở ĐÂY: `docs/HANDOFF.md`** (ba lệnh đầu tiên, mốc đang chặn,
 > ba ràng buộc). Ưu tiên khi mâu thuẫn: `HANDOFF` → `STATE` → file này.
@@ -249,8 +248,6 @@ chỉ xét ở phiên chấm; ba dòng chưa chạy lại còn khớp được �
 | Streamlit Cloud | 🔴 *silver (đo 09/10/2026), HẾT ĐÚNG từ 11/11/2026:* không cài `vnstock` | không có nguồn | không áp dụng | `nguon_gia_cong_khai`; chưa đo chạy |
 | GitHub Actions | CHƯA đọc (không cài `vnstock`) | không có nguồn | không áp dụng | `nguon_gia_cong_khai`; công khai trả 200; quét thật ĐÃ chạy từ 11/11/2026 |
 
-🔴 **HẾT ĐÚNG 09/10/2026:** hàng cũ *"GitHub Actions · Streamlit Cloud: free · 8 kỳ · 60/phút"* là SUY LUẬN, chưa từng đo (`docs/STATE.md` BƯỚC 166).
-
 Bất đối xứng KHÔNG CHỈ nằm ở BCTC và hạn mức ⚠️: còn ở **bản thư viện**.
 `requirements.txt` khai MỌI gói bằng **sàn** (hết ghim `==` của vnstock/vnai từ BƯỚC 267;
 trước đó BƯỚC 127) nên mỗi lượt CI lấy bản MỚI NHẤT
@@ -265,11 +262,13 @@ Nó chia ba hạng, in đủ tên và hai số hiệu của từng gói lệch, 
 0/1/2 (không chạm quyết định / có chạm / chưa kiểm được). Quần thể là **giao
 của hai bên đọc được** (lỗi 80: dụng cụ tự khai bảy tên gõ tay chỉ thấy 1 trong
 32 lệch). Còn `pyarrow` (repo KHÔNG nhập; số hiệu CI trôi theo ngày). Lớp lệch còn lại luôn phải đọc
-bằng lệnh trên, không đọc ở đây. `vnstock_goi.kiem_goi()` trên Streamlit Cloud cho KHỚP (đo 09/10/2026). 🔴 Câu cũ *"báo LỆCH trên cloud vĩnh viễn — đó là báo ĐÚNG"* HẾT ĐÚNG (nó suy Cloud là free). Trên Actions hạng chưa đọc: LỆCH ở đó chưa phải báo đúng hay sai cho tới khi đo.
+bằng lệnh trên, không đọc ở đây. `vnstock_goi.kiem_goi()` trên Streamlit Cloud cho KHỚP (đo 09/10/2026). Trên Actions hạng chưa đọc: LỆCH ở đó chưa phải báo đúng hay sai cho tới khi đo.
 
 ---
 
 ## Quét tự động — Actions là nơi duy nhất
+
+> ⚠️ Ghi 11/12/2026 (BƯỚC 325): lượt quét vẫn CHẠY ở Actions, nhưng từ 14/11/2026 tác vụ Windows VibeStock_BamQuet_1540 trên máy người dùng BẤM quet-so-lenh.yml lúc 15:40 thứ Hai–Sáu, vì cron GitHub trễ nhiều giờ; hai cron giữ làm dự phòng. Máy tắt lúc 15:40 thì chỉ còn cron. Script và nhật ký ở ../vibe_bam_quet/, ngoài repo.
 
 Task Scheduler `VibeStock_QuetPhien` đã **Disabled** từ 21/08/2026. Quét chạy
 ở GitHub Actions (`quet-so-lenh.yml`; ba workflow `quet-so-lenh` · `canh-cong-c5`

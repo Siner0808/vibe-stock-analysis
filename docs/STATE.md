@@ -30540,3 +30540,107 @@ BƯỚC chạm file luật `docs/LO-TRINH.md` nên HỎI THẬT một lượt (m
 - **KHÔNG nói:** *"T1 ổn định"* (phụ thuộc máy bật lúc 15:40 và một lượt phân loại); *"một phương án có lợi thế"* (một KTC không là lợi thế; hai KTC chứa 0, một chạm 0); *"v1.0 sẽ đạt"* hay *"giai đoạn C xong"*; *"`CLAUDE.md` sai"* (nó đúng về nơi quét, thiếu ai bấm); *"chuông 10/12 là lỗi của quét"*.
 
 **Năm cổng:** chạy ở commit cuối, SAU khi BƯỚC 323 vào `main` và `origin/main` đã gộp vào nhánh, bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_324/nam_cong`, cùng `tools/buoc_cham_luat.py 324`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).
+
+## BƯỚC 325 — SOÁT ĐỊNH KỲ 21 (TRỄ MỘT NGÀY; 127/127 LỜI KHAI PHÁN LẠI: 68 THẬT · 12 SAI · 47 SAI MỘT PHẦN, CỘNG 3 DÒNG VỪA VIẾT) + 54 CÂU NGOÀI TẦM CÔNG CỤ + ĐO 27 LƯỢT ĐỌC 10 (CHƯA ĐỦ; BĂM SỔ KHÔNG ĐỔI) + LÔ SỬA FILE LUẬT (T2 · Q13 · GHI CHÚ TÁC VỤ 15:40) (11/12/2026)
+
+**Mốc:** quy-trinh — soát định kỳ lượt 21 (nhịp 7 ngày, trễ 1 ngày) + ĐO 27 lượt đọc 10 + lô sửa file luật (T2 · Q13 · ghi chú tác vụ 15:40)
+
+Phiên con của leader (lượt 20 = BƯỚC 315, làm 03/12; hạn lượt 21 ở HANDOFF là 10/12, làm 11/12 nên **trễ một ngày**; việc đến hạn theo HANDOFF 🧭 BƯỚC 315: *"Việc kế: lượt soát 21 và lượt đọc 10 vào 10/12/2026"*). Nhánh `soat/soat-21-325` tạo từ `origin/main` `e076f6e`, sau đó hợp nhất `origin/main` `c1e67f6` (#368 BƯỚC 323 và #369 BƯỚC 324; hợp nhất tua nhanh, không xung đột) TRƯỚC khi viết gì; worktree ngoài repo `vibe_wt_325`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_325/`; đề bài `../vibe_logs_325/de_bai_325.md`. **Không đổi mã sản phẩm, điểm, ngưỡng, sổ lệnh hay kết luận đo.** Chạm file luật: `docs/LO-TRINH.md` (hai sửa) và `CLAUDE.md` (một ghi chú, ba đoạn chuyển ra), nên đi qua sổ tay THẬT (mục *Sổ tay NotebookLM*).
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG** (nguyên văn, leader chuyển; 08/12/2026): gộp lô sửa file luật vào lượt soát 21 — *"Gộp vào soát 21 (Recommended)"*.
+- **NGƯỜI DÙNG** (11/12/2026, nguyên văn, leader chuyển): lời văn hai sửa ở `docs/LO-TRINH.md` (R1 ô ⚠️ ở dòng T2; R2 gạch *chờ người dùng* của Q13) — *"Duyệt cả hai (Recommended)"*; ghi chú về tác vụ Windows ở `CLAUDE.md` — *"Duyệt, gộp vào 325 (Recommended)"*; chỗ chứa cho ghi chú đó (CLAUDE.md đứng ở 25.999 ký tự, trần 26.000) — *"Chuyển ba câu (Recommended)"*; nguồn sổ tay cũ — *"Xoá 4 bản cũ (Recommended)"*.
+- **NGƯỜI DÙNG** (26/11/2026, nguyên văn, luật đang dùng cho ĐO 27): *"Sổ không đổi thì chỉ ghi băm (Recommended)"*; script ngoài repo theo *"Giữ script ngoài repo cho lượt 7 (Recommended)"* (12/11/2026).
+- **QUYẾT ĐỊNH CỦA LEADER** (theo ủy quyền 22/11/2026; vòng grilling đầu lượt này, trả lời "yes" cho đề xuất của phiên con): R4 (`docs/LO-TRINH.md` :250 *"CHƯA chọn"*) KHÔNG sửa vì đã nằm trong `~~…~~ 🔴 HẾT ĐÚNG 07/11/2026`; R3 (`.claude/skills/dow-theory-analysis/SKILL.md` :8) KHÔNG sửa vì :10 đã là ô ⚠️ HẾT ĐÚNG lượt 16; `**Mốc:**` ghi `quy-trinh`; làm tươi sổ tay chỉ ba nguồn đổi (LO-TRINH, HANDOFF, đuôi STATE) và nói thẳng ba nguồn còn CŨ; các khối 🧭 BƯỚC 317–324 phán SAU khi #369 vào `main`; kéo Sheets MỘT lần cho ĐO 27.
+- **PHIÊN CON (BƯỚC này):** mở lại từng lời khai, chạy lệnh, phán; áp đúng chữ đã duyệt (`../vibe_logs_325/lo_luat_diff.md`, `../vibe_logs_325/ap_dung_luat_325.py`); KHÔNG sửa mã, ngưỡng, `lich_giao_dich.py`, sổ Sheets; không `run_daily`, không `gh workflow run`, không merge, không canh CI.
+
+### Lệnh đầu — `tools/soat_loi_khai_cu.py`
+
+```
+trên e076f6e : 125 lời khai · chưa ai mở: 6    (../vibe_logs_325/soat_loi_khai_cu.txt)
+trên c1e67f6 : 127 lời khai · chưa ai mở: 8    (../vibe_logs_325/soat_loi_khai_cu_c1e67f6.txt)
+sau khi viết : 130 lời khai · chưa ai mở: 11   (../vibe_logs_325/soat_loi_khai_cu_sau.txt)
+7 dòng sổ không còn khớp lời khai nào          (lượt 20: 7)
+```
+
+Tám lời khai chưa ai mở là tám khối 🧭 `docs/HANDOFF.md` của BƯỚC 324 · 322 · 323 · 321 · 320 · 319 · 318 · 317 (:335 … :351 ở `c1e67f6`). Sau khi viết khối 🧭 BƯỚC 325, ô ⚠️ 11/12 và bullet *Lịch nghỉ 2027 — tra 11/12/2026* vào HANDOFF, công cụ in 130 · 11 (ba dòng vừa viết).
+
+**Phán: 71 THẬT · 12 SAI · 47 SAI MỘT PHẦN** trên 130 mục có `dong` (đếm bằng tiền tố `phan_quyet`; `../vibe_logs_325/build_soat_21.py dem`). Tách: 119 lời khai cũ giữ hướng phán của lượt 20 = 68 THẬT · 12 SAI · 39 SAI MỘT PHẦN (lượt 20: 69 · 12 · 38 trên cùng mục kể cả ba dòng vừa viết; một dòng chuyển THẬT → SAI MỘT PHẦN: khối 🧭 BƯỚC 315, vì *Việc kế: lượt soát 21 … vào 10/12/2026* đã làm); tám lời khai mới (khối 🧭 BƯỚC 317–324) = 0 THẬT · 0 SAI · 8 SAI MỘT PHẦN (phần mã và số đo đọc lại khớp, nhưng mỗi khối có *Việc kế* / *Chưa làm* hết đúng theo thời gian); ba dòng vừa viết = 3 THẬT (khối 🧭 BƯỚC 325, ô ⚠️ 11/12, bullet *Lịch nghỉ 2027*; dòng thứ ba THẬT với giới hạn: *"CHƯA thấy"* là kết quả của lượt TÌM, không phải *"chưa có"*). Số của HANDOFF (127: 68 · 12 · 47) là phần trước khi tính ba dòng vừa viết. Các lệnh về MÃ chạy lại đủ trên cây `c1e67f6` (`../vibe_logs_325/kiem_loi_khai.py` · `kiem_them2.py` · `kiem_moi.py` · `kiem_moi_325.py` · `kiem_ngoai_325.py`, đầu ra `.out` cùng thư mục; bản trên `e076f6e` giữ ở `*_e076f6e.out`); `diff` với đầu ra lượt 20 chỉ là số tệp AST (456), số dòng HANDOFF, số test (mốc 6774) và thời gian chạy.
+
+### Lệnh thứ hai — `tools/kiem_duong_ngoai_repo.py`
+
+```
+trước lượt : 0 chết · 20 sử liệu · 71 còn   (mã thoát 0)
+sau lượt   : 0 chết · 20 sử liệu · 71 còn   (mã thoát 0)
+```
+
+Nhật ký: `../vibe_logs_325/duong_ngoai_truoc.txt` · `duong_ngoai_sau.txt`. (Lượt 20 kết thúc ở `2 chết · 18 sử liệu · 70 còn`, đọc ở `docs/soat-dinh-ky.json` mục 2026-12-03; sau đó BƯỚC 318 xử lý hai con trỏ chết nên đầu lượt này đã là `0 chết`. Lượt này thêm một tệp lưu trữ nhưng không đổi ba con số.)
+
+### Phát hiện của lượt
+
+1. **Tám khối 🧭 BƯỚC 317–324 ở HANDOFF hết đúng theo thời gian ở các câu *Việc kế* / *Chưa làm*** (PR #362–#369 đều đã hợp nhất; `gh pr list --state open` → `[]`). Đã đánh dấu bằng MỘT ô ⚠️ 11/12 ngay dưới khối 🧭 BƯỚC 325 (sáu nhóm). Câu cũ giữ nguyên.
+2. **`hau-kiem-loi.yml` sau #365: 19 lượt (14 `workflow_run` + 5 `schedule`), 19/19 `success`, 0 lần `429`** trong log (`../vibe_logs_325/kiem_moi_325.out`; đếm bằng `gh run view <id> --log`). Hai chỗ *Chưa kiểm* của khối 320 (`workflow_run` có kích thật không; đếm `429` sau một tuần) đã có câu trả lời. Còn KHÔNG KIỂM: 503 có tính vào hạn mức 20 request/ngày không.
+3. **T1 đếm lại hôm nay cho cùng kết quả của BƯỚC 324**: `../vibe_logs_325/t1_dem_v2_325.out` → 20 phiên gần nhất 12/11 → 10/12 **20/20 SẠCH**, chuỗi SẠCH hiện tại 20, dài nhất 29 (kết thúc 06/11); đếm độc lập theo nến đóng 19/20 (lệch ở lượt `44268965531`, 18/11); 16/17 dispatch khớp dòng BAM. Khác duy nhất: 230 lượt (228 lúc đó) và hai lượt lịch ngày 11/12 (08:51 `48693555879`, 10:19 `48704939308`, `success`), nên câu của BƯỚC 324 về phiên 10/12 chưa có lượt LỊCH nào tới 08:20 ICT đúng lúc đo và hết đúng nay. T4 KHÔNG đếm lại (cần kéo Sheets; lượt kéo duy nhất của BƯỚC này dành cho ĐO 27).
+4. **Một chỗ SAI trong bản ghi BƯỚC 324** (không sửa bản ghi có ngày; ghi ở đây): *"cả 19 trích dẫn mang nhãn nguồn cũ"* — `../vibe_logs_324/trich_dan_notebooklm_324.json` có 8 trích dẫn `LO-TRINH.md @d61f874` + 1 `HANDOFF.md @eef5040` (9 nguồn CŨ) và 10 trích dẫn nguồn TƯƠI (7 `CLAUDE.md @86d43d1`, 3 `thiet-ke-c1-san-dau.md @3d87a20`). Kết luận của BƯỚC 324 (sổ tay đọc `LO-TRINH.md` chưa có dấu 04/12 và 11/12) đúng: `git show d61f874:docs/LO-TRINH.md` có dòng C1 KHÔNG chứa `Trạng thái 04/12/2026 (BƯỚC 319)`.
+5. **Ảnh chụp của BƯỚC 323 chụp trước mục G** (`../vibe_logs_323/tab_san_dau_fixture.png`, đã mở xem): dòng *"5 phiên bị LOẠI … ['2026-08-05', …]"* trong ảnh còn là list Python, trong khi mục G nối các ngày bằng ", ". Mã đúng (29 test xanh, `pytest tests/test_san_dau_tab.py` → 29 passed 54,14 s); chỉ ảnh không còn khớp từng chữ.
+6. **Bảng dòng mã của BƯỚC 322**: `paper_runner.py:281-282` KHÔNG phải chỗ gọi `_analyze` (đó là `return` và `if not fib.vua_ngan_sach:`); lời gọi nằm ở `paper_runner.py:309` trong `run_session` (:291). Phán SAI MỘT PHẦN ở mục ngoài tầm tương ứng.
+7. **R3 và R4 của báo cáo `don-ngu-canh` 08/12/2026 là báo nhầm** (báo cáo chỉ tìm cụm chữ, không tìm dấu): `sed -n 10p .claude/skills/dow-theory-analysis/SKILL.md` là ô ⚠️ HẾT ĐÚNG (lượt 16, BƯỚC 254); `sed -n 250p docs/LO-TRINH.md` có *"CHƯA chọn"* chỉ bên trong `~~…~~ 🔴 HẾT ĐÚNG 07/11/2026`. Không sửa (sửa nữa là đánh dấu đôi).
+8. **`tools/so_ban_goi.py` mặc định → mã 1, LỆCH 46/79** (CI lượt 48705490407; lượt 20: 44/79, `docs/STATE.md` BƯỚC 315); `pyarrow` máy 24.0.0 · CI 26.0.1 và repo KHÔNG nhập (AST 0 tệp). `tools/doc_bang_loi.py` → `190 lỗi · phân lớp đầy đủ` (không đổi); AST 456 tệp `.py`.
+9. **Ghi chú tác vụ 15:40 ở `CLAUDE.md` và một điều cần người dùng nghĩ lại.** Đã đọc (chỉ-đọc): tác vụ `VibeStock_BamQuet_1540` là *weekly* (`DaysOfWeek` 62 = thứ Hai–Sáu), `StartBoundary` 2026-11-14T15:40:00+07:00, chạy `powershell.exe … ../vibe_bam_quet/bam_quet.ps1`, `State` Ready, `LastRunTime` 10/12/2026 15:40, `LastTaskResult` 0; `bam_quet.log` có 16 dòng `BAM` (lần đầu 16/11/2026 15:40; ngày 14/11 chỉ có dòng `THU (khong bam)`); `.github/workflows/quet-so-lenh.yml` có đúng hai cron `35 8 * * 1-5` và `5 10 * * 1-5`. Mọi vế của ghi chú đúng, KHÔNG sửa chữ đã duyệt. **Nhưng** `Settings.StartWhenAvailable = True` (đọc bằng `Get-ScheduledTask`): máy tắt lúc 15:40 mà bật lại SAU ĐÓ cùng ngày thì Windows chạy bù tác vụ ngay khi có thể, nên *"Máy tắt lúc 15:40 thì chỉ còn cron"* chỉ đúng khi máy không bật lại trong ngày (`WakeToRun` = False: máy ngủ không bị đánh thức). Ghi ở mục *Câu hỏi chờ quyết định*.
+10. **Không mở lỗi mới.** Không thấy lỗi quy trình mới: lỗi kế **212** (`loi-da-mac.md` lớn nhất 211, đọc lại hôm nay). Một lần suýt sai của chính lượt này, bắt được trước khi ghi: đầu ra `kiem_moi_325.out` chụp sớm còn con số 16 lượt `hau-kiem-loi`; khi viết HANDOFF so lại với `gh run list` (có thêm ba lượt ngày 11/12) mới thấy, đã chạy lại lệnh (19 lượt) rồi mới ghi.
+
+### Ngoài tầm công cụ (lệnh ghi kèm cây — lỗi 191)
+
+Chi tiết từng câu ở `docs/soat-dinh-ky.json` (lượt 2026-12-11, các mục không có `dong`). `tools/soat_ngoai_cong_cu.py diff e1f5eae e076f6e` → 44 câu chưa dấu (`docs/STATE.md` 38 · `docs/TIEU-CHI-DOC-TRUOC.md` 6; đếm theo `../vibe_logs_325/ngoai_tam.json`) và `diff e076f6e c1e67f6` → 10 câu (cả mười ở `docs/STATE.md` BƯỚC 323 · 324; `../vibe_logs_325/ngoai_tam_2.json`). Phán từng câu: **36 THẬT · 0 SAI · 7 SAI MỘT PHẦN · 11 KHÔNG KIỂM** (54 câu; `build_soat_21.py dem`). Bảy câu SAI MỘT PHẦN là các câu hết đúng theo thời gian hoặc có số dòng trôi (trong đó: BƯỚC 320 *Chưa kiểm* về `workflow_run`, BƯỚC 322 `paper_runner.py:281-282`, BƯỚC 323 ảnh chụp trước mục G, BƯỚC 324 câu *chưa có lượt lịch* tới 08:20 và trích dẫn *"cả 19"*; từng câu ở `docs/soat-dinh-ky.json`). KHÔNG KIỂM: quyết định của leader/người dùng (không phải phép đo), khai phạm vi phiên con, số đo của máy yên (đột biến, một lượt cổng), tab sống và nền sáng của tab sân đấu, lời leader về bản ghi phiên Claude Code ngày 18/11.
+
+### Lô sửa file luật
+
+Mọi sửa đi qua `tools/va_an_toan.py` (neo khớp đúng một lần), chạy bằng `../vibe_logs_325/ap_dung_luat_325.py`, CHỈ THÊM chữ ở `docs/LO-TRINH.md` (câu cũ giữ nguyên):
+
+- **R1 — dòng T2:** thêm cuối dòng một ô ⚠️ *"Ghi 11/12/2026 (BƯỚC 325, lô sửa file luật)"*: người dùng 04/12/2026, nguyên văn *"Giữ luật, T2 ghi trượt (Recommended)"* (`docs/STATE.md` BƯỚC 320, :30216) và ba điều của phương án ấy (không đổi quy tắc đếm sau khi đã thấy số — bất biến 7; #128 là một lần trượt vĩnh viễn, kết quả sau khi sửa giờ chạy chỉ báo kèm; v1.0 nói thẳng T2 chưa đạt, như T5). Câu tiêu chí và dòng trạng thái 04/12/2026 giữ nguyên.
+- **R2 — dòng *Ra khi* của giai đoạn B (:241):** `Q13 ở docs/QUYET-DINH-CHO.md, chờ người dùng` → `…, ~~chờ người dùng~~ 🔴 HẾT ĐÚNG 09/10/2026 (ghi 11/12/2026, BƯỚC 325): người dùng đã quyết Q13 ngày 09/10/2026, nguyên văn *"đồng ý không tính"* (phương án (a); docs/QUYET-DINH-CHO.md Q13, BƯỚC 172)`. Bằng chứng: `docs/QUYET-DINH-CHO.md` :358 và `so_bai_hoc.py:570 NGAY_NHAT_KY_BAT_DAU = "2026-09-28"`.
+- **`CLAUDE.md`:** thêm đúng một ô dưới tiêu đề *Quét tự động — Actions là nơi duy nhất* (chữ người dùng duyệt, giữ nguyên từng chữ). Để khỏi vượt trần 26.000 ký tự (`tests/test_do_token_phien.py:114`), chuyển NGUYÊN VĂN ba đoạn sang `docs/lich-su/CLAUDE-md-2026-12-11.md` (có thêm một hàng ở `docs/lich-su/README.md`): hàng *"🔴 HẾT ĐÚNG 09/10/2026: hàng cũ … SUY LUẬN"* (150 ký tự kể cả dòng trống), đuôi *"🔴 Câu cũ … HẾT ĐÚNG (nó suy Cloud là free)."* ở đoạn về `so_ban_goi.py` (93), câu *"Tìm lại một khẳng định cũ: `grep -n …`"* ở khối trích dẫn đầu file (89; `docs/lich-su/README.md` đã có cùng lời chỉ đường). **Chứng minh:** `../vibe_logs_325/kiem_claude_md_325.py` → *CLAUDE.md mới (bỏ ghi chú) BẰNG CLAUDE.md `c1e67f6` (bỏ ba đoạn): True*, ba đoạn đều có trong bản lưu, độ dài 25.999 → **25.996** (trần 26.000; `pytest tests/test_do_token_phien.py` → 22 passed).
+- **Không sửa:** R3, R4 (xem Phát hiện 7); `lich_giao_dich.py`; NGUYEN-TAC-DO-LUONG.md · MO-XE-KIEN-TRUC.md · SKILL.md · docs/TIEU-CHI-DOC-TRUOC.md.
+- `tools/buoc_cham_luat.py 325` đọc lịch sử git sau khi mục này nằm trong một commit; kết quả ghi ở thân PR.
+
+### Lịch nghỉ 2027 (chỉ-đọc; KHÔNG sửa `lich_giao_dich.py`)
+
+Tra 11/12/2026: năm lượt tìm web (HOSE · HNX · tiếng Anh) và bốn lần đọc trực tiếp — `vsdc.vn` (trang chủ liệt kê thông báo tới 11/12/2026 08:30, không có thông báo lịch nghỉ 2027), `hsx.vn/vi/tin-tuc` (khung rỗng, tải bằng JS), `hnx.vn` (lỗi chứng chỉ), `vsd.vn` (sai tên máy chủ). Thêm **lời leader**: đọc trực tiếp `https://www.hsx.vn/vi/lich-giao-dich` trong trình duyệt ngày 11/12/2026, trang chỉ có thông báo ngày 24/11/2026, chưa có lịch 2027 (`hnx.vn` chưa đọc được). `git grep -c 2027 -- lich_giao_dich.py` → mã 1 (không dòng nào), `PHU_TOI = '2026-12-31'`. Kết luận: CHƯA thấy thông báo 2027; *"chưa thấy"* là kết quả của lượt TÌM, không phải *"chưa có"*. Nếu thông báo xuất hiện, leader mở BƯỚC riêng (số BƯỚC 316 đã giữ; chạm số của `docs/LO-TRINH.md`, nên hỏi thật sổ tay). Tra tiếp 17/12 và 24/12; hạn cứng 28/12/2026.
+
+### ĐO 27 — lượt đọc 10 (theo `### SỬA ĐO 27`, BƯỚC 303)
+
+Luật (người dùng 26/11/2026, nguyên văn: *"Sổ không đổi thì chỉ ghi băm (Recommended)"*): kéo sổ MỘT lần chỉ-đọc, tính băm tám trường của mỗi lệnh không `HUY` có `entry_date`; băm BẰNG băm của lượt đọc đầy đủ gần nhất (lượt 8) thì chỉ ghi MỘT dòng.
+
+**Dụng cụ.** `../vibe_logs_325/chay_luot9_bam.py` (bản chép của lượt 9, chỉ đổi đường dẫn; chỉ băm, không kéo giá, không đọc lịch sự kiện, không chạy ba đối chứng, không ghi Sheets). Kết quả (`../vibe_logs_325/luot10_bam.log`): giờ kéo `2026-12-11T08:23:50`, **133 lệnh** trong phạm vi băm, **băm sổ `8649121a934ae459` = băm lượt 8** (và lượt 9; cũng lượt 6 · 7) ⇒ **băm sổ không đổi → kết cục giữ nguyên: CHƯA ĐỦ** (quần thể 6 lệnh, 5 có lịch, 0 DƯƠNG THẬT; số liệu lượt 8, không đọc lại). Sổ không đổi từ 12/11 (29 ngày). Bí mật: bản sao `.streamlit/secrets.toml` chép vào worktree chỉ trong lượt kéo rồi xoá ngay; `git status --short --ignored` sau đó chỉ còn `__pycache__/`.
+
+### Sổ tay NotebookLM
+
+BƯỚC chạm hai file luật (`docs/LO-TRINH.md`, `CLAUDE.md`) nên HỎI THẬT một lượt (mục `BƯỚC 325` của `docs/soat-notebooklm.json`; ghi bằng `tools/so_tay.py ghi`).
+
+**Làm tươi nguồn (leader, người dùng *"Xoá 4 bản cũ (Recommended)"*).** Thêm TRƯỚC, xoá SAU, năm nguồn dựng từ `c1e67f6` bằng chính công cụ của repo (`../vibe_logs_325/tao_nguon.py`, danh sách ở `../vibe_logs_325/nguon_so_tay.md`): `LO-TRINH.md @c1e67f6` · `HANDOFF.md @c1e67f6` · `STATE.md @c1e67f6 phan7/9 (BUOC 275-297)` · `phan8/9 (BUOC 298-318)` · `phan9/9 (BUOC 319-324)`; xoá bốn bản cũ `LO-TRINH.md @d61f874` · `HANDOFF.md @eef5040` · `STATE.md @3ceb248 phan7/8` · `STATE.md @eef5040 phan8/8`. Kiểm đọc-tới-cuối (leader): LO-TRINH, `phan8/9`, `phan9/9` trích đúng đoạn cuối ngay lần đầu; HANDOFF và `phan7/9` trả *không tìm thấy* khi hỏi gộp năm nguồn một câu rồi trích đúng đoạn cuối khi hỏi riêng (lỗi của mô hình, không phải nguồn bị cắt). **Độ tươi** (`tools/so_tay.py do-tuoi ../vibe_logs_325/nhan_nguon_325.txt --so-voi c1e67f6`, đầu ra `../vibe_logs_325/do_tuoi_325.txt`, mã thoát 1): 27 nguồn, **24 TUOI · 3 CU** (`NGUYEN-TAC-DO-LUONG.md @ed9a9ab` · `thiet-ke-c4-thi-truong-gia.md @58aa394` · `TIEU-CHI-DOC-TRUOC.md @eef5040`), `KET LUAN CU`. Ba nguồn CŨ KHÔNG nằm trong câu hỏi (nó nói về dòng T2 và *Ra khi* của `docs/LO-TRINH.md` và mục *Quét tự động* của `CLAUDE.md`, đều là nguồn TƯƠI), nên không nạp lại; hệ quả: *"không thấy mâu thuẫn"* chỉ nói về tài liệu NẰM TRONG sổ tay, ba tệp ấy còn ở bản cũ. Sau khi PR này vào `main`, `LO-TRINH.md` · `HANDOFF.md` · `CLAUDE.md` · hai nhãn STATE cuối sẽ CŨ.
+
+**Câu hỏi** (tiếng Anh, 2.595 đơn vị UTF-16, dựng bằng `tools/so_tay.py hoi --buoc "BƯỚC 325" … --js` qua `../vibe_logs_325/dung_cau.py`; nguyên văn `../vibe_logs_325/cau_hoi_325.txt` và ô `cau_hoi` của sổ, sha256 bỏ dòng cuối `214b35b5b32e83f96ec41c552322079c183788b0a6ad09b0420d1141fac51b96`): nêu ba kết luận sắp ghi (ô ⚠️ T2; gạch Q13; ghi chú tác vụ 15:40 ở `CLAUDE.md`), hỏi có CHỖ NÀO trong nguồn MÂU THUẪN hoặc sẽ thành SAI, kèm năm ví dụ, lối thoát *"If you find nothing in the sources that contradicts it, say exactly that and do not invent one."* và `Answer in Vietnamese.` Nhật ký chat xoá về 0 trước khi điền; gửi MỘT lần, cả 27 nguồn được đánh dấu chọn (leader).
+
+**Câu trả lời** (`../vibe_logs_325/tra_loi_notebooklm_325.txt`; trích dẫn `trich_dan_notebooklm_325.json`, 13 dấu trên 17 số — số 7, 8 và 13–16 nằm sau nút *more* nên không được chụp): 2.139 đơn vị UTF-16, sha256 `09f85ce757ee524427f1b38d4461dbd03293c98c27b094bb2c9eb020c87f6821` (`so_tay.py kiem-tra-loi` → KHỚP). **Phán quyết: ÂM** (`khong_tim_thay_gi: true`): *"Không tìm thấy câu nào trong các nguồn mâu thuẫn với ba nội dung sắp ghi ở BƯỚC 325 hoặc sẽ trở thành sai sau khi ghi."* Phần còn lại của câu trả lời là những khẳng định DƯƠNG về nội dung nguồn; tự kiểm từng khẳng định và quét câu ngược:
+
+- Dòng T2 hiện CHƯA ĐẠT, ca trượt duy nhất #128 TCB trễ 28 phút, dòng T1 nêu T2 · T5: **THẬT** (`../vibe_logs_325/kiem_325b.out` §C). Chuỗi *"Giữ luật, T2 ghi trượt (Recommended)"* có ở `docs/STATE.md` (BƯỚC 320 :30216 và BƯỚC 324 :30468) và `docs/HANDOFF.md`: THẬT.
+- Cụm *"Q13 … chờ người dùng"* còn ở dòng *Ra khi* của giai đoạn B trước khi sửa; `docs/QUYET-DINH-CHO.md` :358 *"đồng ý không tính"*; `NGAY_NHAT_KY_BAT_DAU = "2026-09-28"`: **THẬT** (§C · §D).
+- `CLAUDE.md` mục *Quét tự động* nhắc `VibeStock_QuetPhien` Disabled từ 21/08/2026 và trễ cron 4–10 giờ: THẬT. **Câu ÂM kiểm lại (lối thoát chặn BỊA, không chặn BỎ SÓT):** quét sáu mẫu câu ngược trên mọi `*.md` đang theo dõi (trừ `docs/lich-su/` và bảng lỗi; §E): `cron … đúng giờ` 0 dòng · `không cần bấm …` 0 dòng · tên tác vụ DUY NHẤT `VibeStock_BamQuet_1540` · `Q13 … chờ` 3 dòng (dòng sắp sửa, `docs/STATE.md` :21787 BƯỚC 169 viết lúc Q13 còn chờ và :30196 BƯỚC 319 chính là phát hiện này) · `T2 đạt` 2 dòng là khớp nhầm. Quét mẫu câu chỉ bắt được cách diễn đạt đã nghĩ tới, không phải mọi cách.
+- Mục 📏 (CLAUDE.md sát trần 26.000): THẬT, và đã xử lý bằng ba đoạn chuyển ra (xem *Lô sửa file luật*).
+
+### Câu hỏi chờ quyết định (không phải của người dùng, trừ khi leader nâng lên)
+
+1. **Ghi chú ở `CLAUDE.md` có sửa cho khớp `StartWhenAvailable = True` không?** Chữ người dùng duyệt: *"Máy tắt lúc 15:40 thì chỉ còn cron."* Thực tế: tác vụ chạy bù khi máy bật lại trong ngày. Đề xuất: giữ chữ đã duyệt (sai ít, về phía an toàn: hạ kỳ vọng), hoặc đổi thành *"… thì chỉ còn cron cho tới khi máy bật lại (tác vụ chạy bù)."* — đổi một dòng file luật nên cần người dùng duyệt chữ và sổ tay thật. Chưa hỏi người dùng.
+2. **Có tiếp tục đọc ĐO 27 mỗi tuần khi sổ không đổi?** Lượt 10 vẫn chỉ ghi băm (một lượt kéo Sheets). Sổ không đổi từ 12/11 (29 ngày); quần thể không tăng (cần ≥ 3 DƯƠNG THẬT; hiện 0). Quyết định của người dùng (thứ hiện trên kết cục ĐO 27), chưa hỏi lại; HANDOFF giữ nhịp lượt 22 · 18/12.
+3. **Lịch nghỉ 2027:** nếu HOSE/HNX/VSDC đăng thông báo, mở BƯỚC nhập lịch (hỏi thật sổ tay vì chạm số của `docs/LO-TRINH.md`).
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Giả thuyết bị bác:** *"một khối 🧭 BƯỚC 317–324 chỉ hết đúng ở dòng *Việc kế*"* — nhiều khối còn một vế *Chưa kiểm*/*Chưa làm* đã có đáp (khối 320: `workflow_run` có kích thật không; khối 317: `df34cf7` đã là tổ tiên); không gộp chung một phán quyết. *"R3 và R4 cần sửa"* — sai, đã mang dấu HẾT ĐÚNG (Phát hiện 7).
+- **Ước lượng sai của chính phiên này:** chưa có (một lần suýt sai ở Phát hiện 10, bắt được trước khi ghi).
+- **KHÔNG nói:** *"0 câu sai chưa xử lý"* — 12 SAI cũ đã có dấu tại chỗ; 47 SAI MỘT PHẦN và 7 câu ngoài tầm SAI MỘT PHẦN là các câu *hết đúng theo thời gian* còn nằm nguyên văn (câu cũ giữ nguyên, ô ⚠️ ở HANDOFF); không phủ số đọc từ Sheets ngoài băm, không đếm lại T2 · T4 (cần sổ), không phủ 11 câu KHÔNG KIỂM; không nói *"agent có lợi thế"* hay *"v1.0 gần xong"* (T2 · T5 · T7 chưa đạt).
+
+**Đánh số:** BƯỚC 325; **không mở ĐO** (`grep -o '^## ĐO [0-9]*' docs/TIEU-CHI-DOC-TRUOC.md | sed 's/## ĐO //' | sort -n | tail -1` → 40); **không mở lỗi mới** (lỗi kế **212**). Mốc số test (cổng 5): không đổi (`docs/moc_so_test.json` 6774; BƯỚC này không thêm test).
+
+**Năm cổng:** chạy ở commit cuối, SAU khi `origin/main` (`c1e67f6`) đã nằm trong nhánh, bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_325/nam_cong`, cùng `tools/buoc_cham_luat.py 325`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).
