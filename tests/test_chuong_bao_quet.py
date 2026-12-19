@@ -28,6 +28,12 @@ def _luot(ngay: str, ket_qua: str = "success", gio: str = "08:30") -> dict:
     return {"created_at": f"{ngay}T{gio}:00Z", "conclusion": ket_qua}
 
 
+def _chieu(ngay: dt.date) -> dt.datetime:
+    """16:23 UTC của `ngay` — SAU giờ chuông 09:23, nên `ngay` bị hỏi (BƯỚC 329)."""
+    return dt.datetime(ngay.year, ngay.month, ngay.day, 16, 23,
+                       tzinfo=dt.timezone.utc)
+
+
 # ─────────────────────────────────────────────────────────────────────
 # 1. Chọn ngày để soát
 # ─────────────────────────────────────────────────────────────────────
@@ -78,7 +84,7 @@ def test_chi_dem_luot_thanh_cong():
 def test_ngay_chi_co_luot_do_bi_coi_la_trong():
     """Ngày có 6 lượt nhưng đỏ hết vẫn là ngày không được quét."""
     runs = [_luot("2026-08-20", "failure") for _ in range(6)]
-    kq = cb.kiem_tra(runs, dt.date(2026, 8, 20), so_ngay=1)
+    kq = cb.kiem_tra(runs, _chieu(dt.date(2026, 8, 20)), so_ngay=1)
     assert kq["ngay_trong"] == ["2026-08-20"], kq
     print("PASS  ngày toàn lượt đỏ -> báo trống, không nhầm là đã quét")
 
@@ -89,7 +95,7 @@ def test_ngay_chi_co_luot_do_bi_coi_la_trong():
 
 def test_moi_ngay_deu_co_quet_thi_im_lang():
     runs = [_luot(n) for n in ("2026-08-19", "2026-08-20", "2026-08-21")]
-    kq = cb.kiem_tra(runs, dt.date(2026, 8, 21), so_ngay=3)
+    kq = cb.kiem_tra(runs, _chieu(dt.date(2026, 8, 21)), so_ngay=3)
     assert kq["ngay_trong"] == [], kq
     assert kq["chi_tiet"] == {"2026-08-19": 1, "2026-08-20": 1,
                               "2026-08-21": 1}, kq["chi_tiet"]
@@ -103,13 +109,13 @@ def test_bat_duoc_ngay_trong_o_giua():
     đó im lặng vĩnh viễn.
     """
     runs = [_luot("2026-08-19"), _luot("2026-08-21")]
-    kq = cb.kiem_tra(runs, dt.date(2026, 8, 21), so_ngay=3)
+    kq = cb.kiem_tra(runs, _chieu(dt.date(2026, 8, 21)), so_ngay=3)
     assert kq["ngay_trong"] == ["2026-08-20"], kq
     print("PASS  bắt được ngày trống ở giữa, không chỉ hôm nay")
 
 
 def test_khong_co_luot_nao_thi_bao_het_khoang_soat():
-    kq = cb.kiem_tra([], dt.date(2026, 8, 21), so_ngay=3)
+    kq = cb.kiem_tra([], _chieu(dt.date(2026, 8, 21)), so_ngay=3)
     assert kq["ngay_trong"] == ["2026-08-19", "2026-08-20", "2026-08-21"], kq
     print("PASS  không có lượt nào -> báo cả ba ngày")
 
