@@ -30830,3 +30830,55 @@ Không hỏi: BƯỚC KHÔNG đổi luật hay kết luận đo (không chạm f
 **Đánh số:** BƯỚC 326; **không mở ĐO**; **không mở lỗi mới** (không gặp lớp lỗi mới; lỗi 212 đã thuộc BƯỚC 329, lỗi kế **213**). Mốc số test (cổng 5): `docs/moc_so_test.json` cập nhật bằng `tools/kiem_so_test_khong_giam.py --cap-nhat --ly-do …` sau khi thêm test (số ở chính tệp).
 
 **Năm cổng:** chạy ở commit cuối bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_326/nam_cong`, cùng `tools/buoc_cham_luat.py 326`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).
+
+
+---
+
+## BƯỚC 331 — `kiem-dinh.yml` CHẠY HAI JOB DÀI CÙNG LÚC VÀ MỘT JOB TỔNG HỢP CUỐI TÊN `kiem-dinh`: `bo-test` · `cong-con-lai` · `kiem-dinh` (19/12/2026)
+
+**Mốc:** quy-trinh — thời gian CI: cả hàng rào là MỘT job tuần tự 36,8 phút (trần 45) và số test tăng mỗi BƯỚC; không mã mốc nào của `docs/LO-TRINH.md` nói về CI (QUYẾT ĐỊNH CỦA LEADER theo ủy quyền 22/11/2026: tuần 51 đã lỡ T7 nên việc quy trình được đặt ở đây có chủ ý)
+
+Phiên con của leader, nhánh `ci/chay-song-song-331` từ nhánh `san/hnx-sang-hose-326` tại `36d2aca` (PR #372 chưa merge; cây của nó là bản cuối), worktree ngoài repo `vibe_wt_331`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_331/`; đề bài `../vibe_logs_331/de_bai_331.md`. Người dùng vắng 19/12/2026 (*"làm cho đến khi hết quota và đừng hỏi lại tôi"*). **Không đụng** ruleset của `main`, các workflow khác, `concurrency`, bộ nhớ đệm, `CLAUDE.md`, `SKILL.md`.
+
+### Số đo (ĐO, tính trong phiên này)
+
+- Lệnh: `gh run view 50481289304 -R Siner0808/vibe-stock-analysis --json jobs,createdAt,updatedAt,headSha,event,displayTitle`, rồi `../vibe_logs_331/do_run.py <tệp>` (hiệu `completedAt − startedAt` từng bước). Lượt `pull_request` (PR của BƯỚC 329, `d255de1`), job `kiem-dinh` **2.208 giây (36,8 phút)**: cài thư viện 25 · "Bộ test" **1.372** · cú pháp 3.11 **1** · "chạy một MÌNH" **786** · quét bịa số **4** · số test không giảm **4**; thiết lập job + checkout + setup-python 1 + 5 + 6.
+- Lệnh: `gh run list -R Siner0808/vibe-stock-analysis --workflow kiem-dinh.yml --limit 14 --json startedAt,updatedAt,conclusion`, rồi `../vibe_logs_331/do_list.py`: **9** trong 14 lượt gần nhất kết thúc `success` hoặc `failure` (còn lại huỷ hoặc đang chạy), **21,0 – 37,7 phút**; trần job 45 phút (BƯỚC 291).
+- **ƯỚC LƯỢNG, CHƯA ĐO** (cộng số bước của lượt 50481289304, cùng runner, không tranh hàng đợi): `bo-test` ≈ 1 + 5 + 6 + 25 + 1.372 = **1.409 giây**; `cong-con-lai` ≈ 1 + 5 + 6 + 25 + 1 + 786 + 4 + 4 = **832 giây**; job tổng hợp vài giây. Hai job chạy cùng lúc nên cả hàng rào ≈ **23,5–24 phút** thay cho 36,8. Đây là phép CỘNG, không phải kết quả đo: lượt CI của chính PR này là phép đo thật (ba giá trị cần đọc: thời gian từng job, thời gian hàng đợi của job thứ hai, thời gian từ lúc mở PR tới dòng `kiem-dinh` xanh). Giả thuyết CHƯA kiểm: hai runner chậm như nhau; cùng lúc hai runner miễn phí của repo công khai có sẵn.
+
+### Đổi gì
+
+`.github/workflows/kiem-dinh.yml`: một job → ba job.
+
+| job | làm gì | trần |
+|---|---|---|
+| `bo-test` | cài (bản lọc, BƯỚC 266) + `pytest tests/` MỘT tiến trình theo thứ tự thu thập (KHÔNG chia mảnh, KHÔNG xdist: đó là thứ làm nó thấy rò rỉ trạng thái giữa các file) | 45 |
+| `cong-con-lai` | cài + cú pháp 3.11 + chạy MỘT MÌNH + quét bịa số + số test không giảm | 45 |
+| `kiem-dinh` | `needs: [bo-test, cong-con-lai]` · `if: always()` · một bước `bash` đọc `needs.<job>.result` qua `env`, thoát 0 CHỈ khi cả hai đúng `success` | 5 |
+
+Giữ nguyên ở mọi job cần: từng cổng và cách xử lý mã thoát (mã 2 = "chưa kiểm được" → ĐỎ), annotation `::error::`, `fetch-depth: 0`, `VNSTOCK_TELEMETRY: "off"` ở cấp job, bản cài lọc, các chú thích có ngày (đặt cạnh chỗ chúng giải thích; lý do dài của trần 45 phút ở `bo-test`).
+
+⚠️ **Cái bẫy của thiết kế:** GitHub tính một job BỊ BỎ QUA là ĐÃ QUA với check bắt buộc. Job cuối thiếu `if: always()` thì khi một job con đỏ nó bị bỏ qua và PR merge được với một cổng đỏ. Ruleset của `main` (check `kiem-dinh`, app 15368, strict) KHÔNG đổi, nên job cuối giữ đúng tên.
+
+**Một lượt đỏ hiện thêm dòng `kiem-dinh` đỏ; đọc job con để biết cổng nào.** Mỗi PR vẫn hiện HAI dòng `kiem-dinh` (một cho `push`, một cho `pull_request`) và nay thêm hai dòng `bo-test`, hai dòng `cong-con-lai`: `gh pr checks <số>` đọc HẾT, điều kiện tự merge ở `SKILL.md` Bước 5 vẫn đúng chữ (không sửa file luật).
+
+### Gác và đột biến
+
+- **Gác mới** `tests/test_kiem_dinh_chay_song_song.py` (12 test): đọc YAML theo thụt lề (không PyYAML: nó không nằm trong `requirements.txt`); tập job đúng ba và `kiem-dinh` là job CUỐI, không job khác mang check name ấy; `needs` đúng hai job dài; `if: always()`; không `if:` cấp job hay cấp bước ở job dài; **không `continue-on-error` ở bất kỳ đâu**; `fetch-depth: 0` và Python 3.11 ở cả hai job dài; mỗi trong năm cổng có mặt ĐÚNG MỘT lần ở đúng job, kèm xử lý mã thoát 2 và `::error::`; job tổng hợp không checkout, không cài, không `strategy` (ma trận đổi tên check); `env` ánh xạ đúng `needs.<job>.result`.
+- **Chạy THẬT đoạn lệnh của job cuối** bằng `bash -e` (đúng cách Actions chạy một bước `run:`), Git Bash trên Windows (không lấy `bash` trần: có thể là bộ khởi chạy WSL ở System32), cho `success` · `failure` · `cancelled` · `skipped` · chuỗi rỗng · biến vắng ở từng vị trí, cộng hai tổ hợp cả hai job cùng lỗi: chỉ toàn `success` thoát 0, còn lại thoát khác 0 VÀ có dòng `::error::` gọi đúng tên job. Không có bash thì test ĐỎ (không bỏ qua). Phép phán tự kiểm: ba kịch bản hỏng dựng tay (chỉ chặn `failure` · luôn `exit 0` · bỏ cờ lỗi) đều bị nó bắt.
+- **Bốn gác cũ sửa thành THEO TỪNG JOB, không nới:** `tests/test_bo_cong_khop_CI.py` (trần ≥ 45 ở từng job dài; test đổi tên `test_TRAN_moi_job_dai_khong_duoc_ha_duoi_45_phut`), `tests/test_bo_qua_khi_vang_vnstock_266.py` (MỖI job cài có ĐÚNG MỘT dòng lọc, các job dùng CHUNG một bộ lọc, không job nào cài thẳng `requirements.txt`). `tests/test_telemetry_vnstock_tat.py` và `tests/test_hang_rao_tu_dong.py` đã đọc theo từng job nên không phải sửa.
+- **Đột biến** (`../vibe_logs_331/dot1.py`, qua `va_an_toan.dot_bien_bo`, hoàn tra từng byte): **24/24 đỏ**: M1 đổi tên job cuối · M2 bỏ `if: always()` · M3 mất một `needs` · M4 chỉ chặn `failure` (cancelled/skipped lọt) · M5 bỏ cờ lỗi · M6 luôn `exit 0` · M7–M11 mất lần lượt từng cổng (quét bịa số · cú pháp 3.11 · chạy một mình · số test · pytest) · M12 `continue-on-error` ở job cuối · M13 `continue-on-error` ở job dài · M14 trần `cong-con-lai` 44 · M15 trần `bo-test` 30 · M16 bỏ `fetch-depth: 0` ở `cong-con-lai` · M17 `if: false` ở một bước · M18 `if: false` ở một job dài · M19 `env` trỏ nhầm job · M20 mất một `env` · M21 `cong-con-lai` chờ `bo-test` (mất song song) · M22 mã 2 của "chạy một mình" thoát 0 · M23 bộ lọc cài khác ở một job · M24 `strategy` ở job cuối. Phát đầu tiên (M4, M6) dựng lại đúng hình dạng lỗi `skipped = đã qua`.
+
+### Chưa đo · KHÔNG nói
+
+- **Chưa đo:** 23,5–24 phút là ƯỚC LƯỢNG (phép cộng ở trên). Số thật đọc từ lượt CI của PR này và các lượt sau; hai job chạy cùng lúc chiếm hai runner, nếu hàng đợi của repo thiếu runner thì thời gian chờ có thể ăn mất phần lợi.
+- **Chưa kiểm:** ruleset thật có chấp nhận hai job con chưa bắt buộc (chúng không nằm trong danh sách check bắt buộc, chỉ `kiem-dinh` nằm) — lượt CI của PR này trả lời.
+- **KHÔNG nói:** *"CI nhanh hơn 13 phút"* (ước lượng, chưa đo); *"hàng rào chặt hơn"* (cùng năm cổng, cùng điều kiện; chỉ thêm gác cho chính phép gộp).
+
+### Sổ tay NotebookLM
+
+Không hỏi: BƯỚC KHÔNG đổi luật hay kết luận đo (chỉ đổi cách CHIA job của `kiem-dinh.yml`, thêm một file test, sửa hai file test cho khớp; `tools/buoc_cham_luat.py 331` xác nhận không chạm file luật); lý do ở mục `BƯỚC 331` của `docs/soat-notebooklm.json` (`khong_bat_buoc_vi`).
+
+**Đánh số:** BƯỚC 331; **không mở ĐO**; **không mở lỗi mới** (lỗi kế **213**). Mốc số test (cổng 5): `docs/moc_so_test.json` cập nhật bằng `tools/kiem_so_test_khong_giam.py --cap-nhat --ly-do …` sau khi cổng chạy (số mới ghi ở chính tệp).
+
+**Năm cổng:** chạy ở commit cuối bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_331/nam_cong`, cùng `tools/buoc_cham_luat.py 331`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).

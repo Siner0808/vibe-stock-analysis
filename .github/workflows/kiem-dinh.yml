@@ -9,6 +9,19 @@
 # thật thì phải bật Settings -> Branches -> Require status checks -> chọn
 # `kiem-dinh`, rồi làm việc trên nhánh và chỉ merge vào main khi xanh.
 # Đó là thay đổi THÓI QUEN, không phải thay đổi mã nguồn.
+#
+# BƯỚC 331 (19/12/2026) — BA JOB, HAI JOB DÀI CHẠY CÙNG LÚC. Trước đó cả hàng rào là MỘT
+# job tuần tự (36 phút ở lượt 50481289304, trần 45). Đo bằng `gh run view 50481289304 --json
+# jobs`: bước "Bộ test" 1.372 giây, bước "Mỗi file test phải xanh khi CHẠY MỘT MÌNH" 786 giây,
+# mọi bước khác dưới 50 giây. Tách thành:
+#   `bo-test`       cài + `pytest tests/` (MỘT tiến trình, đúng thứ tự thu thập — đó là thứ
+#                   làm nó thấy được rò rỉ trạng thái giữa các file; KHÔNG chia mảnh, KHÔNG chạy song song trong job)
+#   `cong-con-lai`  cài + cú pháp 3.11 + chạy một mình + quét bịa số + số test không giảm
+#   `kiem-dinh`     job TỔNG HỢP cuối: tên này là check mà ruleset của `main` bắt (strict).
+# ⚠️ GitHub tính một job BỊ BỎ QUA (skipped) là ĐÃ QUA với check bắt buộc. Nên job cuối có
+# `if: always()` và tự soát từng kết quả của các job nó chờ: chỉ `success` mới xanh; `failure`,
+# `cancelled`, `skipped` và rỗng đều đỏ. Gác: `tests/test_kiem_dinh_chay_song_song.py` (đọc
+# YAML theo thụt lề, chạy THẬT đoạn lệnh của job cuối bằng bash cho từng giá trị).
 
 name: kiem-dinh
 
@@ -17,7 +30,7 @@ on:
   pull_request:
 
 jobs:
-  kiem-dinh:
+  bo-test:
     runs-on: ubuntu-latest
     # Tat telemetry vnstock (Q11, BUOC 172): chi chan vnai gui ten ham/thoi gian
     # chay len hq.vnstocks.com/analytics; du lieu va kiem hang goi khong doi.
@@ -39,6 +52,8 @@ jobs:
     # 44853923747/attempts/1/jobs`). Người dùng chọn 21/11/2026: "Nới trần lên 45
     # phút (Recommended)". Gác: `tests/test_bo_cong_khop_CI.py` (trần không được
     # hạ dưới 45 một cách im lặng).
+    # BƯỚC 331: từ nay trần 45 phút áp cho TỪNG job dài (`bo-test` và `cong-con-lai`),
+    # không còn cho cả hàng rào; `bo-test` mới là job dài nhất (1.372 giây ở lượt đo).
     timeout-minutes: 45
 
     steps:
@@ -69,6 +84,8 @@ jobs:
         # vnstock chạy và đòi chính vnstock), `vnai`, và dòng kho riêng của hãng. `requirements.txt`
         # giữ nguyên (Streamlit Cloud đọc nó). Test cần vnstock đang cài bỏ qua CÓ LÝ DO, có hạn gỡ
         # khi BƯỚC 265 vào; khoá bởi gác `tests/test_bo_qua_khi_vang_vnstock_266.py`.
+        # BƯỚC 331: đoạn cài này lặp NGUYÊN VĂN ở job `cong-con-lai` (mỗi job một runner sạch);
+        # gác 266 đòi MỖI job cài có đúng một dòng lọc, cùng một mẫu.
         run: |
           grep -vE '^(vnstock|vnai|--extra-index-url)' requirements.txt > "$RUNNER_TEMP/requirements-ci.txt"
           pip install -r "$RUNNER_TEMP/requirements-ci.txt"
@@ -96,6 +113,37 @@ jobs:
           fi
           exit $ma
 
+  cong-con-lai:
+    runs-on: ubuntu-latest
+    # Tat telemetry vnstock (Q11, BUOC 172): xem chu thich o job `bo-test`.
+    env:
+      VNSTOCK_TELEMETRY: "off"
+    # BƯỚC 331: bước "chạy một mình" mất 786 giây ở lượt 50481289304; trần 45 phút (BƯỚC 291,
+    # lý do dài ở job `bo-test`) giữ nguyên cho mỗi job dài. Gác: `tests/test_bo_cong_khop_CI.py`.
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v7
+        # fetch-depth: 0 (BƯỚC 153): `tests/test_tien_dang_ky_git.py` duyệt MỌI phiên bản
+        # `docs/ung-vien.json` trong lịch sử. Bước "chạy một mình" bên dưới chạy lại CHÍNH file
+        # ấy một mình, nên job này cũng cần lịch sử đầy đủ (repo nông thì nó ĐỎ, không xanh im).
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Cài thư viện
+        # Nguyên văn đoạn cài ở job `bo-test` (lý do: BƯỚC 204 gói riêng của hậu kiểm, BƯỚC 266
+        # bản lọc vì kho hãng đóng ngày 10/11/2026; gác `tests/test_bo_qua_khi_vang_vnstock_266.py`).
+        run: |
+          grep -vE '^(vnstock|vnai|--extra-index-url)' requirements.txt > "$RUNNER_TEMP/requirements-ci.txt"
+          pip install -r "$RUNNER_TEMP/requirements-ci.txt"
+          pip install -r requirements-hau-kiem.txt
+          pip install pytest
+
       - name: Cú pháp Python 3.11 — gồm cả python nhúng trong workflow YAML
         # Chỗ mù mà KHÔNG bước nào khác canh: `quet-so-lenh.yml` có hơn 70
         # dòng python nằm trong heredoc. Chúng chạy trên runner y hệt một
@@ -119,7 +167,7 @@ jobs:
           exit $ma
 
       - name: Mỗi file test phải xanh khi CHẠY MỘT MÌNH
-        # Bước "Bộ test" ở trên chạy cả 65 file trong MỘT tiến trình, nên
+        # Bước "Bộ test" (job `bo-test`) chạy cả 65 file trong MỘT tiến trình, nên
         # trạng thái rò từ file này sang file khác. Một file xanh ở đó vẫn
         # có thể đỏ khi đứng riêng — nghĩa là nó đang kiểm thứ nó nói CỘNG
         # một điều kiện không ai khai và không ai giữ.
@@ -177,3 +225,31 @@ jobs:
             exit 1
           fi
           exit $ma
+
+  kiem-dinh:
+    # JOB TỔNG HỢP — tên này (và CHỈ tên này) là check mà ruleset của `main` bắt. Không đổi tên.
+    # Một lượt đỏ nay hiện THÊM một dòng `kiem-dinh` đỏ; đọc job con để biết cổng nào đỏ.
+    needs: [bo-test, cong-con-lai]
+    # BẮT BUỘC: không có `always()` thì khi một job con đỏ, job này bị BỎ QUA — mà GitHub tính
+    # check bị bỏ qua là ĐÃ QUA, cổng xanh giả. Có nó thì job này luôn chạy và tự phán.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mọi job con phải kết thúc đúng `success`
+        # Kết quả của từng job con đi vào qua `env` (không nội suy thẳng vào lệnh). CHỈ `success`
+        # mới qua: `failure`, `cancelled`, `skipped` và chuỗi rỗng (job không tồn tại) đều đỏ.
+        env:
+          KQ_BO_TEST: ${{ needs.bo-test.result }}
+          KQ_CONG_CON_LAI: ${{ needs.cong-con-lai.result }}
+        run: |
+          loi=0
+          for cap in "bo-test=$KQ_BO_TEST" "cong-con-lai=$KQ_CONG_CON_LAI"; do
+            ten="${cap%%=*}"
+            kq="${cap#*=}"
+            if [ "$kq" != "success" ]; then
+              echo "::error::job $ten kết thúc '$kq', cần đúng 'success'"
+              loi=1
+            fi
+          done
+          exit $loi
