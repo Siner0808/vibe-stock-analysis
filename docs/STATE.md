@@ -30645,3 +30645,99 @@ BƯỚC chạm hai file luật (`docs/LO-TRINH.md`, `CLAUDE.md`) nên HỎI TH�
 **Đánh số:** BƯỚC 325; **không mở ĐO** (`grep -o '^## ĐO [0-9]*' docs/TIEU-CHI-DOC-TRUOC.md | sed 's/## ĐO //' | sort -n | tail -1` → 40); **không mở lỗi mới** (lỗi kế **212**). Mốc số test (cổng 5): không đổi (`docs/moc_so_test.json` 6774; BƯỚC này không thêm test).
 
 **Năm cổng:** chạy ở commit cuối, SAU khi `origin/main` (`c1e67f6`) đã nằm trong nhánh, bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_325/nam_cong`, cùng `tools/buoc_cham_luat.py 325`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).
+
+---
+
+## BƯỚC 329 — CHUÔNG BÁO QUÉT KHÔNG HỎI VỀ MỘT PHIÊN CHƯA MỞ VÀ GHI CÔNG MỘT LƯỢT QUÉT THEO GIỜ NẾN ĐÓNG: `chuong_bao_quet.ngay_can_soat_moi_nhat` · `ngay_cua_luot` (19/12/2026)
+
+**Mốc:** quy-trinh — canh quét: chuông `chuong-bao-quet.yml` làm đỏ oan lượt chạy 10/12/2026 vì hỏi về một phiên chưa mở khi cron của nó trễ qua nửa đêm UTC; không mã mốc nào của `docs/LO-TRINH.md` nói về chuông (tiền lệ BƯỚC 28, 256)
+
+Phiên con của leader, nhánh `chuong/bao-quet-qua-nua-dem-329` từ `origin/main` `a16a01b` (không có gì để hợp nhất: `origin/main` vẫn `a16a01b` lúc viết), worktree ngoài repo `vibe_wt_329`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_329/`; đề bài `../vibe_logs_329/de_bai_329.md`. **Không đổi `SO_NGAY_SOAT`, không đổi dòng cron nào, không đổi thế nào là một lượt quét thành công (`conclusion == "success"`), không đổi mã sản phẩm, điểm, ngưỡng, sổ lệnh hay kết luận đo.** Không chạm file luật.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **QUYẾT ĐỊNH CỦA LEADER** (theo ủy quyền 22/11/2026, người dùng vắng 19/12/2026: *"làm cho đến khi hết quota và đừng hỏi lại tôi"*), vòng grilling đầu lượt này, bốn câu trả "yes" cho đề xuất của phiên con:
+  1. Xây phần ghi công theo ngày (đề bài nói *"nếu chưa từng xảy ra thì chỉ sửa docstring"*; số đếm của phiên con — 11/71 lượt `schedule` thành công được tạo 00:00–07:59 UTC, tức sau nửa đêm UTC — thắng đề bài), nhưng với MỐC KHÁC: một lượt quét được ghi công cho phiên mà nó có thể đã xử lý nến của nó. `run_daily` chỉ ghi sổ trên nến ĐÃ ĐÓNG và nến ngày đóng lúc `data_quality.GIO_NEN_DA_DONG` = 15:30 ICT = 08:30 UTC, nên ngày được ghi công là ngày làm việc D MỚI NHẤT có `D 08:30 UTC ≤ lúc tạo` (thay cho mốc 08:35 mà phiên con đề xuất, là giờ cron). Hằng số ở chuông (chuông chỉ dùng thư viện chuẩn, không pandas); gác so với `GIO_NEN_DA_DONG` đổi sang UTC, KHÔNG so với dòng cron.
+  2. Ngày D chỉ bị hỏi khi `D 09:23 UTC` (giờ chuông) đã qua; hằng số gõ ở chuông, gác đọc dòng cron của chuông và so.
+  3. Bốn chuông còn lại: chỉ sửa cái cùng lỗi và chứng minh được sai; `chuong_nguon_dung` phải chứng minh TRƯỚC bằng hàm phán của chính nó với "bây giờ" giả 00:30 và 07:00 ICT sau một cron trễ.
+  4. Số lỗi **212** là của BƯỚC này (326 và 327 có thể đã lấy 212: đọc lại lúc ghi; `loi-da-mac.md` lớn nhất 211 lúc ghi).
+- **QUYẾT ĐỊNH CỦA LEADER, thứ tự hợp nhất (ghi rõ, không phải sơ suất):** BƯỚC 329 hợp nhất TRƯỚC 326 · 327 · 328 (phiên con sẵn sàng đầu tiên; `origin/main` vẫn `a16a01b`). **Số BƯỚC giữ nguyên như đã cấp**, nên `docs/STATE.md` có BƯỚC 329 đứng trước 326 trong lịch sử hợp nhất; các BƯỚC kia sẽ hợp nhất `origin/main` vào nhánh của mình và lấy số lỗi kế **213** nếu 212 đã mất.
+- **PHIÊN CON (BƯỚC này):** mọi thứ còn lại; không `gh workflow run`, không ghi Sheets, không `run_daily`, không sửa `CLAUDE.md` hay file luật nào.
+
+### Ca thật
+
+Lượt `48437386938` của `chuong-bao-quet.yml` (sự kiện `schedule`, cron `23 9 * * 1-5`) được tạo lúc **2026-12-10T00:10:59Z** — nhịp của 09/12 đến trễ ~14,8 giờ. `tools/chuong_bao_quet.py:164` (bản cũ) truyền `datetime.now(utc).date()` = 10/12 và `cac_ngay_lam_viec` gồm ngày ấy, nên chuông soát 10/12 — một phiên chưa mở (00:10 UTC = 07:10 ICT) — và làm đỏ lượt chạy. Lượt quét của 10/12 chạy bình thường sau đó (`2026-12-10T08:40:04Z`, `workflow_dispatch`, `success`).
+
+Lệnh: `gh run list --workflow chuong-bao-quet.yml --limit 60 --json databaseId,createdAt,conclusion,event` (→ `../vibe_logs_329/chuong60.json`; 7 lượt `failure`) và `gh run list --workflow quet-so-lenh.yml --limit 800 --json databaseId,createdAt,event,conclusion` (→ `../vibe_logs_329/quet800.json`; 248 lượt, 08/2026 → 18/12/2026, 239 `success`).
+
+### Hai chỗ sai, cùng một gốc
+
+1. **Hỏi về ngày chưa mở.** Bản cũ lấy ngày UTC của đồng hồ làm "hôm nay". Nay `kiem_tra(runs, bay_gio)` nhận `datetime` CÓ múi giờ và hỏi ngày làm việc D mới nhất có `D 09:23 UTC ≤ bay_gio` (`GIO_CHUONG_UTC = (9, 23)`; bằng nhau tính là ĐÃ QUA; thứ Bảy, Chủ nhật và thứ Hai sau nửa đêm lùi về thứ Sáu). Cửa sổ vẫn dài `SO_NGAY_SOAT` = 3 ngày, chỉ lùi một ngày. Đồng hồ chỉ được đọc ở `main` (gác AST).
+2. **Ghi công cho ngày UTC của lúc TẠO.** `dem_luot_thanh_cong` nay đếm theo `ngay_cua_luot`: ngày làm việc D mới nhất có `D 08:30 UTC ≤ lúc tạo` (`GIO_NEN_DONG_UTC = (8, 30)`). Docstring cũ viết *"trễ nhất 10,2 giờ (đo 05/11/2026) nên vẫn rơi trong cùng ngày UTC"*; đo lại: **11/71 lượt `schedule` thành công trong 100 lượt quét gần nhất (27/10–18/12) được tạo 00:00–07:59 UTC** (`gh run list --workflow quet-so-lenh.yml --limit 100 …`, đếm bằng `../vibe_preview/.venv/Scripts/python.exe ../vibe_logs_329/dem_doi_ngay_329.py` chạy từ `vibe_wt_329`, nhật ký `dem_doi_ngay_329.log`), cộng 2 lượt `workflow_dispatch`. Trên toàn bộ 248 lượt: **13/83 lượt thành công từ 05/11/2026 đổi ngày ghi công** (11 `schedule` + 2 `workflow_dispatch`; từ 05/11 = chế độ cron hiện hành `35 8` · `5 10`; cùng lệnh `dem_doi_ngay_329.py`, dòng `từ 05/11: 13 / 83`); trước 05/11 là 85/156 (cùng lệnh) vì khi ấy cron còn nằm TRONG phiên (02:00–08:30 UTC) nên lượt quét tạo ở giữa phiên xử lý nến phiên trước. Hệ quả của cách đếm cũ: một lượt quét thứ Sáu trễ sang thứ Bảy được ghi cho thứ Bảy (không phải ngày làm việc) nên thứ Sáu hiện TRỐNG; và một lượt thứ Hai trễ sang thứ Ba 00:49 che mất một lượt thứ Ba còn thiếu.
+
+**Chỉ đổi NGÀY ghi công; thế nào là một lượt quét thành công không đổi.**
+
+### Replay 60 lượt chuông thật qua bản CŨ (`origin/main`) và bản MỚI
+
+Lệnh: `../vibe_preview/.venv/Scripts/python.exe ../vibe_logs_329/replay_329.py` chạy từ `vibe_wt_329` (đọc `chuong60.json` và `quet800.json`; bản cũ là `git show origin/main:tools/chuong_bao_quet.py`; danh sách lượt quét trao cho chuông là 100 lượt mới nhất có `createdAt` ≤ lúc tạo của lượt chuông; nhật ký `../vibe_logs_329/replay_329.log`). **Máy đo tự kiểm:** bản CŨ tái hiện đúng kết luận thật của **60/60** lượt chuông (đỏ khi lượt thật `failure`, xanh khi `success`). Giới hạn: kết luận của lượt quét dùng giá trị CUỐI (`conclusion`), không phải giá trị tại giây chuông chạy.
+
+```
+bell createdAt        thật     CŨ ngay_trong        MỚI ngay_trong       lật?
+2026-09-25T14:38:10Z  failure  ['2026-09-25']       ['2026-09-25']
+2026-09-28T17:42:04Z  failure  ['2026-09-25']       []                   LAT
+2026-09-29T15:57:56Z  failure  ['2026-09-25']       []                   LAT
+2026-11-09T19:53:30Z  failure  ['2026-11-09']       ['2026-11-09']
+2026-11-10T17:07:03Z  failure  ['2026-11-09']       ['2026-11-10']       doi-ngay
+2026-11-11T17:14:31Z  failure  ['2026-11-09']       ['2026-11-10']       doi-ngay
+2026-11-12T17:38:21Z  success  []                   ['2026-11-10']       LAT
+2026-12-10T00:10:59Z  failure  ['2026-12-10']       []                   LAT
+```
+
+Năm mươi hai lượt còn lại: danh sách ngày trống CŨ = MỚI. **Phán từng dòng đổi.** Điều kỳ vọng là chỉ lượt 10/12 lật; thực tế lật **bốn** lượt xanh↔đỏ (và hai lượt chỉ đổi NHÃN ngày), giải thích:
+
+- **2026-12-10T00:10:59 đỏ → xanh.** Chính ca lỗi: lượt quét `2026-12-10T00:49:38Z` là nhịp của 09/12 (ghi công cho 09/12), 09/12 còn có lượt `workflow_dispatch` 08:40; phiên 10/12 không còn bị hỏi.
+- **2026-09-28T17:42 và 2026-09-29T15:57 đỏ → xanh.** Hai nhịp quét `schedule` của thứ Sáu 25/09 (07:26 và 11:02 UTC, lúc ấy cron còn nằm trong phiên) đều `failure`; thứ Hai 28/09 07:37 UTC (14:37 ICT, TRƯỚC giờ đóng) một lượt `workflow_dispatch` chạy lại thành công. Lượt ấy chỉ có nến đã đóng gần nhất là nến thứ Sáu, nên bản mới ghi công nó cho 25/09; bản cũ ghi cho 28/09 và để thứ Sáu đỏ thêm hai lượt chuông sau khi đã được chạy bù. (Nguyên nhân hai lượt hỏng 25/09 KHÔNG đọc.)
+- **2026-11-10T17:07 và 2026-11-11T17:14 vẫn đỏ, đổi nhãn `[11-09]` → `[11-10]`.** Lượt `workflow_dispatch` `2026-11-10T07:34:10Z` (14:34 ICT, trước giờ đóng) xử lý nến 09/11, nên bản mới ghi công nó cho 09/11 (đã được quét bù); phiên 10/11 chỉ có hai lượt `failure`.
+- **2026-11-12T17:38 xanh → đỏ `['2026-11-10']` — lật DUY NHẤT về phía chặt hơn.** Phiên 10/11 trong bản cũ xanh chỉ nhờ lượt `workflow_dispatch` 07:34 UTC (trước giờ đóng). Hai lượt quét SAU giờ đóng của ngày ấy đều `failure`: `42855635647` (`2026-11-10T16:33:02Z`) và `42867686144` (`2026-11-10T17:42:28Z`); log `gh run view <id> --log-failed` của cả hai kết thúc ở bước cài thư viện với `ERROR: No matching distribution found for vnstock==4.0.9` (log dòng `173` và `177` của `42855635647`), tức quét CHƯA chạy. Khớp `docs/STATE.md` BƯỚC 267: hãng gỡ `vnstock` 4.x/5.x ngày 10/11/2026 (HTTP 410), BƯỚC 267 sửa ngày 11/11; hai lượt tối 09/11 (`42679407049`, `42695094518`, 19:01 và 20:39 UTC) hỏng cùng kiểu (`No matching distribution found for vnstock_ezchart>=1.0.2`). Các lượt từ `2026-11-11T09:02:42Z` (`workflow_dispatch`, `success`) trở đi chạy sau BƯỚC 267 và chỉ xử lý nến ĐÃ ĐÓNG mới nhất (11/11). **Phán: quyết định của phiên 10/11 rất có thể CHƯA bao giờ được ghi vào sổ, và dòng xanh cũ là xanh GIẢ do đếm một lượt chạy trước giờ đóng cho ngày ấy. Phần "quyết định phiên 10/11 bị thiếu" là SUY LUẬN từ lịch sử lượt chạy và từ luật `run_daily` chỉ ghi trên nến đã đóng; KHÔNG AI ĐỌC SỔ Ở NGÀY ĐÓ** (Sheets không được kéo trong BƯỚC này; đọc `tools/doc_so_that.py` theo `decisions` ngày 2026-11-10 sẽ chứng minh hoặc bác).
+
+Hệ quả nói thẳng: **luật mới làm chuông CHẶT HƠN cho một ngày mà lượt thành công DUY NHẤT của nó được tạo trước 08:30 UTC** (lượt chạy tay hay nhịp cron trễ, tạo trước giờ nến đóng của chính ngày ấy): ngày ấy nay bị coi là chưa quét. Đây là ý định của luật (lượt ấy không thể đã xử lý nến của ngày ấy), không phải tác dụng phụ.
+
+### Đo `chuong_nguon_dung` (lệnh trước khi sửa, theo QUYẾT ĐỊNH 3)
+
+`tools/chuong_nguon_dung.py:55,72,92` lấy `hom_nay` theo ngày VN rồi gọi `lich_giao_dich.chan_doan(nen, hom_nay)` (`lich_giao_dich.py:179`). Cron `17 10` UTC trễ sang 00:30 hay 07:00 ICT hôm sau cho CÙNG một ngày VN, nên hai mốc giả là một ca. Nguồn khoẻ (nến mới nhất = phiên đã đóng gần nhất trước `hom_nay`): `OK` ở cả 31 ngày của 2026-12, cuối tuần lẫn ngày thường; nguồn đứng thật (nến 2026-12-08, hỏi 2026-12-10) vẫn `NGUON_DUNG`. Lý do: `TRE_BAO_DONG_PHIEN = 2` (`lich_giao_dich.py:110-115`) đã chừa một phiên cho "phiên hôm nay chưa đóng". **Không sai, không sửa.** Gác `tests/test_chuong_bao_quet_nua_dem.py::test_chuong_nguon_dung_khong_keu_oan_khi_cron_tre_sang_00_30_va_07_00_ICT` để không ai "sửa" nó thành báo động giả. Quan sát phụ, KHÔNG sửa: cron trễ sang thứ Bảy ICT mà nguồn thiếu đúng một phiên đã đóng đọc `OK` đêm ấy (thiếu báo động, không phải đỏ oan); lượt thứ Hai sau bắt được.
+
+### Ba chuông còn lại (chỉ báo cáo, `file:line`; không sửa)
+
+- `canh-cong-c5` — `tools/canh_cong_c5.py:127-138`: `now_vn()` chỉ lấy múi giờ của mốc đóng cổng; không hỏi phiên nào. Không cùng lỗi.
+- `chuong-bai-hoc` — `tools/chuong_bai_hoc.py:170-172` → `kiem(…, hom_nay)` → `so_bai_hoc.py:650-713`: `hom_nay` là ngày VN; cron `53 9` UTC trễ qua 17:00 UTC thành ngày VN kế, nên một bài học hạn "hôm nay" có thể đọc trễ một ngày. Đó là phép đo HẠN, không phải "hỏi về phiên chưa mở"; không chứng minh được sai → không sửa.
+- `soat-tuan` — `tools/soat_tuan.py:142`: `dt.date.today()` của runner (UTC), cron `41 2 * * 1`; trễ qua nửa đêm UTC lệch `tre_ngay` một ngày trên nhịp 7 ngày. Vô hại, không sửa.
+
+### Gác, đột biến
+
+`tests/test_chuong_bao_quet_nua_dem.py` (file mới, 43 test; `pytest --co`; cùng `tests/test_chuong_bao_quet.py` và `tests/test_lich_cron_chuong.py` là 75 test): ca thật (now = 2026-12-10T00:10:59Z, lượt quét thật 07–09/12 chỉ gồm những lượt đã TỒN TẠI lúc ấy → ngày mới nhất hỏi 09/12, không ngày trống); thiếu lượt thật vẫn đỏ ở buổi tối cùng ngày (09:23:00, 16:23, 23:59:59), ở nhịp kế và khi chuông trễ qua nửa đêm; biên giờ chuông 09:22:00 · 09:22:59 · 09:23:00 · 09:24:00; biên giờ ghi công 08:29:00 · 08:29:59 · 08:30:00 · 08:31; thứ Hai sau nửa đêm; chuông trễ sang thứ Bảy (cả khi lượt quét thứ Sáu cũng trễ sang thứ Bảy); Chủ nhật; múi giờ khác UTC; `date`/`datetime` không múi giờ/chuỗi/`None` bị từ chối; hai hằng số khớp thứ chúng sao chép (`GIO_CHUONG_UTC` với dòng cron của chuông; `GIO_NEN_DONG_UTC` với `data_quality.GIO_NEN_DA_DONG` − 7 giờ); AST: mỗi hàm dùng đúng hằng số của nó, `dem_luot_thanh_cong` không cắt chuỗi `[:10]`, đồng hồ chỉ đọc ở `main` và là `now(timezone.utc)`; `main()` đầu-cuối với đồng hồ giả (thoát 0 ở ca thật, thoát 1 và gọi tên ngày ở ca thiếu thật).
+
+**Đột biến: 18/18 ĐỎ** (`va_an_toan.dot_bien_bo`; `../vibe_logs_329/dot_bien_329.py`, nhật ký `dot_bien_329.log`): bỏ luật hỏi ngày (dùng ngày máy) · `GIO_CHUONG_UTC` thành 09:24 · 09:22 · 08:23 · phép trừ thành phép cộng · `>= 5` thành `> 5` và `>= 6` · bỏ `astimezone` (giờ địa phương thay UTC) · `main` dùng `now()` không múi giờ · đếm lại bằng `[:10]` · `GIO_NEN_DONG_UTC` thành 08:31 · 08:29 · 00:00 · hoán hai hằng số giữa hai hàm · chuỗi không múi giờ đọc là ICT · bỏ kiểm múi giờ · bỏ cửa sổ lùi. **Phát đầu dựng lại nguyên văn lỗi thật:** bỏ luật hỏi ngày ĐỎ ở chính ca 10/12.
+
+**Phải sửa theo (cổng 1 đỏ ở lần chạy đầu):** `tests/test_suc_khoe.py::test_THAT_chuong_bao_quet_ba_nhanh_dau_ra_di_qua_phep_phan` dựng lượt giả lúc 03:00 UTC của chính các ngày trong cửa sổ dựa vào đồng hồ THẬT; 03:00 UTC nay ghi công cho ngày làm việc trước. Đổi thành lượt 12:00 UTC của các ngày mà `ngay_can_soat_moi_nhat(now)` hỏi. `tests/test_lich_cron_chuong.py::test_quet_cron_CON_trong_ngay_UTC_khi_tre_toi_da`: giả định *"trễ ≤ 10,5 giờ vẫn trong ngày UTC"* hết đúng (số đo mới: chuông 09/12 trễ 14,8 giờ); giữ hằng số, chỉ thêm ô ⚠️ vào docstring. `.github/workflows/chuong-bao-quet.yml`: chỉ thêm ba dòng chú thích, dòng cron `23 9 * * 1-5` nguyên.
+
+### Lỗi 212 và lớp còn hở
+
+Dòng 212 ở `.claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md` (lớp `gac-hong`, `docs/loi-phan-lop.json` 35 ngày, nguồn `git`): một chuông hỏi về phiên chưa mở vì lấy ngày UTC của đồng hồ làm "hôm nay", trên giả định độ trễ cron đo MỘT lần, gác bằng một hằng số gõ tay mà số đo mới vượt qua. `tools/doc_bang_loi.py` → `191 lỗi · phân lớp đầy đủ`; dòng tự khai cuối bảng `Một trăm linh sáu trên một trăm chín mươi mốt` (số lỗi tăng 1, số máy chặn được giữ 106 vì dòng 212 là ⚠️). **Lớp còn hở, nói thẳng:** (1) hai chuông khác cùng hình dạng (`chuong_bai_hoc`, `soat_tuan`) chưa chứng minh hỏng; (2) `TRE_TOI_DA_DO_GIO` = 10,5 ở `tests/test_lich_cron_chuong.py` vẫn là hằng số gõ tay đã bị số đo mới vượt, và không máy nào đo lại độ trễ cron theo định kỳ; (3) phần ghi công dùng giá trị CUỐI `conclusion`, không phải trạng thái lúc chuông chạy.
+
+### Sổ tay NotebookLM
+
+BƯỚC không chạm file luật nào (`CLAUDE.md` · `NGUYEN-TAC-DO-LUONG.md` · `MO-XE-KIEN-TRUC.md` · `SKILL.md` · `docs/TIEU-CHI-DOC-TRUOC.md` · `docs/LO-TRINH.md`; hai file chạm: `tools/chuong_bao_quet.py` và test; thêm một dòng bảng ở `.claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md`, không phải `SKILL.md`). Khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json` mục `BƯỚC 329`, máy xác nhận bằng `tools/buoc_cham_luat.py 329` (kết quả ở mô tả PR sau khi mục này nằm trong một commit).
+
+### Giả thuyết bị bác · ước lượng đã sai · không nói
+
+- **Giả thuyết bị bác (của phiên con và của đề bài):** *"chỉ lượt 10/12 lật khi replay"* — sai, lật thêm ba lượt (hai xanh hoá 09/25, một đỏ hoá 11/12) và đổi nhãn hai lượt; từng cái đã giải thích ở trên. *"Một lượt quét trễ qua nửa đêm UTC chưa từng xảy ra, nên chỉ sửa docstring"* (đề bài, điều kiện có) — sai: 11/71 lượt `schedule` thành công. *"Mốc ghi công = giờ cron 08:35"* (phiên con) — thay bằng giờ nến đóng 08:30 theo leader.
+- **Ước lượng sai:** chữ *"trễ nhất 10,2 giờ"* ở docstring `dem_luot_thanh_cong` (BƯỚC 256) là số đo của 40 lượt, không phải cận trên.
+- **KHÔNG nói:** *"phiên 10/11 chắc chắn thiếu quyết định"* (suy luận, chưa ai đọc sổ); *"chuông không còn đỏ oan nữa"* (chỉ đã sửa HAI chỗ sai đo được; một lượt chuông trễ hơn 24 giờ hay một lượt quét thất bại do thay đổi khác vẫn có thể gây báo sai); *"13/83 là tác động trên sổ"* (đó là số lượt đổi ngày ghi công, không phải số quyết định).
+
+### Pre-existing (không sửa ở BƯỚC này)
+
+`tests/test_chuong_bai_hoc.py` lỗi khi THU THẬP (collect) nếu chạy chung một số file khác: `AttributeError: partially initialized module 'hau_kiem_loi' ... has no attribute 'MODEL' (most likely due to a circular import)`. **Có sẵn trên `origin/main` `a16a01b` sạch** (đo trong cây `vibe_preview` sạch, cùng danh sách file trừ file test mới của BƯỚC này): `./.venv/Scripts/python.exe -m pytest tests/test_chuong_bao_quet.py tests/test_lich_cron_chuong.py tests/test_suc_khoe.py tests/test_cua_so_du_lieu_quet.py tests/test_do_roi_nhip.py tests/test_script_chay_duoc_tren_windows.py tests/test_chuong_bai_hoc.py -q -p no:cacheprovider` → mã thoát 2, `1 error in 1.15s`; chạy MỘT MÌNH file đó → 113 passed. Cổng 4 (`tools/kiem_test_chay_rieng.py`) chỉ chạy từng file riêng nên không thấy.
+
+**Đánh số:** BƯỚC 329; **không mở ĐO**; **mở lỗi 212** (lỗi kế **213**). Mốc số test (cổng 5): `docs/moc_so_test.json` cập nhật bằng `tools/kiem_so_test_khong_giam.py --cap-nhat --ly-do …` sau khi cổng chạy (số mới ghi ở mô tả PR và ở chính tệp).
+
+**Năm cổng:** chạy ở commit cuối bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_329/nam_cong`, cùng `tools/buoc_cham_luat.py 329`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).

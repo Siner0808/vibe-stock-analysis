@@ -451,9 +451,11 @@ def test_THAT_chuong_bao_quet_ba_nhanh_dau_ra_di_qua_phep_phan(monkeypatch, caps
     ma, ra = _chay_main(t, capsys)
     assert ma == 1 and _phan("chuong_bao_quet", ma, ra) == sk.DO
 
-    hom_nay = dt.datetime.now(dt.timezone.utc).date()
-    luot = [{"conclusion": "success", "created_at": f"{n}T03:00:00Z"}
-            for n in t.cac_ngay_lam_viec(hom_nay)]
+    # BƯỚC 329: chuông chỉ hỏi ngày đã qua giờ chuông, và ghi công lượt quét theo giờ nến
+    # đóng (08:30 UTC) — nên lượt giả nằm ở 12:00 UTC của đúng các ngày bị hỏi.
+    den_ngay = t.ngay_can_soat_moi_nhat(dt.datetime.now(dt.timezone.utc))
+    luot = [{"conclusion": "success", "created_at": f"{n}T12:00:00Z"}
+            for n in t.cac_ngay_lam_viec(den_ngay)]
     monkeypatch.setattr(t, "_tai_cac_luot", lambda *a, **kw: luot)
     ma, ra = _chay_main(t, capsys)
     assert ma == 0 and _phan("chuong_bao_quet", ma, ra) == sk.XANH
