@@ -103,6 +103,7 @@ Agent tự giao dịch ảo, tự rút bài học, minh bạch. Nghiệm thu b�
 ### Đích 2 — "có lợi thế thật", phán quyết đầu tiên **≈ đầu tháng 11/2027** (ƯỚC LƯỢNG)
 
 Trang đã duyệt ghi **03/11/2027**; cách đếm của mã cho **05/11/2027** (mục dưới; trước BƯỚC 298 là 04/11/2027).
+🔴 **HẾT ĐÚNG 19/12/2026 (BƯỚC 327): *"cách đếm của mã cho **05/11/2027**"* và *"một ước lượng dựa vào lịch nghỉ chưa công bố"* là số của lúc lịch nghỉ 2027 chưa công bố; giữ chữ làm lịch sử.** ✅ Từ 19/12/2026 cách đếm của mã (lịch HOSE công bố 11/12/2026, mục dưới) cho **08/11/2027** (thứ Hai); vẫn là ƯỚC LƯỢNG theo nghĩa ở mục dưới.
 Một phiên chênh nằm trong sai số của một ước lượng dựa vào lịch nghỉ chưa công
 bố. Dữ liệu quyết nhịp; đẩy nhanh hơn thì phá kỷ luật đo. Hai đồng hồ dữ liệu:
 
@@ -143,6 +144,14 @@ nào thì rơi vào 21/10/2027. Khi Sở công bố lịch 2027 (thường cuố
 nghỉ vào `lich_giao_dich.NGAY_NGHI`, nới `PHU_TOI`, rồi đếm lại bằng chính hàm trên.
 Tab *Kiểm định chiến lược* của app sẽ hiện "chưa tính được" từ 01/01/2027 nếu không
 làm (`docs/STATE.md` BƯỚC 162).
+
+🔴 **HẾT ĐÚNG 19/12/2026 (BƯỚC 327): câu *"Lịch nghỉ 2027 CHƯA công bố (`lich_giao_dich.PHU_TOI` là `2026-12-31`)"*, giả định *11 ngày nghỉ*, ngày **05/11/2027** và câu *"Tab Kiểm định chiến lược của app sẽ hiện chưa tính được từ 01/01/2027"* là số của trước ngày ấy; giữ nguyên làm lịch sử.** ✅ **Cập nhật 19/12/2026 (BƯỚC 327):** HOSE đăng 11/12/2026 16:39:48 thông báo lịch nghỉ 2027 (13 ngày trong tuần, https://www.hsx.vn/vi/lich-giao-dich) và bảng `lich_giao_dich` đã nhập, `PHU_TOI` là `2027-12-31`. Giả định cũ thiếu hai ngày: 27/07/2027 (trước mốc, đẩy ngày lùi một phiên) và 24/11/2027 (sau mốc, không đổi ngày). Lệnh tính lại:
+
+```bash
+./.venv/Scripts/python.exe -c "import lich_giao_dich as l, cham_bong as cb; n = cb.MOC_DOC + cb.NHIP + 1 - len(l.cac_phien('2026-10-01','2026-12-31')); p = l.cac_phien('2026-12-31','2027-12-31'); print(p[n-1])"
+```
+
+In `2027-11-08`: phiên thứ 210 của 2027 là thứ Hai **08/11/2027** (phiên thứ 209 là 05/11/2027). **Vẫn là ƯỚC LƯỢNG:** bảng 2027 là lịch CÔNG BỐ chưa có nến đối chiếu, mới đọc thông báo của HOSE (chưa đọc thông báo gốc của HNX và VSDC), và Sở có thể thêm ngày nghỉ sau khi bảng được viết (đã xảy ra 24/11/2026, BƯỚC 298); mỗi ngày nghỉ thêm TRƯỚC mốc đẩy ngày đọc lùi một phiên. Tab *Kiểm định chiến lược* chỉ còn hiện "chưa tính được" từ 01/01/2028 (`PHU_TOI` + 1).
 
 ---
 

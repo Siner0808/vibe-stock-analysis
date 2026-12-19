@@ -69,7 +69,7 @@ def doi_chieu_mot_ma(ma: str, den: str) -> KetQuaMotMa:
     import san_giao_dich as sgd
     from data_collectors import VNStockCollectorAgent
 
-    san = sgd.san_cua(ma)
+    san = sgd.san_cua(ma, den)
 
     def tu(n: int) -> str:
         return (pd.Timestamp(den) - pd.Timedelta(days=n)).strftime("%Y-%m-%d")

@@ -1150,7 +1150,7 @@ def test_APP_truyen_san_tra_theo_MA_khong_theo_o_chon_san():
     tra, lui = bt.values
     assert (isinstance(tra, ast.Call) and isinstance(tra.func, ast.Attribute)
             and tra.func.attr == "tra_san"
-            and [a.id for a in tra.args] == ["symbol"])
+            and [a.id for a in tra.args] == ["symbol", "end_date"])   # BƯỚC 326: sàn theo MÃ và NGÀY
     assert isinstance(lui, ast.Name) and lui.id == "exchange"
     nhap, _ = _nhap_va_goi(GOC / "app.py")
     assert "san_giao_dich" in nhap

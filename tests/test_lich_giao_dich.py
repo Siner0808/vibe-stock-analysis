@@ -20,6 +20,18 @@ import lich_giao_dich as lg
 
 GOC = Path(__file__).resolve().parents[1]
 
+#: Ngày LÀM VIỆC đầu tiên NẰM NGOÀI bảng, DẪN RA từ `PHU_TOI` (không gõ ngày):
+#: khi Sở công bố lịch năm sau và `PHU_TOI` dời, ca "ngoài bảng" tự dời theo
+#: mà vẫn phải chứng minh CHƯA BIẾT ≠ OK (BƯỚC 327; trước đó gõ 2027-01-04).
+def _ngay_lam_viec_sau_bang() -> str:
+    n = dt.date.fromisoformat(lg.PHU_TOI) + dt.timedelta(days=1)
+    while n.weekday() >= 5:
+        n += dt.timedelta(days=1)
+    return n.isoformat()
+
+
+SAU_BANG = _ngay_lam_viec_sau_bang()
+
 
 # ── 1. Bảng phải khớp phép đo, không phải khớp bài báo ────────────────
 
@@ -82,19 +94,31 @@ def test_moi_ngay_nghi_nam_trong_pham_vi_khai_bao():
 
 # ── 2. Ngoài phạm vi phải là "chưa biết", KHÔNG phải "ổn" ─────────────
 
-@pytest.mark.parametrize("ngay", ["2025-12-31", "2027-01-04", "2030-06-11"])
+def _cong(ngay: str, so_ngay: int) -> str:
+    return (dt.date.fromisoformat(ngay) + dt.timedelta(days=so_ngay)).isoformat()
+
+
+@pytest.mark.parametrize("ngay", ["2025-12-31", SAU_BANG, "2030-06-11"])
 def test_co_phien_tra_None_ngoai_pham_vi(ngay):
     """Không đoán, kể cả khi đoán rất dễ.
 
-    2027-01-04 là thứ Hai giữa mùa, gần chắc có phiên. Trả True cho nó là
-    biến bảng công bố thành phỏng đoán — và thứ phỏng đoán bỏ sót đúng là
-    ngày nghỉ lễ, tức đúng thứ bảng sinh ra để biết.
+    `SAU_BANG` là ngày làm việc đầu tiên sau `PHU_TOI` (hôm nay 2028-01-03,
+    thứ Hai), gần chắc có phiên. Trả True cho nó là biến bảng công bố thành
+    phỏng đoán — và thứ phỏng đoán bỏ sót đúng là ngày nghỉ lễ, tức đúng thứ
+    bảng sinh ra để biết.
     """
     assert lg.co_phien(ngay) is None
 
 
+def test_SAU_BANG_nam_ngay_sau_PHU_TOI_va_la_ngay_trong_tuan():
+    """Chính cái mốc "ngoài bảng" cũng phải bị gác: nếu nó lọt vào trong bảng
+    thì mọi ca CHƯA BIẾT ở dưới chạy trên ngày bảng đã biết và xanh giả."""
+    assert SAU_BANG > lg.PHU_TOI and not lg.trong_pham_vi(SAU_BANG)
+    assert dt.date.fromisoformat(SAU_BANG).weekday() < 5
+
+
 def test_chan_doan_HET_HAN_bao_chua_biet_chu_khong_bao_on():
-    tt, td = lg.chan_doan("2027-03-01", "2027-03-10")
+    tt, td = lg.chan_doan(SAU_BANG, _cong(SAU_BANG, 9))
     assert tt == lg.CHUA_BIET, tt
     assert tt != lg.OK
     assert "CHƯA BIẾT" in td
@@ -102,7 +126,9 @@ def test_chan_doan_HET_HAN_bao_chua_biet_chu_khong_bao_on():
 
 def test_chan_doan_moc_ngoai_pham_vi_du_nen_trong_pham_vi():
     """Một vế ngoài phạm vi là đủ để không kết luận được."""
-    tt, _ = lg.chan_doan("2026-12-30", "2027-01-05")
+    tt, _ = lg.chan_doan(_cong(lg.PHU_TOI, -1), _cong(SAU_BANG, 2))
+    assert tt == lg.CHUA_BIET
+    tt, _ = lg.chan_doan(lg.PHU_TOI, SAU_BANG)         # nến trong bảng, mốc ngoài
     assert tt == lg.CHUA_BIET
 
 
@@ -203,17 +229,21 @@ def test_chan_doan_SO_SANH_voi_hang_so_nguong():
 
 
 def test_chan_doan_KHONG_bao_gio_tra_OK_khi_ngoai_pham_vi():
-    """Bất biến diễn đạt trực tiếp, quét cả năm 2027.
+    """Bất biến diễn đạt trực tiếp, quét cả năm SAU `PHU_TOI` (hôm nay 2028).
 
     Kiểm bằng cách CHẠY hàm trên nhiều mốc chứ không đọc mã: nhánh
     `CHUA_BIET` có thể bị dời xuống dưới phép so ngưỡng và vẫn còn nguyên
     trong file.
     """
-    n = dt.date(2027, 1, 1)
-    while n < dt.date(2028, 1, 1):
+    n = dt.date.fromisoformat(lg.PHU_TOI) + dt.timedelta(days=1)
+    het = dt.date(n.year + 1, 1, 1)
+    dem = 0
+    while n < het:
         tt, _ = lg.chan_doan(n.isoformat(), (n + dt.timedelta(days=9)).isoformat())
         assert tt == lg.CHUA_BIET, f"{n} cho {tt}"
+        dem += 1
         n += dt.timedelta(days=17)
+    assert dem >= 20, f"chỉ quét {dem} mốc — vòng lặp bị rỗng?"
 
 
 # ── 7. Quy ước nửa mở phải KHỚP market_filter ─────────────────────────
@@ -403,3 +433,118 @@ def test_chuong_van_thoat_1_khi_NGUON_DUNG_va_giu_ba_trang_thai_keu():
     ch = _nap_chuong()
     assert ch.ma_thoat(lg.NGUON_DUNG) == 1
     assert ch.TRANG_THAI_KEU == (lg.NGUON_DUNG, lg.BANG_SAI, lg.CHUA_BIET)
+
+
+# ── 10. Năm 2027 — lịch CÔNG BỐ của HOSE (BƯỚC 327) ────────────────────
+#
+# Chưa có phiên 2027 nào, nên KHÔNG có nến để đối chiếu như mục 1 và 9. Thứ
+# duy nhất bảng có thể bị so là CHÍNH VĂN BẢN THÔNG BÁO. Các dòng dưới chép
+# từ thông báo; test so bảng với chúng ở hai chiều (thiếu một ngày · thừa một
+# ngày · lệch một ngày · sai năm đều đỏ), và so từng "thứ" ghi kèm với lịch
+# dương để một lỗi gõ năm không lọt qua cả hai bên.
+
+#: Nguồn: HOSE, đăng 11/12/2026 16:39:48, "Thông báo về việc công bố lịch nghỉ
+#: giao dịch trong năm 2027"; tệp đính kèm `20261211 - HOSE - Thong bao thi
+#: truong ve lich nghi giao dich nam 2027.pdf`. Trang chỉ mở được trong trình
+#: duyệt thật; người điều phối đọc 19/12/2026. HNX và VSDC: CHƯA đọc thông báo gốc.
+_THONG_BAO_HOSE_2027 = {
+    "url": "https://www.hsx.vn/vi/lich-giao-dich",
+    "dang": "2026-12-11 16:39:48",
+    "doc_ngay": "2026-12-19",
+}
+#: (dịp, ngày, thứ trong tuần theo lịch: 0 = thứ Hai). Tết Âm lịch: "05 ngày".
+_DONG_THONG_BAO_2027 = (
+    ("Tết Dương lịch", "2027-01-01", 4),
+    ("Tết Âm lịch", "2027-02-04", 3),
+    ("Tết Âm lịch", "2027-02-05", 4),
+    ("Tết Âm lịch", "2027-02-08", 0),
+    ("Tết Âm lịch", "2027-02-09", 1),
+    ("Tết Âm lịch", "2027-02-10", 2),
+    ("Giỗ Tổ Hùng Vương", "2027-04-16", 4),
+    ("Chiến thắng 30/4", "2027-04-30", 4),
+    ("Quốc tế Lao động (nghỉ bù)", "2027-05-03", 0),
+    ("Ngày Tổ quốc tri ân, Thương binh liệt sĩ", "2027-07-27", 1),
+    ("Quốc khánh", "2027-09-02", 3),
+    ("Quốc khánh", "2027-09-03", 4),
+    ("Ngày Văn hóa Việt Nam", "2027-11-24", 2),
+)
+_NGAY_2027_THEO_THONG_BAO = {d for _, d, _ in _DONG_THONG_BAO_2027}
+
+
+def _nghi_2027_trong_bang() -> set[str]:
+    return {d for d in lg.NGAY_NGHI if d.startswith("2027-")}
+
+
+def _phien_giua_hai_dau(tu: str, den: str) -> list[str]:
+    n, het, ra = dt.date.fromisoformat(tu), dt.date.fromisoformat(den), []
+    while n <= het:
+        if lg.co_phien(n.isoformat()):
+            ra.append(n.isoformat())
+        n += dt.timedelta(days=1)
+    return ra
+
+
+def test_thong_bao_2027_tu_nhat_quan_13_ngay_dung_thu_va_toan_ngay_trong_tuan():
+    """Dữ liệu chép từ thông báo phải tự đứng được: 13 ngày không trùng, "thứ"
+    ghi kèm khớp lịch dương (bắt lỗi gõ năm trong CHÍNH dữ liệu này), Tết Âm
+    lịch đúng 5 ngày, không thứ Bảy/CN."""
+    assert len(_DONG_THONG_BAO_2027) == 13 == len(_NGAY_2027_THEO_THONG_BAO)
+    for dip, d, thu in _DONG_THONG_BAO_2027:
+        assert dt.date.fromisoformat(d).weekday() == thu, (dip, d)
+        assert thu < 5, f"{dip} {d} rơi vào cuối tuần"
+    tet = [d for dip, d, _ in _DONG_THONG_BAO_2027 if dip == "Tết Âm lịch"]
+    assert len(tet) == 5 and tet[0] == "2027-02-04" and tet[-1] == "2027-02-10"
+    assert _THONG_BAO_HOSE_2027["url"].startswith("https://www.hsx.vn/")
+
+
+def test_bang_2027_KHOP_thong_bao_HOSE_CA_HAI_CHIEU():
+    """Bảng 2027 == đúng 13 ngày của thông báo. Thiếu một ngày (bảng nói CÓ
+    phiên khi Sở nghỉ), thừa một ngày, lệch một ngày, hay một ngày sai năm đều
+    làm hai tập này khác nhau."""
+    trong_bang = _nghi_2027_trong_bang()
+    assert trong_bang == _NGAY_2027_THEO_THONG_BAO, (
+        f"thiếu so với thông báo: {sorted(_NGAY_2027_THEO_THONG_BAO - trong_bang)}; "
+        f"thừa so với thông báo: {sorted(trong_bang - _NGAY_2027_THEO_THONG_BAO)}")
+    sai_nam = [d for d in lg.NGAY_NGHI if d[:4] not in ("2026", "2027")]
+    assert not sai_nam, f"ngày nghỉ ngoài hai năm bảng phủ: {sai_nam}"
+
+
+def test_bang_phu_toi_het_2027_va_khong_tren_hon():
+    """`PHU_TOI` lùi về 2026 thì mọi ngày 2027 thành "ngoài bảng" và chuông lại
+    báo CHƯA BIẾT từ 01/01/2027; nới quá 2027 thì bảng khẳng định thứ Sở chưa
+    công bố. Cả hai chiều đều đỏ."""
+    assert lg.PHU_TOI == "2027-12-31", lg.PHU_TOI
+    assert lg.co_phien("2027-12-31") is True            # thứ Sáu, biên cuối, có phiên
+    assert lg.co_phien("2028-01-03") is None            # ngày làm việc đầu sau biên
+
+
+def test_so_phien_2027_bang_261_ngay_trong_tuan_tru_13_ngay_nghi():
+    """Đếm ĐỘC LẬP với `NGAY_NGHI`: 2027 có 365 ngày khởi đầu thứ Sáu = 261 ngày
+    trong tuần; trừ 13 ngày thông báo = 248 phiên. Gõ một ngày nghỉ thành ngày
+    cuối tuần (nghỉ vô tác dụng) hay thành ngày đã nghỉ (trùng) đều làm số này lệch."""
+    trong_tuan = sum(1 for k in range(365)
+                     if (dt.date(2027, 1, 1) + dt.timedelta(days=k)).weekday() < 5)
+    assert trong_tuan == 261
+    phien = _phien_giua_hai_dau("2027-01-01", "2027-12-31")
+    assert len(phien) == 261 - 13 == 248, len(phien)
+
+
+def test_cac_ky_nghi_2027_chan_doan_dung_khong_bao_dong_oan():
+    """Cùng loại ca với Quốc khánh 2026: nến trước kỳ nghỉ, "hôm nay" ngay sau."""
+    # Tết Âm lịch 04–10/02 + cuối tuần: nến 03/02, hôm nay 11/02 → 1 phiên
+    assert lg.so_phien_giua("2027-02-03", "2027-02-11") == 1
+    assert lg.chan_doan("2027-02-03", "2027-02-11")[0] == lg.OK
+    # Quốc khánh 02–03/09 (thứ Năm, thứ Sáu) + cuối tuần: nến 01/09, hôm nay 06/09
+    assert lg.so_phien_giua("2027-09-01", "2027-09-06") == 1
+    assert lg.chan_doan("2027-09-01", "2027-09-06")[0] == lg.OK
+    # 30/04 (thứ Sáu) và 03/05 (thứ Hai nghỉ bù): nến 29/04, hôm nay 04/05 → 1 phiên
+    assert lg.so_phien_giua("2027-04-29", "2027-05-04") == 1
+    # Ngày Văn hóa 24/11 (thứ Tư): nến 23/11, hôm nay 25/11 → 1 phiên
+    assert lg.so_phien_giua("2027-11-23", "2027-11-25") == 1
+    # Chiều ngược: nguồn đứng thật vẫn kêu, bảng 2027 không làm chuông mù
+    assert lg.chan_doan("2027-06-01", "2027-06-03")[0] == lg.NGUON_DUNG
+
+
+def test_co_nen_vao_ngay_nghi_2027_thi_BANG_SAI():
+    tt, _ = lg.chan_doan("2027-02-04", "2027-02-05")
+    assert tt == lg.BANG_SAI
