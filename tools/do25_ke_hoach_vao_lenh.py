@@ -485,7 +485,7 @@ def thu_thap_tin_hieu(vung_oos: dict, cham_diem, stride: int, min_history: int,
         so_cham += 1
         if diem < NGUONG_DA_KY:
             continue
-        san = san_giao_dich.san_cua(ma)
+        san = san_giao_dich.san_cua(ma, ngay)      # sàn Ở NGÀY TÍN HIỆU (BƯỚC 326)
         tin_hieu.append({"ma": ma, "df": df, "t": t, "diem": diem, "san": san,
                          "ke_hoach": lap_ke_hoach_cho_tin_hieu(df, t, diem, san)})
     return tin_hieu, {"so_phien_cham": so_cham}

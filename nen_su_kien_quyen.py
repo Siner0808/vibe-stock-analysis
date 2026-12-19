@@ -56,7 +56,7 @@ def tai_that(ma: str, tu_ngay: str, den_ngay: str):
     import san_giao_dich
 
     kq = VNStockCollectorAgent().collect(
-        ma, tu_ngay, den_ngay, exchange=san_giao_dich.san_cua(ma))
+        ma, tu_ngay, den_ngay, exchange=san_giao_dich.san_cua(ma, den_ngay))
     df = kq.get("df")
     return kq.get("status"), df, price_multiplier(df)
 

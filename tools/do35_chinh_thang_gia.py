@@ -139,7 +139,7 @@ def tai_khung(ma: str, tu: str) -> tuple[pd.DataFrame, str]:
     from san_giao_dich import san_cua
     ngay_cuoi = datetime.date.fromisoformat(NGAY_CUOI)
     start = (ngay_cuoi - datetime.timedelta(days=ct_ngay_lich_su())).isoformat()
-    kq = VNStockCollectorAgent().collect(ma, start, NGAY_CUOI, exchange=san_cua(ma))
+    kq = VNStockCollectorAgent().collect(ma, start, NGAY_CUOI, exchange=san_cua(ma, NGAY_CUOI))
     if kq.get("status") != "OK" or kq.get("df") is None or len(kq["df"]) == 0:
         raise RuntimeError(f"{ma}: không tải được nến thật ({kq.get('status')}: {str(kq.get('note'))[:80]})")
     df = kq["df"].copy()
@@ -251,7 +251,6 @@ def phat_lai(so: Path, t: dict, kho: dict, diem: dict, *, sua: bool, nhan_f: flo
     dem_chinh = 0
     san = None
     from san_giao_dich import san_cua
-    san = san_cua(ma)
     ngay_cac_nen = [d for d in df["ngay"] if ngay_vao < d <= den]
     for d in ngay_cac_nen:
         if d not in diem:
@@ -260,6 +259,7 @@ def phat_lai(so: Path, t: dict, kho: dict, diem: dict, *, sua: bool, nhan_f: flo
         row = j.db.execute("SELECT status FROM trades WHERE id=?", (t["id"],)).fetchone()
         if row["status"] not in (Status.OPEN, Status.CLOSING):
             break
+        san = san_cua(ma, d)          # sàn Ở NGÀY CỦA NẾN (BƯỚC 326)
         if sua:
             ev = ct.chinh_thang_mot_ma(j, ma, sub, d, nguon=nguon, san=san,
                                        ghi=lambda s: canh_bao.append(s) if s.startswith("##[warning]") else None,
@@ -679,7 +679,7 @@ def chay(thu_muc: Path, ca_pytest: bool, *, lich_fn: Optional[Callable] = None, 
     for t in qt:
         df = kho[t["symbol"]]["df"]
         c9 += [(t["id"], t["symbol"], x) for x in ct.may_do_chua_dieu_chinh(
-            df, price_multiplier(df), san_cua(t["symbol"]), ngay10(t["entry_date"]), ngay10(t["exit_date"]))]
+            df, price_multiplier(df), san_cua(t["symbol"], ngay10(t["exit_date"])), ngay10(t["entry_date"]), ngay10(t["exit_date"]))]
     ket["C9_thuc"] = not c9
     p(" cảnh báo trên nến thật:", c9 or "0")
     p(f" `##[warning]` bản sửa sinh ra trên {len(qt)} lệnh (cả cửa sổ tới {NGAY_CUOI}): "

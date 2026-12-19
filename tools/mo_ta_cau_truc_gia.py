@@ -57,7 +57,7 @@ def cau_hinh(cache: Path, ma: str):
     df = nap(cache, ma)
     if ma == "VNINDEX":
         return df, HE_SO_CHI_SO, "HOSE"
-    return df, float(price_multiplier(df)), san_cua(ma)
+    return df, float(price_multiplier(df)), san_cua(ma, df["time"].iloc[-1])
 
 
 def phan_vi(x, q):
@@ -544,7 +544,7 @@ def mo_ta_cua_so(cache: Path, rổ: list[str], cac_cua_so=CUA_SO_THU) -> dict:
         for ma in rổ:
             df = nap(cache, ma).tail(w).reset_index(drop=True)
             he = float(price_multiplier(df))
-            r = C.doc_cau_truc(df, he_so_gia=he, san=san_cua(ma))
+            r = C.doc_cau_truc(df, he_so_gia=he, san=san_cua(ma, df["time"].iloc[-1]))
             s = C.trang_thai_dow(r)
             sw = [p for p in r.nhat_ky if p.cap == C.CAP_SWING]
             dinh = sum(p.loai == C.DINH for p in sw)

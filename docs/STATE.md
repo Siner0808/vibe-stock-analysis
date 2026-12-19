@@ -30645,3 +30645,297 @@ BƯỚC chạm hai file luật (`docs/LO-TRINH.md`, `CLAUDE.md`) nên HỎI TH�
 **Đánh số:** BƯỚC 325; **không mở ĐO** (`grep -o '^## ĐO [0-9]*' docs/TIEU-CHI-DOC-TRUOC.md | sed 's/## ĐO //' | sort -n | tail -1` → 40); **không mở lỗi mới** (lỗi kế **212**). Mốc số test (cổng 5): không đổi (`docs/moc_so_test.json` 6774; BƯỚC này không thêm test).
 
 **Năm cổng:** chạy ở commit cuối, SAU khi `origin/main` (`c1e67f6`) đã nằm trong nhánh, bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_325/nam_cong`, cùng `tools/buoc_cham_luat.py 325`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).
+
+---
+
+## BƯỚC 329 — CHUÔNG BÁO QUÉT KHÔNG HỎI VỀ MỘT PHIÊN CHƯA MỞ VÀ GHI CÔNG MỘT LƯỢT QUÉT THEO GIỜ NẾN ĐÓNG: `chuong_bao_quet.ngay_can_soat_moi_nhat` · `ngay_cua_luot` (19/12/2026)
+
+**Mốc:** quy-trinh — canh quét: chuông `chuong-bao-quet.yml` làm đỏ oan lượt chạy 10/12/2026 vì hỏi về một phiên chưa mở khi cron của nó trễ qua nửa đêm UTC; không mã mốc nào của `docs/LO-TRINH.md` nói về chuông (tiền lệ BƯỚC 28, 256)
+
+Phiên con của leader, nhánh `chuong/bao-quet-qua-nua-dem-329` từ `origin/main` `a16a01b` (không có gì để hợp nhất: `origin/main` vẫn `a16a01b` lúc viết), worktree ngoài repo `vibe_wt_329`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_329/`; đề bài `../vibe_logs_329/de_bai_329.md`. **Không đổi `SO_NGAY_SOAT`, không đổi dòng cron nào, không đổi thế nào là một lượt quét thành công (`conclusion == "success"`), không đổi mã sản phẩm, điểm, ngưỡng, sổ lệnh hay kết luận đo.** Không chạm file luật.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **QUYẾT ĐỊNH CỦA LEADER** (theo ủy quyền 22/11/2026, người dùng vắng 19/12/2026: *"làm cho đến khi hết quota và đừng hỏi lại tôi"*), vòng grilling đầu lượt này, bốn câu trả "yes" cho đề xuất của phiên con:
+  1. Xây phần ghi công theo ngày (đề bài nói *"nếu chưa từng xảy ra thì chỉ sửa docstring"*; số đếm của phiên con — 11/71 lượt `schedule` thành công được tạo 00:00–07:59 UTC, tức sau nửa đêm UTC — thắng đề bài), nhưng với MỐC KHÁC: một lượt quét được ghi công cho phiên mà nó có thể đã xử lý nến của nó. `run_daily` chỉ ghi sổ trên nến ĐÃ ĐÓNG và nến ngày đóng lúc `data_quality.GIO_NEN_DA_DONG` = 15:30 ICT = 08:30 UTC, nên ngày được ghi công là ngày làm việc D MỚI NHẤT có `D 08:30 UTC ≤ lúc tạo` (thay cho mốc 08:35 mà phiên con đề xuất, là giờ cron). Hằng số ở chuông (chuông chỉ dùng thư viện chuẩn, không pandas); gác so với `GIO_NEN_DA_DONG` đổi sang UTC, KHÔNG so với dòng cron.
+  2. Ngày D chỉ bị hỏi khi `D 09:23 UTC` (giờ chuông) đã qua; hằng số gõ ở chuông, gác đọc dòng cron của chuông và so.
+  3. Bốn chuông còn lại: chỉ sửa cái cùng lỗi và chứng minh được sai; `chuong_nguon_dung` phải chứng minh TRƯỚC bằng hàm phán của chính nó với "bây giờ" giả 00:30 và 07:00 ICT sau một cron trễ.
+  4. Số lỗi **212** là của BƯỚC này (326 và 327 có thể đã lấy 212: đọc lại lúc ghi; `loi-da-mac.md` lớn nhất 211 lúc ghi).
+- **QUYẾT ĐỊNH CỦA LEADER, thứ tự hợp nhất (ghi rõ, không phải sơ suất):** BƯỚC 329 hợp nhất TRƯỚC 326 · 327 · 328 (phiên con sẵn sàng đầu tiên; `origin/main` vẫn `a16a01b`). **Số BƯỚC giữ nguyên như đã cấp**, nên `docs/STATE.md` có BƯỚC 329 đứng trước 326 trong lịch sử hợp nhất; các BƯỚC kia sẽ hợp nhất `origin/main` vào nhánh của mình và lấy số lỗi kế **213** nếu 212 đã mất.
+- **PHIÊN CON (BƯỚC này):** mọi thứ còn lại; không `gh workflow run`, không ghi Sheets, không `run_daily`, không sửa `CLAUDE.md` hay file luật nào.
+
+### Ca thật
+
+Lượt `48437386938` của `chuong-bao-quet.yml` (sự kiện `schedule`, cron `23 9 * * 1-5`) được tạo lúc **2026-12-10T00:10:59Z** — nhịp của 09/12 đến trễ ~14,8 giờ. `tools/chuong_bao_quet.py:164` (bản cũ) truyền `datetime.now(utc).date()` = 10/12 và `cac_ngay_lam_viec` gồm ngày ấy, nên chuông soát 10/12 — một phiên chưa mở (00:10 UTC = 07:10 ICT) — và làm đỏ lượt chạy. Lượt quét của 10/12 chạy bình thường sau đó (`2026-12-10T08:40:04Z`, `workflow_dispatch`, `success`).
+
+Lệnh: `gh run list --workflow chuong-bao-quet.yml --limit 60 --json databaseId,createdAt,conclusion,event` (→ `../vibe_logs_329/chuong60.json`; 7 lượt `failure`) và `gh run list --workflow quet-so-lenh.yml --limit 800 --json databaseId,createdAt,event,conclusion` (→ `../vibe_logs_329/quet800.json`; 248 lượt, 08/2026 → 18/12/2026, 239 `success`).
+
+### Hai chỗ sai, cùng một gốc
+
+1. **Hỏi về ngày chưa mở.** Bản cũ lấy ngày UTC của đồng hồ làm "hôm nay". Nay `kiem_tra(runs, bay_gio)` nhận `datetime` CÓ múi giờ và hỏi ngày làm việc D mới nhất có `D 09:23 UTC ≤ bay_gio` (`GIO_CHUONG_UTC = (9, 23)`; bằng nhau tính là ĐÃ QUA; thứ Bảy, Chủ nhật và thứ Hai sau nửa đêm lùi về thứ Sáu). Cửa sổ vẫn dài `SO_NGAY_SOAT` = 3 ngày, chỉ lùi một ngày. Đồng hồ chỉ được đọc ở `main` (gác AST).
+2. **Ghi công cho ngày UTC của lúc TẠO.** `dem_luot_thanh_cong` nay đếm theo `ngay_cua_luot`: ngày làm việc D mới nhất có `D 08:30 UTC ≤ lúc tạo` (`GIO_NEN_DONG_UTC = (8, 30)`). Docstring cũ viết *"trễ nhất 10,2 giờ (đo 05/11/2026) nên vẫn rơi trong cùng ngày UTC"*; đo lại: **11/71 lượt `schedule` thành công trong 100 lượt quét gần nhất (27/10–18/12) được tạo 00:00–07:59 UTC** (`gh run list --workflow quet-so-lenh.yml --limit 100 …`, đếm bằng `../vibe_preview/.venv/Scripts/python.exe ../vibe_logs_329/dem_doi_ngay_329.py` chạy từ `vibe_wt_329`, nhật ký `dem_doi_ngay_329.log`), cộng 2 lượt `workflow_dispatch`. Trên toàn bộ 248 lượt: **13/83 lượt thành công từ 05/11/2026 đổi ngày ghi công** (11 `schedule` + 2 `workflow_dispatch`; từ 05/11 = chế độ cron hiện hành `35 8` · `5 10`; cùng lệnh `dem_doi_ngay_329.py`, dòng `từ 05/11: 13 / 83`); trước 05/11 là 85/156 (cùng lệnh) vì khi ấy cron còn nằm TRONG phiên (02:00–08:30 UTC) nên lượt quét tạo ở giữa phiên xử lý nến phiên trước. Hệ quả của cách đếm cũ: một lượt quét thứ Sáu trễ sang thứ Bảy được ghi cho thứ Bảy (không phải ngày làm việc) nên thứ Sáu hiện TRỐNG; và một lượt thứ Hai trễ sang thứ Ba 00:49 che mất một lượt thứ Ba còn thiếu.
+
+**Chỉ đổi NGÀY ghi công; thế nào là một lượt quét thành công không đổi.**
+
+### Replay 60 lượt chuông thật qua bản CŨ (`origin/main`) và bản MỚI
+
+Lệnh: `../vibe_preview/.venv/Scripts/python.exe ../vibe_logs_329/replay_329.py` chạy từ `vibe_wt_329` (đọc `chuong60.json` và `quet800.json`; bản cũ là `git show origin/main:tools/chuong_bao_quet.py`; danh sách lượt quét trao cho chuông là 100 lượt mới nhất có `createdAt` ≤ lúc tạo của lượt chuông; nhật ký `../vibe_logs_329/replay_329.log`). **Máy đo tự kiểm:** bản CŨ tái hiện đúng kết luận thật của **60/60** lượt chuông (đỏ khi lượt thật `failure`, xanh khi `success`). Giới hạn: kết luận của lượt quét dùng giá trị CUỐI (`conclusion`), không phải giá trị tại giây chuông chạy.
+
+```
+bell createdAt        thật     CŨ ngay_trong        MỚI ngay_trong       lật?
+2026-09-25T14:38:10Z  failure  ['2026-09-25']       ['2026-09-25']
+2026-09-28T17:42:04Z  failure  ['2026-09-25']       []                   LAT
+2026-09-29T15:57:56Z  failure  ['2026-09-25']       []                   LAT
+2026-11-09T19:53:30Z  failure  ['2026-11-09']       ['2026-11-09']
+2026-11-10T17:07:03Z  failure  ['2026-11-09']       ['2026-11-10']       doi-ngay
+2026-11-11T17:14:31Z  failure  ['2026-11-09']       ['2026-11-10']       doi-ngay
+2026-11-12T17:38:21Z  success  []                   ['2026-11-10']       LAT
+2026-12-10T00:10:59Z  failure  ['2026-12-10']       []                   LAT
+```
+
+Năm mươi hai lượt còn lại: danh sách ngày trống CŨ = MỚI. **Phán từng dòng đổi.** Điều kỳ vọng là chỉ lượt 10/12 lật; thực tế lật **bốn** lượt xanh↔đỏ (và hai lượt chỉ đổi NHÃN ngày), giải thích:
+
+- **2026-12-10T00:10:59 đỏ → xanh.** Chính ca lỗi: lượt quét `2026-12-10T00:49:38Z` là nhịp của 09/12 (ghi công cho 09/12), 09/12 còn có lượt `workflow_dispatch` 08:40; phiên 10/12 không còn bị hỏi.
+- **2026-09-28T17:42 và 2026-09-29T15:57 đỏ → xanh.** Hai nhịp quét `schedule` của thứ Sáu 25/09 (07:26 và 11:02 UTC, lúc ấy cron còn nằm trong phiên) đều `failure`; thứ Hai 28/09 07:37 UTC (14:37 ICT, TRƯỚC giờ đóng) một lượt `workflow_dispatch` chạy lại thành công. Lượt ấy chỉ có nến đã đóng gần nhất là nến thứ Sáu, nên bản mới ghi công nó cho 25/09; bản cũ ghi cho 28/09 và để thứ Sáu đỏ thêm hai lượt chuông sau khi đã được chạy bù. (Nguyên nhân hai lượt hỏng 25/09 KHÔNG đọc.)
+- **2026-11-10T17:07 và 2026-11-11T17:14 vẫn đỏ, đổi nhãn `[11-09]` → `[11-10]`.** Lượt `workflow_dispatch` `2026-11-10T07:34:10Z` (14:34 ICT, trước giờ đóng) xử lý nến 09/11, nên bản mới ghi công nó cho 09/11 (đã được quét bù); phiên 10/11 chỉ có hai lượt `failure`.
+- **2026-11-12T17:38 xanh → đỏ `['2026-11-10']` — lật DUY NHẤT về phía chặt hơn.** Phiên 10/11 trong bản cũ xanh chỉ nhờ lượt `workflow_dispatch` 07:34 UTC (trước giờ đóng). Hai lượt quét SAU giờ đóng của ngày ấy đều `failure`: `42855635647` (`2026-11-10T16:33:02Z`) và `42867686144` (`2026-11-10T17:42:28Z`); log `gh run view <id> --log-failed` của cả hai kết thúc ở bước cài thư viện với `ERROR: No matching distribution found for vnstock==4.0.9` (log dòng `173` và `177` của `42855635647`), tức quét CHƯA chạy. Khớp `docs/STATE.md` BƯỚC 267: hãng gỡ `vnstock` 4.x/5.x ngày 10/11/2026 (HTTP 410), BƯỚC 267 sửa ngày 11/11; hai lượt tối 09/11 (`42679407049`, `42695094518`, 19:01 và 20:39 UTC) hỏng cùng kiểu (`No matching distribution found for vnstock_ezchart>=1.0.2`). Các lượt từ `2026-11-11T09:02:42Z` (`workflow_dispatch`, `success`) trở đi chạy sau BƯỚC 267 và chỉ xử lý nến ĐÃ ĐÓNG mới nhất (11/11). **Phán: quyết định của phiên 10/11 rất có thể CHƯA bao giờ được ghi vào sổ, và dòng xanh cũ là xanh GIẢ do đếm một lượt chạy trước giờ đóng cho ngày ấy. Phần "quyết định phiên 10/11 bị thiếu" là SUY LUẬN từ lịch sử lượt chạy và từ luật `run_daily` chỉ ghi trên nến đã đóng; KHÔNG AI ĐỌC SỔ Ở NGÀY ĐÓ** (Sheets không được kéo trong BƯỚC này; đọc `tools/doc_so_that.py` theo `decisions` ngày 2026-11-10 sẽ chứng minh hoặc bác).
+
+Hệ quả nói thẳng: **luật mới làm chuông CHẶT HƠN cho một ngày mà lượt thành công DUY NHẤT của nó được tạo trước 08:30 UTC** (lượt chạy tay hay nhịp cron trễ, tạo trước giờ nến đóng của chính ngày ấy): ngày ấy nay bị coi là chưa quét. Đây là ý định của luật (lượt ấy không thể đã xử lý nến của ngày ấy), không phải tác dụng phụ.
+
+### Đo `chuong_nguon_dung` (lệnh trước khi sửa, theo QUYẾT ĐỊNH 3)
+
+`tools/chuong_nguon_dung.py:55,72,92` lấy `hom_nay` theo ngày VN rồi gọi `lich_giao_dich.chan_doan(nen, hom_nay)` (`lich_giao_dich.py:179`). Cron `17 10` UTC trễ sang 00:30 hay 07:00 ICT hôm sau cho CÙNG một ngày VN, nên hai mốc giả là một ca. Nguồn khoẻ (nến mới nhất = phiên đã đóng gần nhất trước `hom_nay`): `OK` ở cả 31 ngày của 2026-12, cuối tuần lẫn ngày thường; nguồn đứng thật (nến 2026-12-08, hỏi 2026-12-10) vẫn `NGUON_DUNG`. Lý do: `TRE_BAO_DONG_PHIEN = 2` (`lich_giao_dich.py:110-115`) đã chừa một phiên cho "phiên hôm nay chưa đóng". **Không sai, không sửa.** Gác `tests/test_chuong_bao_quet_nua_dem.py::test_chuong_nguon_dung_khong_keu_oan_khi_cron_tre_sang_00_30_va_07_00_ICT` để không ai "sửa" nó thành báo động giả. Quan sát phụ, KHÔNG sửa: cron trễ sang thứ Bảy ICT mà nguồn thiếu đúng một phiên đã đóng đọc `OK` đêm ấy (thiếu báo động, không phải đỏ oan); lượt thứ Hai sau bắt được.
+
+### Ba chuông còn lại (chỉ báo cáo, `file:line`; không sửa)
+
+- `canh-cong-c5` — `tools/canh_cong_c5.py:127-138`: `now_vn()` chỉ lấy múi giờ của mốc đóng cổng; không hỏi phiên nào. Không cùng lỗi.
+- `chuong-bai-hoc` — `tools/chuong_bai_hoc.py:170-172` → `kiem(…, hom_nay)` → `so_bai_hoc.py:650-713`: `hom_nay` là ngày VN; cron `53 9` UTC trễ qua 17:00 UTC thành ngày VN kế, nên một bài học hạn "hôm nay" có thể đọc trễ một ngày. Đó là phép đo HẠN, không phải "hỏi về phiên chưa mở"; không chứng minh được sai → không sửa.
+- `soat-tuan` — `tools/soat_tuan.py:142`: `dt.date.today()` của runner (UTC), cron `41 2 * * 1`; trễ qua nửa đêm UTC lệch `tre_ngay` một ngày trên nhịp 7 ngày. Vô hại, không sửa.
+
+### Gác, đột biến
+
+`tests/test_chuong_bao_quet_nua_dem.py` (file mới, 43 test; `pytest --co`; cùng `tests/test_chuong_bao_quet.py` và `tests/test_lich_cron_chuong.py` là 75 test): ca thật (now = 2026-12-10T00:10:59Z, lượt quét thật 07–09/12 chỉ gồm những lượt đã TỒN TẠI lúc ấy → ngày mới nhất hỏi 09/12, không ngày trống); thiếu lượt thật vẫn đỏ ở buổi tối cùng ngày (09:23:00, 16:23, 23:59:59), ở nhịp kế và khi chuông trễ qua nửa đêm; biên giờ chuông 09:22:00 · 09:22:59 · 09:23:00 · 09:24:00; biên giờ ghi công 08:29:00 · 08:29:59 · 08:30:00 · 08:31; thứ Hai sau nửa đêm; chuông trễ sang thứ Bảy (cả khi lượt quét thứ Sáu cũng trễ sang thứ Bảy); Chủ nhật; múi giờ khác UTC; `date`/`datetime` không múi giờ/chuỗi/`None` bị từ chối; hai hằng số khớp thứ chúng sao chép (`GIO_CHUONG_UTC` với dòng cron của chuông; `GIO_NEN_DONG_UTC` với `data_quality.GIO_NEN_DA_DONG` − 7 giờ); AST: mỗi hàm dùng đúng hằng số của nó, `dem_luot_thanh_cong` không cắt chuỗi `[:10]`, đồng hồ chỉ đọc ở `main` và là `now(timezone.utc)`; `main()` đầu-cuối với đồng hồ giả (thoát 0 ở ca thật, thoát 1 và gọi tên ngày ở ca thiếu thật).
+
+**Đột biến: 18/18 ĐỎ** (`va_an_toan.dot_bien_bo`; `../vibe_logs_329/dot_bien_329.py`, nhật ký `dot_bien_329.log`): bỏ luật hỏi ngày (dùng ngày máy) · `GIO_CHUONG_UTC` thành 09:24 · 09:22 · 08:23 · phép trừ thành phép cộng · `>= 5` thành `> 5` và `>= 6` · bỏ `astimezone` (giờ địa phương thay UTC) · `main` dùng `now()` không múi giờ · đếm lại bằng `[:10]` · `GIO_NEN_DONG_UTC` thành 08:31 · 08:29 · 00:00 · hoán hai hằng số giữa hai hàm · chuỗi không múi giờ đọc là ICT · bỏ kiểm múi giờ · bỏ cửa sổ lùi. **Phát đầu dựng lại nguyên văn lỗi thật:** bỏ luật hỏi ngày ĐỎ ở chính ca 10/12.
+
+**Phải sửa theo (cổng 1 đỏ ở lần chạy đầu):** `tests/test_suc_khoe.py::test_THAT_chuong_bao_quet_ba_nhanh_dau_ra_di_qua_phep_phan` dựng lượt giả lúc 03:00 UTC của chính các ngày trong cửa sổ dựa vào đồng hồ THẬT; 03:00 UTC nay ghi công cho ngày làm việc trước. Đổi thành lượt 12:00 UTC của các ngày mà `ngay_can_soat_moi_nhat(now)` hỏi. `tests/test_lich_cron_chuong.py::test_quet_cron_CON_trong_ngay_UTC_khi_tre_toi_da`: giả định *"trễ ≤ 10,5 giờ vẫn trong ngày UTC"* hết đúng (số đo mới: chuông 09/12 trễ 14,8 giờ); giữ hằng số, chỉ thêm ô ⚠️ vào docstring. `.github/workflows/chuong-bao-quet.yml`: chỉ thêm ba dòng chú thích, dòng cron `23 9 * * 1-5` nguyên.
+
+### Lỗi 212 và lớp còn hở
+
+Dòng 212 ở `.claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md` (lớp `gac-hong`, `docs/loi-phan-lop.json` 35 ngày, nguồn `git`): một chuông hỏi về phiên chưa mở vì lấy ngày UTC của đồng hồ làm "hôm nay", trên giả định độ trễ cron đo MỘT lần, gác bằng một hằng số gõ tay mà số đo mới vượt qua. `tools/doc_bang_loi.py` → `191 lỗi · phân lớp đầy đủ`; dòng tự khai cuối bảng `Một trăm linh sáu trên một trăm chín mươi mốt` (số lỗi tăng 1, số máy chặn được giữ 106 vì dòng 212 là ⚠️). **Lớp còn hở, nói thẳng:** (1) hai chuông khác cùng hình dạng (`chuong_bai_hoc`, `soat_tuan`) chưa chứng minh hỏng; (2) `TRE_TOI_DA_DO_GIO` = 10,5 ở `tests/test_lich_cron_chuong.py` vẫn là hằng số gõ tay đã bị số đo mới vượt, và không máy nào đo lại độ trễ cron theo định kỳ; (3) phần ghi công dùng giá trị CUỐI `conclusion`, không phải trạng thái lúc chuông chạy.
+
+### Sổ tay NotebookLM
+
+BƯỚC không chạm file luật nào (`CLAUDE.md` · `NGUYEN-TAC-DO-LUONG.md` · `MO-XE-KIEN-TRUC.md` · `SKILL.md` · `docs/TIEU-CHI-DOC-TRUOC.md` · `docs/LO-TRINH.md`; hai file chạm: `tools/chuong_bao_quet.py` và test; thêm một dòng bảng ở `.claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md`, không phải `SKILL.md`). Khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json` mục `BƯỚC 329`, máy xác nhận bằng `tools/buoc_cham_luat.py 329` (kết quả ở mô tả PR sau khi mục này nằm trong một commit).
+
+### Giả thuyết bị bác · ước lượng đã sai · không nói
+
+- **Giả thuyết bị bác (của phiên con và của đề bài):** *"chỉ lượt 10/12 lật khi replay"* — sai, lật thêm ba lượt (hai xanh hoá 09/25, một đỏ hoá 11/12) và đổi nhãn hai lượt; từng cái đã giải thích ở trên. *"Một lượt quét trễ qua nửa đêm UTC chưa từng xảy ra, nên chỉ sửa docstring"* (đề bài, điều kiện có) — sai: 11/71 lượt `schedule` thành công. *"Mốc ghi công = giờ cron 08:35"* (phiên con) — thay bằng giờ nến đóng 08:30 theo leader.
+- **Ước lượng sai:** chữ *"trễ nhất 10,2 giờ"* ở docstring `dem_luot_thanh_cong` (BƯỚC 256) là số đo của 40 lượt, không phải cận trên.
+- **KHÔNG nói:** *"phiên 10/11 chắc chắn thiếu quyết định"* (suy luận, chưa ai đọc sổ); *"chuông không còn đỏ oan nữa"* (chỉ đã sửa HAI chỗ sai đo được; một lượt chuông trễ hơn 24 giờ hay một lượt quét thất bại do thay đổi khác vẫn có thể gây báo sai); *"13/83 là tác động trên sổ"* (đó là số lượt đổi ngày ghi công, không phải số quyết định).
+
+### Pre-existing (không sửa ở BƯỚC này)
+
+`tests/test_chuong_bai_hoc.py` lỗi khi THU THẬP (collect) nếu chạy chung một số file khác: `AttributeError: partially initialized module 'hau_kiem_loi' ... has no attribute 'MODEL' (most likely due to a circular import)`. **Có sẵn trên `origin/main` `a16a01b` sạch** (đo trong cây `vibe_preview` sạch, cùng danh sách file trừ file test mới của BƯỚC này): `./.venv/Scripts/python.exe -m pytest tests/test_chuong_bao_quet.py tests/test_lich_cron_chuong.py tests/test_suc_khoe.py tests/test_cua_so_du_lieu_quet.py tests/test_do_roi_nhip.py tests/test_script_chay_duoc_tren_windows.py tests/test_chuong_bai_hoc.py -q -p no:cacheprovider` → mã thoát 2, `1 error in 1.15s`; chạy MỘT MÌNH file đó → 113 passed. Cổng 4 (`tools/kiem_test_chay_rieng.py`) chỉ chạy từng file riêng nên không thấy.
+
+**Đánh số:** BƯỚC 329; **không mở ĐO**; **mở lỗi 212** (lỗi kế **213**). Mốc số test (cổng 5): `docs/moc_so_test.json` cập nhật bằng `tools/kiem_so_test_khong_giam.py --cap-nhat --ly-do …` sau khi cổng chạy (số mới ghi ở mô tả PR và ở chính tệp).
+
+**Năm cổng:** chạy ở commit cuối bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_329/nam_cong`, cùng `tools/buoc_cham_luat.py 329`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).
+
+## BƯỚC 326 — SÀN GIAO DỊCH THEO NGÀY: HUT · MBS · PVS · SHS TỪ HNX SANG HOSE NGÀY 28/12/2026 (`san_giao_dich.CHUYEN_SAN`; `tra_san` và `san_cua` NHẬN NGÀY, KHÔNG CÓ MẶC ĐỊNH) (19/12/2026)
+
+**Mốc:** quy-trinh — chỗ tra sàn theo ngày: bốn mã đổi sàn ngày 28/12/2026 nên bước giá, biên độ và khoá biên của lệnh ảo tra theo MÃ mà không theo NGÀY sẽ sai từ phiên ấy; không mã mốc nào của `docs/LO-TRINH.md` nói về sàn (tiền lệ BƯỚC 143)
+
+Phiên con của leader, nhánh `san/hnx-sang-hose-326` từ `origin/main` `a16a01b`, worktree ngoài repo `vibe_wt_326`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_326/`; đề bài `../vibe_logs_326/de_bai_326.md`. Theo lệnh của leader, nhánh `chuong/bao-quet-qua-nua-dem-329` (`d255de1`, BƯỚC 329) đã được hợp nhất vào nhánh này TRƯỚC khi chạy cổng (329 hợp nhất `main` trước 326); phần khác biệt của 329 hiện trong diff của PR cho tới khi 329 vào `main`. **Không đổi điểm, ngưỡng mua, cổng lệnh, kết quả đo, `lich_giao_dich.py`, sổ Sheets, và không chạm file luật nào** (`CLAUDE.md`, `NGUYEN-TAC-DO-LUONG.md`, `SKILL.md`, `docs/LO-TRINH.md`).
+
+### Dữ kiện (nguồn do leader đọc bản gốc, 19/12/2026)
+
+- **A — HOSE, 11/12/2026 15:51**, *"Các quy định giao dịch đối với các cổ phiếu chuyển sàn từ HNX sang HOSE"* (cơ sở Thông tư 139/2025/TT-BTC): phiên HOSE đầu tiên là 28/12/2026; chỉ cổ phiếu NIÊM YẾT HNX chuyển (UPCoM không: ACV · MSR · OIL ở lại UPCoM); giá tham chiếu phiên đầu = giá đóng cửa phiên HNX cuối; chỉ khớp lệnh liên tục, lô 100, tối đa 500.000 cổ phiếu mỗi lệnh; giờ giao dịch, loại lệnh, biên độ ±7% và bước giá giống cổ phiếu HOSE.
+- **B — SGGP, 11/12/2026**: phiên HNX cuối là 23/12; không giao dịch 24 và 25/12.
+- **NGƯỜI DÙNG** (05/12/2026, nguyên văn): *"Chờ tới 18/12, rồi theo luật HoSE chuẩn (Recommended)"*. HOSE đã công bố nên nhãn "CHƯA XÁC NHẬN" chỉ còn ở hai điều CHƯA ĐO bên dưới.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **QUYẾT ĐỊNH CỦA LEADER** (theo ủy quyền 22/11/2026; người dùng vắng 19/12/2026: *"làm cho đến khi hết quota và đừng hỏi lại tôi"*), vòng grilling đầu lượt này, bảy câu trả "yes" cho đề xuất của phiên con: (1) `ngay` là đối số BẮT BUỘC, không mặc định; ngày thiếu → `TypeError`, ngày không đọc được (None, NaT, NaN, chuỗi rỗng hay rác, số, `datetime64`, bytes, list) → `ValueError`, KHÔNG rơi về một thời kỳ nào (nên cả mã ngoài bảng cũng nổ); (2) giữ `BANG_SAN` làm ảnh chụp 29/09/2026 và đặt bảng có ngày `CHUYEN_SAN` chồng lên (mã, từ ngày, từ sàn, đến sàn, nguồn) cùng gác nhất quán, không chuỗi `if`; (3) quy tắc ngày của từng nơi gọi (bảng bên dưới): ngày của NẾN/PHIÊN đang xử lý, nơi tải một cửa sổ truyền ngày CUỐI cửa sổ, dụng cụ đo một lần truyền ngày của chính nó; `trades.exchange` là nhãn lúc đặt lệnh, KHÔNG sửa ngược; (4) không mô hình hoá luật phiên đầu; tính lệnh lớn nhất so với trần 500.000 cổ phiếu bằng một lệnh chạy được; (5) nếu 24–25/12 gây báo động giả thì DỪNG và báo, không làm bảng mã tạm ngừng hay lịch nghỉ riêng; (6) `tools/kiem_san_giao_dich.py` so bảng Ở NGÀY HÔM NAY, kèm test biên giới offline; (7) bằng chứng phát lại qua `san_dau.phat_lai` và đường `_analyze` trên nến cache của bốn mã cộng hai mã HOSE đối chứng, băm sha256 trước và sau, không tải gì. **Bổ sung của leader:** gác AST chỉ cần bắt nơi gọi sản xuất truyền hằng số hay ngày hôm nay ở chỗ đã có ngày nến (`TypeError` đã là gác mạnh nhất); thêm một điều chưa đo thứ hai (bên dưới) và một phép kiểm 28–29/12 ở `docs/HANDOFF.md` mục 5.
+- **QUYẾT ĐỊNH CỦA LEADER** (cùng ủy quyền; 19/12/2026, sau khi đọc diff sản xuất ở `9dd9c59`): KHÔNG thêm mục Q15 vào `docs/QUYET-DINH-CHO.md` (sổ ấy không có mục HNX → HOSE: `grep -n "HNX" docs/QUYET-DINH-CHO.md` không ra dòng nào về chuyển sàn; việc treo nằm ở khối 🧭 BƯỚC 298 của `docs/HANDOFF.md`, nên đóng ở đó); `market_filter.ghi_nhan_lich_phien` lấy lịch phiên từ mã tải ĐẦU TIÊN được — ghi là rủi ro đã biết (bên dưới), không sửa mã; các dụng cụ phân loại cả một cửa sổ bằng MỘT sàn trên cache vắt qua 28/12 — chỉ ghi, không sửa.
+- **PHIÊN CON (BƯỚC này):** mọi thứ còn lại; không ghi Sheets, không `run_daily` thật, không `gh workflow run`, không API trả phí; mở một worktree tách rời `vibe_wt_326_goc` ở `a16a01b` (ngoài repo, không `git stash`) để chạy bản gốc cho phép phát lại, và đã gỡ nó ở cuối.
+
+### Mã đã đổi
+
+`san_giao_dich.py`: `CHUYEN_SAN` (bốn dòng HUT · MBS · PVS · SHS, `tu_ngay` 2026-12-28, HNX → HOSE, nguồn `NGUON_CHUYEN_HNX_HOSE` ghi Thông tư 139/2025/TT-BTC và 28/12/2026), `chuan_hoa_ngay`, `tra_san(ma, ngay)`, `san_cua(ma, ngay)`; mã ngoài bảng: `tra_san` → `None`, `san_cua` → HOSE như cũ. Mọi **lưới 100đ cũng hợp lệ trên lưới HOSE** (HOSE: 10đ dưới 10.000, 50đ từ 10.000 tới 49.950, 100đ từ 50.000), nên cắt lỗ, chốt lời và kế hoạch đã làm tròn theo HNX vẫn nằm đúng lưới sau khi sang HOSE; biên độ HOSE ±7% (`data_quality.EXCHANGE_LIMITS`), HNX ±10%; `vong_doi_lenh.khoa_bien` khoá khi nến một giá đổi ≥ 0,9 × biên độ (HOSE 6,3% · HNX 9%).
+
+**Bảng nơi gọi** — mỗi nơi truyền ngày nào, vì sao (`grep -rn "san_cua(\|tra_san(" --include=*.py .` rồi bỏ `tests/` và `def`):
+
+| nơi gọi | ngày truyền | vì sao |
+|---|---|---|
+| `run_daily.collect(exchange=)` | `end_date` (ngày quét) | trước khi tải chưa biết nến cuối; sàn chỉ đi vào gói dữ liệu |
+| `run_daily` `chinh_thang_mot_ma(san=)`, `run_session(san)`, `ghi_ke_hoach_tin_hieu(san)` | `ngay_nen` = ngày của NẾN CUỐI (`str(df["time"].iloc[-1])[:10]`) | tín hiệu của nến 23/12 phải ghi sàn HNX dù quét ngày nào |
+| `paper_trading.fill_pending` → `_khoa_bien`, `_khop_that` | `session_date` | lệnh đặt ở 23/12 khớp ở 28/12 theo bước giá và biên độ HOSE |
+| `paper_trading` cắt lỗ / chốt lời (`_khoa_bien`, `_gia_ban_that`) | `session_date` | vị thế mở bên HNX đóng bên HOSE theo thang HOSE |
+| `paper_trading.fill_closing` / `_lenh_dat_san` | `session_date` | lệnh đóng chờ khớp |
+| `san_dau.LuatKhopKeHoach.xet` | ngày phiên khớp | không phải ngày tín hiệu |
+| `san_dau._gieo_mang_sang` | `signal_date` của vị thế mang sang | nhãn sàn lúc đặt lệnh |
+| `san_dau.phat_lai` (mỗi phiên) · `_san_mac_dinh` | ngày phiên đang chạy | phát lại qua 28/12 đổi sàn đúng ngày |
+| `thi_truong_gia_tang2.py` | `lambda _m, _ngay: SAN_GIAO_DICH` | thị trường giả một sàn |
+| `app.py` :635 · :802 · :1561 | `den_ngay` · `den_ngay` · `end_date` (= `now_vn()`) | tải giá và ô kế hoạch hiện theo sàn Ở NGÀY xem; ô chọn sàn ở thanh bên (`exchange`) vẫn chỉ là đường lui |
+| `keo_bang_gia` · `nen_su_kien_quyen` · `tools/hau_kiem_loi` | ngày CUỐI cửa sổ tải | một cửa sổ tải một sàn |
+| `tools/do25_ke_hoach_vao_lenh` | ngày tín hiệu của vòng lặp | |
+| `tools/do22_doc_ket_qua._khac_san` | ngày tín hiệu của khoá (mã, ngày) | đo cũ phải ra đúng như cũ |
+| `tools/do28_khoa_bien.nap_khoa` | ngày của TỪNG nến | biên độ theo nến |
+| `tools/do35_chinh_thang_gia` | `NGAY_CUOI` ("2026-11-12") khi tải; ngày từng nến; ngày thoát cho C9 | đo cũ phải ra đúng như cũ |
+| `tools/doi_chieu_gop_cua_so_288` · `mo_ta_cau_truc_gia` ×2 · `do_dow_cau_truc` · `kiem_co_so_cache` | ngày cuối cửa sổ / nến cuối | MỘT sàn cho cả cửa sổ (xem *Giới hạn*) |
+| `tools/kiem_san_giao_dich` | hôm nay (`date.today()`) | `Listing` phản ánh hôm nay |
+
+Kiểm: `../vibe_preview/.venv/Scripts/python.exe ../vibe_logs_326/tinh_326.py` (in bảng "dụng cụ, ngày, sàn tra ra") — năm dụng cụ đo cũ và mọi ngày ≤ 23/12 ra HNX; 28/12 ra HOSE; ACB (HOSE) và ACV (UPCOM) không đổi.
+
+### Gác và đột biến
+
+- **Gác AST** (`tests/test_san_giao_dich_theo_ngay.py::test_moi_noi_goi_san_cua_tra_san_o_ma_san_xuat_deu_truyen_ngay_cua_du_kien`): bộ kiểm là hàm thuần `soat_loi_goi(nguon)` trên văn bản nguồn nên đột biến được; đòi hai đối số, ngày không phải hằng số, không phải `date.today()` / `now()`.
+- **Đột biến** (`../vibe_logs_326/dot_bien_326.py`, `dot_bien_326b.py`, `dot_bien_326c.py`; mỗi phát qua `va_an_toan.dot_bien`, hoàn tra từng byte): **54/54 đỏ** (bảng: dời ranh giới lùi 27/12 và tới 29/12 · bỏ SHS · bỏ HUT · thêm ACV · `<=` thành `<` và đảo chiều · đổi `den_san` thành `tu_san` · mặc định cho `ngay` ở cả hai hàm · bỏ cắt 10 ký tự · bỏ kiểm kiểu ngày · không kiểm ngày ở `tra_san` · mã ngoài bảng thành HOSE; tổng 15 phát ở `san_giao_dich.py`; 13 ở `paper_trading.py` (mỗi lời gọi `_khop_that` · `_khoa_bien` · `_gia_ban_that`: đổi ngày tín hiệu, hằng số, hoặc bỏ đối số); 9 ở `run_daily.py`; 6 ở `san_dau.py`; 3 ở `app.py`; 8 ở `keo_bang_gia` · `nen_su_kien_quyen` · `hau_kiem_loi` · `do25` · `do28` · `do22` · `kiem_san_giao_dich` ×2). Lượt đầu có **3 phát sống** (`_khoa_bien` của cắt lỗ bằng hằng số, `_khoa_bien` của lệnh bán CLOSING bằng hằng số, `nen_su_kien_quyen` dùng "hôm nay"): đã thêm ba test (`test_cat_lo_o_phien_kich_san_...`, `test_lenh_ban_theo_tin_hieu_CLOSING_...`, `test_cac_duong_tai_gia_truyen_san_theo_NGAY_CUOI_...`), và **8/8 đỏ** ở lượt hai (`dot_bien_326b.py`: ba phát sống cũ + đổi ngày tín hiệu / thoát / `tu_ngay` ở bốn nơi). Phép kiểm 28–29/12: **11/11 đỏ** (`dot_bien_326c.py`). **Tổng 73 phát, 73 đỏ**, chạy lại lượt cuối SAU khi nhánh 329 đã hợp nhất, không tiến trình nào khác chạy trong worktree.
+
+### Bằng chứng: kết quả cũ KHÔNG đổi một byte
+
+Lệnh (cùng một kịch bản chạy ở HAI cây, cùng cache giá, rồi so băm): `../vibe_preview/.venv/Scripts/python.exe ../vibe_logs_326/replay_326.py <cây> C:/Users/cuong/Vibe_Stock_Analysis/vibe_preview/backtest/cache <tệp ra>` ở `vibe_wt_326_goc` (`a16a01b`, tách rời) và ở `vibe_wt_326`. Hai đường: (1) `paper_runner._analyze` trên ba lát cắt của sáu mã (HUT · MBS · PVS · SHS và hai đối chứng HOSE ACB · FPT) — điểm, khuyến nghị, chất lượng dữ liệu, toàn bộ `analyses`; (2) `san_dau.phat_lai` trên 130 phiên cuối của sáu mã với quyết định giả lập xác định: 54 lệnh, 600 bước, qua `buoc_phien` (khớp vào, cắt lỗ, khớp ra). **sha256 cả hai cây = `183fbec08c0eb7cc3595f157d38ced2497adf6c3dc25f73cfde76ca58503b420`** (99.207 byte; `cmp` báo giống từng byte; chạy lại cây gốc lần hai cho đúng băm ấy). **Máy đo tự kiểm:** `replay_dot.py` dời mốc chuyển sàn về 2026-01-01 thì băm đổi thành `85683c05…` (53 lệnh thay vì 54, sàn gặp chỉ còn HOSE). Giới hạn nói thẳng: cache dừng ở 21/10/2026, nên phép này chứng minh dữ liệu TRƯỚC 28/12 giữ nguyên, không phải hành vi SAU ngày ấy (phần ấy do test mô phỏng chứng).
+
+### Mô phỏng 23/12 → 24/12 → 25/12 → 28/12 qua hàm thật
+
+`tests/test_san_giao_dich_theo_ngay.py` dựng 71 mã giả (nến chung `THANG_GIAO_DICH`, bốn mã không có nến 24 và 25/12) và chạy các hàm THẬT của `run_daily`/`run_session` (`tra_nen_da_xu_ly`, `run_session`, `ghi_ke_hoach_tin_hieu`, `chinh_thang_mot_ma`, `canh_bao_nguon`) trên sổ trong bộ nhớ:
+
+- **24 và 25/12**: bốn mã có nến cuối 23/12, đã xử lý → bỏ qua, KHÔNG quyết định thứ hai, KHÔNG kế hoạch thứ hai, sổ không đổi; 67 mã còn lại có nến và thêm đúng hai quyết định (24 và 25/12); số "quét được" vẫn 71/71 nên `canh_bao_nguon` không báo; nến cuối 23/12 chưa dính `STALE` ở các ngày quét 24 và 25/12 (ngưỡng 4 ngày lịch của `data_quality`); 26–27/12 là cuối tuần không có lượt quét. **Chỗ nhìn từng mã lẻ:** vòng mã của `run_daily` (đã xử lý, chất lượng dữ liệu `STALE`, kế hoạch), `canh_bao_nguon` (đếm theo mã), và `market_filter.ghi_nhan_lich_phien` (xem *Rủi ro*); chuông `chuong_nguon_dung` và `lich_giao_dich.chan_doan` chỉ đọc chuỗi VN-INDEX (gác AST, `test_24_va_25_12_khong_co_chuong_nao_doc_mot_ma_le_cua_bon_ma`).
+- **28/12**: nến đầu của HOSE sau hai phiên nghỉ không bị `PRICE_JUMP` ở cả hai cách gọi sàn; lệnh đặt từ tín hiệu 23/12 khớp ở 28/12 theo bước giá HOSE (giá mở 20.030đ, cùng nến: HNX làm tròn lên 20.100đ, HOSE 20.050đ), lệnh mua đặt ở 23/12 gặp kịch trần HOSE ngày 28/12 bị HUỶ, nến một giá −6,5% chỉ khoá cắt lỗ khi ngày của nến là HOSE (6,3%) và không khoá khi là HNX (9%); vị thế mở bên HNX giữ nguyên cắt lỗ và chốt lời, đóng ở 28/12 theo thang HOSE, giá đóng nằm trên lưới HOSE và **không bị đọc thành sự kiện quyền** (`su_kien_quyen.kiem_lenh` và `chinh_thang_gia` không phụ thuộc sàn; đổi sàn chỉ là đổi nhãn, hệ số giá f = 1); ngày hỏng ở đường khớp NỔ, không thành "không khớp" lặng lẽ.
+- **Lệnh lớn nhất so với trần 500.000 cổ phiếu/lệnh**: `../vibe_preview/.venv/Scripts/python.exe ../vibe_logs_326/tinh_326.py` — `VON_DANH_MUC_VND` = 1.000.000.000, `size_pct` lớn nhất 33,3%: HUT và SHS 25.839 cổ phiếu (5,2% trần) ở giá đóng 21/10/2026 12.900đ; MBS 21.097; PVS 10.482; ở GIÁ THẤP NHẤT cả cache lớn nhất là MBS 85.034 cổ phiếu (17,0% trần). Trần chỉ chạm ở giá 667đ/cổ phiếu — không có đường mã nào tới được. Vì thế KHÔNG mô hình hoá luật phiên đầu.
+
+### Rủi ro đã biết và giới hạn (ghi, KHÔNG sửa — QUYẾT ĐỊNH CỦA LEADER)
+
+1. `market_filter.ghi_nhan_lich_phien(df["time"])` lấy lịch phiên từ mã tải ĐẦU TIÊN được. `CUSTOM_WATCHLIST_SYMBOLS` xếp theo ngành và mở bằng BSR, PVD, PVS: nếu BSR và PVD đều tải hỏng thì lịch phiên đến từ PVS, mã KHÔNG có nến 24 và 25/12. Kiểm ở ngày 28/12 (HANDOFF mục 5).
+2. Dụng cụ và ô app phân loại CẢ MỘT cửa sổ bằng MỘT sàn (`kiem_co_so_cache`, `mo_ta_cau_truc_gia`, `do_dow_cau_truc`, ô Dow trên app) sẽ đọc các nến HNX cũ bằng biên độ HOSE khi cache vắt qua 28/12 — chỉ ảnh hưởng hiển thị và dụng cụ đo, không đi vào lệnh; chưa có cache nào vắt qua ngày ấy.
+3. Mọi test gọi `kiem_san_giao_dich.main()` tay phải truyền một ngày cố định (`NGAY_ANH_CHUP = "2026-09-29"` ở `tests/test_san_giao_dich.py`): mặc định là hôm nay và từ 28/12 bảng đổi, nên test dựng `Listing` từ `BANG_SAN` sẽ đỏ vì đồng hồ.
+4. `tools/kiem_san_giao_dich.py` KHÔNG chạy thật được ở phiên này: cần `vnstock` (đã khai tử); chỉ chạy offline qua test. **Chưa kiểm** nó với `Listing` thật trước và sau 28/12.
+
+### Chưa đo (đo được sớm nhất ở 28–29/12/2026)
+
+- **Khối lượng có liền mạch qua ngày chuyển không** (khối lượng thoả thuận có thể được cộng vào hay bỏ ra ở một trong ba nguồn).
+- **Entrade · VNDirect · VPS có tiếp tục phục vụ ĐỦ lịch sử trước ngày chuyển dưới cùng một mã không** (đủ số nến, đóng cửa 23/12 không đổi, cùng nguồn). Phép kiểm: `tools/kiem_chuyen_san_28_12.py` (mới, chỉ-đọc, 11 test + 11 đột biến), cách dùng ở `docs/HANDOFF.md` mục 5 (chụp trước 28/12, so sau phiên 28 và 29/12).
+
+### Sổ tay NotebookLM
+
+Không hỏi: BƯỚC KHÔNG đổi luật hay kết luận đo (không chạm file luật; `tools/buoc_cham_luat.py 326` xác nhận); lý do ở mục `BƯỚC 326` của `docs/soat-notebooklm.json` (`khong_bat_buoc_vi`).
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Giả thuyết bị bác:** *"lệnh đặt ở 23/12 khớp ở 28/12 qua `fill_pending` cho giá HOSE khác HNX ở mọi giá mở"* — sai: ở giá mở 20.030đ với cỡ 6,9% vốn và khối lượng nến nhỏ, cả hai ngày cùng ra 20.100đ (trượt giá che khác biệt bước giá); gác nay gọi `_khop_that` trực tiếp để phân biệt, và `fill_pending` chỉ khẳng định lưới (`%100` ở 23/12, `%50` ở 28/12).
+- **Ước lượng sai của chính phiên này:** *"nến cuối 23/12 không bị `STALE` ở 24–27/12"* — sai ở 27/12 (4 ngày lịch, ngưỡng WARN của `data_quality`); đã bỏ 26 và 27/12 khỏi gác vì cuối tuần không có lượt quét, và ghi ở trên.
+- **KHÔNG nói:** *"bốn mã đã chạy đúng ở HOSE"* — phiên 28/12 chưa diễn ra; mọi chứng cứ ở trên là mô phỏng và phát lại trên dữ liệu TRƯỚC 28/12. Không nói *"khối lượng liền mạch"* hay *"nguồn giữ đủ lịch sử"* — chưa đo. Không nói *"mọi dụng cụ đã đúng sau 28/12"* — các dụng cụ một-sàn-cho-cửa-sổ còn giới hạn ở mục trên.
+
+**Đánh số:** BƯỚC 326; **không mở ĐO**; **không mở lỗi mới** (không gặp lớp lỗi mới; lỗi 212 đã thuộc BƯỚC 329, lỗi kế **213**). Mốc số test (cổng 5): `docs/moc_so_test.json` cập nhật bằng `tools/kiem_so_test_khong_giam.py --cap-nhat --ly-do …` sau khi thêm test (số ở chính tệp).
+
+**Năm cổng:** chạy ở commit cuối bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_326/nam_cong`, cùng `tools/buoc_cham_luat.py 326`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).
+
+## BƯỚC 327 — `lich_giao_dich.NGAY_NGHI` NHẬN LỊCH NGHỈ 2027 DO SỞ (HOSE) CÔNG BỐ: 13 NGÀY, `PHU_TOI` 2026-12-31 → 2027-12-31; NGÀY PHÁN QUYẾT ĐẦU CỦA UV-001 ĐỔI 05/11/2027 → 08/11/2027 (VẪN LÀ ƯỚC LƯỢNG) (19/12/2026)
+
+**Mốc:** quy-trinh — nhập lịch nghỉ giao dịch 2027 do Sở công bố, không phục vụ mốc sản phẩm
+
+Phiên con của leader. Nhánh `lich/nghi-2027-327` từ `origin/main` `a16a01b` (sau đó hợp nhất `origin/main` `8e7b0fe` BƯỚC 329 và nhánh cục bộ `san/hnx-sang-hose-326` của PR #372, cây của nó đã chốt), worktree ngoài repo `vibe_wt_327`; python = `../vibe_preview/.venv/Scripts/python.exe`; đề bài và nhật ký ngoài repo ở `../vibe_logs_327/` (`de_bai_327.md`). **Không đổi điểm, ngưỡng, sổ lệnh, hay kết luận đo.** Chạm file luật `docs/LO-TRINH.md` (hai sửa) nên đi qua sổ tay THẬT (mục *Sổ tay NotebookLM* ở dưới). Số BƯỚC **316 để TRỐNG**: `docs/HANDOFF.md` :687 từng giữ 316 cho việc này; leader quyết dùng 327 để STATE theo thứ tự (HANDOFF :687 nay ghi điều đó).
+
+### Quyết định (ghi rõ AI quyết)
+
+- **QUYẾT ĐỊNH CỦA LEADER** (theo ủy quyền 22/11/2026; vòng grilling đầu lượt này, trả lời "yes" cả năm đề xuất của phiên con): (1) kiểm chéo thông báo bằng MỘT lượt tìm web tìm ngày MÂU THUẪN (không mang tên người dùng hay dự án ra ngoài; nếu có nguồn mâu thuẫn thì dừng) và nói thẳng *"chưa đọc thông báo gốc của HNX và VSDC"*; (2) `PHIEN_CUOI_TUAN` rỗng nghĩa là *"chưa ai công bố"*, KHÔNG phải *"đã xác nhận không có"*; (3) chỉ ghi chú trung thực ở docstring, không đổi hành vi; (4) khai dòng `**Mốc:**`; (5) sửa ngày phán quyết ở `docs/LO-TRINH.md` giữ câu cũ, đánh dấu HẾT ĐÚNG, nêu lệnh tính lại, và nói thẳng *vẫn là ƯỚC LƯỢNG*.
+- **QUYẾT ĐỊNH CỦA LEADER** (cùng ủy quyền): duyệt lời văn hai sửa ở `docs/LO-TRINH.md` đúng như đã gửi; thêm hai gác ở `tests/test_market_filter.py` cho **đường lệnh** (xem *Chỗ phụ thuộc*).
+- **QUYẾT ĐỊNH CỦA LEADER** (cùng ủy quyền; ba phát hiện của sổ tay, xem mục *Sổ tay NotebookLM*): `docs/thiet-ke-c4-thi-truong-gia.md` :65 đánh dấu HẾT ĐÚNG; `docs/HANDOFF.md` :687 và :688 đóng; `docs/TIEU-CHI-DOC-TRUOC.md` ĐO 39 (:5342 · :5445, thêm :5385 do phiên con tự tìm) **KHÔNG sửa** — ghi *"đúng lúc ký, không sửa"*, giao lượt soát 22.
+- **PHIÊN CON (BƯỚC này):** KHÔNG ghi Sheets, KHÔNG `run_daily`, KHÔNG `gh workflow run`, KHÔNG gọi API trả tiền; không sửa `CLAUDE.md` · `SKILL.md` · `NGUYEN-TAC-DO-LUONG.md` · `docs/TIEU-CHI-DOC-TRUOC.md`.
+
+### Nguồn của 13 ngày
+
+Sở Giao dịch Chứng khoán TP.HCM (HOSE), đăng 11/12/2026 16:39:48, *"Thông báo về việc công bố lịch nghỉ giao dịch trong năm 2027"*, https://www.hsx.vn/vi/lich-giao-dich, tệp đính kèm `20261211 - HOSE - Thong bao thi truong ve lich nghi giao dich nam 2027.pdf`; leader đọc bằng trình duyệt thật ngày 19/12/2026 (trang chỉ mở được bằng trình duyệt thật). Bảng ghi trong `tests/test_lich_giao_dich.py` (`_THONG_BAO_HOSE_2027`, `_DONG_THONG_BAO_2027`) kèm URL và ngày đọc:
+
+| dịp | ngày nghỉ (ngày trong tuần) |
+|---|---|
+| Tết Dương lịch | thứ Sáu 01/01/2027 |
+| Tết Âm lịch (*"05 ngày"*) | 04, 05, 08, 09, 10/02/2027 (thứ Năm → thứ Tư) |
+| Giỗ Tổ Hùng Vương | thứ Sáu 16/04/2027 |
+| 30/4 và 01/5 (nghỉ bù) | thứ Sáu 30/04 và thứ Hai 03/05/2027 |
+| Ngày Tổ quốc tri ân, Thương binh liệt sĩ | thứ Ba 27/07/2027 |
+| Quốc khánh | thứ Năm 02/09 và thứ Sáu 03/09/2027 |
+| Ngày Văn hóa Việt Nam | thứ Tư 24/11/2027 |
+
+13 ngày, tất cả là ngày trong tuần (bảng chỉ giữ ngày trong tuần; thứ Bảy làm bù là ngoại lệ ngược `PHIEN_CUOI_TUAN`, thông báo không nói gì về nó nên giữ rỗng với nghĩa *chưa ai công bố*). **Chưa đọc thông báo gốc của HNX và VSDC.** Lượt tìm web (hai truy vấn tiếng Việt chung, 19/12/2026): không thấy văn bản 2027 nào của HNX/VNX/VSDC, không thấy ngày nào MÂU THUẪN với thông báo của HOSE (chỉ thấy thông báo 2026, một trang không chính thức liệt kê 01/01/2027, và tin báo chí về việc chuyển sàn); đó là kết quả của lượt TÌM, không phải *"không có"*. Vẫn có thể có ngày nghỉ thêm (như 24/11/2026 ở BƯỚC 298): docstring nói thẳng. Việc dừng cổ phiếu cũ HNX ngày 24–25/12/2026 theo từng mã, không phải ngày nghỉ cả thị trường, giữ ngoài bảng như docstring đã ghi.
+
+Kiểm thứ trong tuần trước khi gõ (lệnh tái lập): `./.venv/Scripts/python.exe -c "import lich_giao_dich as l; from datetime import date; print(len(l.NGAY_NGHI), l.PHU_TOI); print(sorted(d for d in l.NGAY_NGHI if d>'2027')); print([date.fromisoformat(d).strftime('%a') for d in sorted(l.NGAY_NGHI) if d>'2027'])"` → 27 ngày (14 cũ + 13 mới), `PHU_TOI` 2027-12-31, không có thứ Bảy/Chủ nhật.
+
+### Mã đổi
+
+- `lich_giao_dich.py`: 13 ngày vào `NGAY_NGHI` (mỗi cụm kèm dịp và nguồn); `PHU_TOI = "2027-12-31"`; docstring thêm mục *NĂM 2027 — LỊCH CÔNG BỐ, CHƯA CÓ NẾN ĐỐI CHIẾU*: chỉ đọc thông báo HOSE, chưa đọc HNX và VSDC, Sở có thể thêm ngày nghỉ, chưa có nến nào để đối chiếu; chú thích của `PHIEN_CUOI_TUAN` đổi nghĩa "rỗng" như quyết định (2).
+- Hai chú thích trong `cham_xac_nhan.py` và dòng 39 của `thi_truong_gia.py` (đã nói *"chỉ phủ tới 2026"*) sửa thành *phủ tới `lich_giao_dich.PHU_TOI`* / *2027*; không đổi hành vi.
+- Số phiên giao dịch 2027: 261 ngày trong tuần − 13 = **248 phiên** (`./.venv/Scripts/python.exe -c "import lich_giao_dich as l; print(len(l.cac_phien('2027-01-01','2027-12-31')))"` → 248; test đếm độc lập bằng vòng ngày).
+
+### Chỗ phụ thuộc (tìm bằng `git grep` tên module và `2027`, không đoán)
+
+- **Bảng KHÔNG chỉ phục vụ hiển thị và chuông.** Sửa một câu của chính phiên con (nó đã viết *"chỉ các đường hiển thị và chuông đọc bảng"*, SAI): bảng nằm trên **đường lệnh** qua `market_filter.is_vni_bullish` → `_tre_phien` → ném `CacheQuaHanError` khi trễ quá `TRE_TOI_DA_PHIEN` (= 3, ô C1, dừng một lượt quét); `_tre_phien` đếm ba tầng (`lich_quan_sat` / `lich_cong_bo` / `ngay_lam_viec`). Hôm nay không số đo nào đổi vì mọi ngày đã đo đều của 2026; từ 2027, số phiên trễ sau một kỳ nghỉ chỉ **nhỏ đi** (cổng không còn dừng oan một lượt quét sau Tết), và một nguồn chết thật vẫn nổ (đã gác, xem dưới). Tìm bằng `git grep -n "lich_giao_dich" -- "*.py" ":!tests"`.
+- Mười một file test coi *"2027 = ngoài bảng"* là ca thử, nay lấy ngày ngoài bảng từ `PHU_TOI` (ngày làm việc đầu tiên sau nó = 2028-01-03), vẫn chứng minh *CHƯA BIẾT ≠ OK*: `test_lich_giao_dich` · `test_chuong_bai_hoc` · `test_khung_thoi_gian` · `test_moc_doc` · `test_cham_xac_nhan` · `test_ban_tin` · `test_ban_tin_telegram` · `test_do_tre_khop` · `test_dow_hai_chi_so_app` · `test_moc_lo_trinh` · `test_market_filter`. Lượt quét đầu của phiên con **bỏ sót** `test_market_filter` (hai test đỏ khi chạy rộng hơn; xem *Giả thuyết bị bác · ước lượng đã sai* ở dưới).
+- Không gác nào bị làm yếu: mọi ca *ngoài bảng* vẫn kiểm `None` / `CHUA_BIET`, chỉ đổi ngày.
+
+### Trước / sau trên màn hình và bản tin (đo bằng `../vibe_logs_327/truoc_sau_327.py`, trước = `main`, sau = nhánh này; chỉ ngày 2027 đổi, ngày 2026 giữ nguyên)
+
+| chỗ | ngày | trước | sau |
+|---|---|---|---|
+| tab *Kiểm định chiến lược* (tiến độ nhãn) | 2027-02-26 | *"chưa tính được (lịch công bố chỉ phủ 2026-01-01 → 2026-12-31)"* | *"≈ 77/252 phiên có nhãn (theo lịch)"* |
+| nt. | 2027-12-31 | nt. | *"≈ 252/252 … — theo lịch đã tới mốc đọc"* |
+| nt. | 2028-01-03 | nt. | *"chưa tính được (… → 2027-12-31)"* |
+| `cham_xac_nhan` độ tươi nến | nến 2027-02-03, tín hiệu 2027-02-11 | CHUA_BIET | OK (*"trễ 1 phiên … Khớp lịch công bố"*) |
+| ô Dow ở app | 2027 | cảnh báo *"chưa đối chiếu được độ tươi: lịch giao dịch chưa phủ ngày này"* | mất cảnh báo |
+| bản tin | ngày làm việc 2027 | ghi chú *"Chưa kiểm được … có phiên hay không"* | mất ghi chú |
+| bản tin | 2027-02-05 | nt. | *"không phải ngày giao dịch (cuối tuần hoặc ngày nghỉ của Sở) — không có phiên để tóm tắt"* |
+| Telegram `chon_ngay` | 2027-02-11 | `canh_bao` có | `canh_bao` = None |
+| `do_tre_khop` | nt. | NGOAI_LICH | (DUNG_HAN, 1) |
+| `market_filter._tre_phien` | 2027-02-03 → 02-11 | 6 (`ngay_lam_viec`) | 1 (`lich_cong_bo`) |
+| nt. | 2027-09-01 → 09-06 | 3 | 1 |
+| nến tuần | cuối 2026 | nến cuối 2026-12-25 | 2026-12-31 |
+| `so_bai_hoc.phien_ke_tiep("2026-12-31")` | | None | 2027-01-04 |
+| chuông `chuong_nguon_dung` | | kêu từ 01/01/2027 | chỉ kêu từ 2028-01-03 |
+
+### `docs/LO-TRINH.md` — ngày phán quyết đầu của UV-001
+
+Cách tính (ghi ở chính file, mục *Ngày phán quyết*): số phiên `cham_bong.MOC_DOC + cham_bong.NHIP + 1 = 274`, trừ 64 phiên đã qua của 2026 (`cac_phien('2026-10-01','2026-12-31')`), được **phiên thứ 210 của 2027**. Lệnh: `./.venv/Scripts/python.exe -c "import lich_giao_dich as l, cham_bong as cb; n = cb.MOC_DOC + cb.NHIP + 1 - len(l.cac_phien('2026-10-01','2026-12-31')); p = l.cac_phien('2026-12-31','2027-12-31'); print(p[n-1])"` → `2027-11-08` (thứ Hai); đếm lại bằng vòng ngày `co_phien`: phiên thứ 209 là 05/11/2027, thứ 210 là 08/11/2027. Chênh một phiên so với 05/11/2027 cũ vì giả định cũ (11 ngày nghỉ) thiếu 27/07/2027, đứng TRƯỚC mốc (24/11/2027 đứng sau). `tests/test_moc_lo_trinh.py::test_CON_SO_65_va_274…` vẫn đúng và in `64 274` (13 ngày mới đều thuộc 2027).
+
+Hai sửa (lời văn do leader duyệt, ủy quyền 22/11/2026): câu cũ giữ nguyên, thêm 🔴 HẾT ĐÚNG 19/12/2026 (BƯỚC 327) và ✅ ngày mới 08/11/2027 kèm lệnh trên; đoạn sau đánh dấu HẾT ĐÚNG các câu cũ và thêm câu **Vẫn là ƯỚC LƯỢNG** (Sở có thể thêm ngày nghỉ như đã thêm 24/11/2026; chưa đọc HNX và VSDC). Các chỗ khác nói *"đầu tháng 11/2027 (ƯỚC LƯỢNG)"* (LO-TRINH :103 và :269, `README.md` :86, `docs/QUYET-DINH-CHO.md` :114) vẫn đúng, không sửa. Gác mới `test_moc_lo_trinh.py::test_NGAY_phan_quyet_08_11_2027_trong_LO_TRINH_khop_lenh_tai_lap_va_goi_ten_uoc_luong` tính lại ngày, chéo với đếm từng ngày, đòi `In \`2027-11-08\``, ngày dd/mm xuất hiện ít nhất hai lần, `thứ Hai **08/11/2027**`, câu cũ còn nguyên, HẾT ĐÚNG ít nhất hai lần và câu *Vẫn là ƯỚC LƯỢNG*.
+
+### Sổ tay NotebookLM (BƯỚC đổi một file luật: hỏi thật)
+
+Một câu hỏi thật (`docs/soat-notebooklm.json` mục `BƯỚC 327`; `cau_hoi` nguyên văn ở `../vibe_logs_327/cau_hoi_327.txt`, 1.946 đơn vị UTF-16). Hỏi tìm MỘT câu trong tài liệu MÂU THUẪN với (a) 08/11/2027 là ngày phán quyết ước lượng hoặc (b) *vẫn là ước lượng*, loại câu đã đánh dấu HẾT ĐÚNG và câu đề ngày cũ hơn. **Sổ tay phản chiếu `main` `a16a01b`** (leader dán LO-TRINH, HANDOFF, CLAUDE, đuôi STATE phần 9/9 ở `a16a01b`; bốn bản cũ trùng bị BỎ TÍCH, không xoá; nhật ký chat trống trước khi hỏi), vì câu hỏi hỏi *chữ CŨ nào* mâu thuẫn chữ mới. `tools/so_tay.py do-tuoi` (đo bằng nhãn, không hỏi mô hình) so với `a16a01b`: 27 nguồn, 24 tươi; CŨ: `NGUYEN-TAC-DO-LUONG.md`, `thiet-ke-c4-thi-truong-gia.md`, `TIEU-CHI-DOC-TRUOC.md`. Lệnh kiểm đọc-tới-cuối của `kiem-tra-loi` nghĩa là sổ tay CÓ THỂ trích chữ ở khoảng 150 ký tự cuối của HANDOFF, đuôi STATE phần 9/9 và LO-TRINH, nên **ba nguồn ấy được đọc tới CUỐI** (không nói rằng sổ tay chỉ đọc 150 ký tự cuối). Trả lời lưu ở `../vibe_logs_327/tra_loi_327.txt`, băm `f667c721ebfbf84dbc7d44532857b8bc438cefb6251150967eff725f5f826ce4` khớp (`so_tay.py kiem-tra-loi`); đối chiếu trích dẫn (`tools/doi_chieu_trich_dan.py`): HANDOFF hai câu KHỚP, TIEU-CHI-DOC-TRUOC hai câu KHỚP; câu của C4 không nằm trong mười lăm tài liệu mặc định của công cụ nên kiểm bằng `grep -n` (đúng dòng 65).
+
+Sổ tay nêu **ba chỗ**, phiên con tự kiểm từng chỗ (`phat_hien` có `tu_kiem` và `phan_quyet`):
+
+1. `docs/thiet-ke-c4-thi-truong-gia.md` :65 *"(`lich_giao_dich` chỉ phủ 2026)"* — **THẬT**; đã đánh dấu HẾT ĐÚNG ngay trong ngoặc, giữ chữ cũ. Kết luận của câu (dải 2100-01-04 vẫn NGOÀI bảng) không đổi: `thi_truong_gia.NGAY_DAU = "2100-01-04"`, `co_phien` của nó và của 2102-04-13 đều `None` (lệnh trong `tu_kiem`); không test nào ghim câu này hay *"chỉ phủ 2026"* (`git grep` trong `tests/`).
+2. `docs/HANDOFF.md` :687 và :688 (bảng *"chỉ phủ tới 2026-12-31"*, *"CHƯA thấy thông báo 2027"*, *"hạn cứng 28/12/2026"*) — **THẬT**; đã đóng bằng 🔴 ĐÃ XONG 19/12/2026, câu cũ giữ nguyên làm lịch sử.
+3. `docs/TIEU-CHI-DOC-TRUOC.md` ĐO 39: :5342 (*"không có bảng lịch 2027"*) và :5445 (*"`PHU_TOI = 2026-12-31`, nên nhãn độ tươi là `CHUA_BIET` từ 01/01/2027 …"*) — hết đúng so với hiện trạng nhưng **đúng lúc ký (27/11/2026)**; thêm :5385 (*"bảng ấy chỉ phủ 2026-01-01 → 2026-12-31"*) mà sổ tay KHÔNG nêu, phiên con tự tìm bằng `grep`. **KHÔNG sửa** (QUYẾT ĐỊNH CỦA LEADER); giao lượt soát 22 quyết có đánh dấu tại chỗ hay không.
+
+Phần ÂM (không câu nào đưa 05/11/2027 · 04/11/2027 · 03/11/2027 làm ngày hiện hành mà thiếu dấu, không câu nào gọi ngày ấy là cố định): sổ tay nói đúng, **phiên con kiểm lại bằng `grep`** (lệnh đầy đủ trong `tu_kiem` của mục sổ): các dòng còn lại là câu cũ đứng ngay trước một dấu HẾT ĐÚNG (LO-TRINH :106 và :148), câu :154 nói 05/11/2027 là phiên thứ 209 (đúng), và hai khối 🧭 có ngày của HANDOFF (:405 BƯỚC 298; :801 ngày 08/10/2026) — khối 🧭 BƯỚC 327 của HANDOFF ghi rõ nó thay các vế cũ ấy. Sổ tay bỏ sót :5385 nên *"không tìm thấy"* của nó đúng với ngày phán quyết nhưng KHÔNG đủ với lời khai *"lịch chỉ phủ 2026"*. Kết quả của `tools/buoc_cham_luat.py 327` ở dòng *Đánh số* cuối mục.
+
+### Gác và đột biến (viết đột biến TRƯỚC khi tin gác; nhật ký ở `../vibe_logs_327/dot_bien_*.log`, kịch bản `dot_bien_327*.py`, dùng `va_an_toan.dot_bien_bo`)
+
+| gác | đột biến | kết quả |
+|---|---|---|
+| `tests/test_lich_giao_dich.py` (bảng khớp thông báo HAI CHIỀU, `PHU_TOI`, 248 phiên, không báo động oan, BANG_SAI) | bỏ 27/07/2027 · lệch 16/04→15/04 · thêm thứ Bảy 06/02/2027 · `PHU_TOI`→2026 · `PHU_TOI`→2028 · 02/09 sai năm · bỏ 04/02 (kiểu lỗi 24/11) · thêm 12/02 thừa | **8/8 đỏ** (`dot_bien_1.log`) |
+| các test đã chuyển ngày (ngoài bảng) | `co_phien` đoán True/False ngoài bảng · `chan_doan` báo OK ngoài bảng | **2/2 đỏ** (`dot_bien_2.log`) |
+| `tests/test_market_filter.py` (đường lệnh C1) | `PHU_TOI`→2026 · bỏ 09/02/2027 · bỏ 27/07/2027 | 2/3 đỏ; cái thứ ba (27/07) chỉ `test_lich_giao_dich` bắt, theo thiết kế vì nó không ảnh hưởng ca Tết (`dot_bien_3.log`) |
+| `test_moc_lo_trinh` (ngày phán quyết) | sáu đột biến (ngày, lệnh, câu ƯỚC LƯỢNG, dấu HẾT ĐÚNG, thứ, câu cũ) | **6/6 đỏ** sau khi siết hai chỗ đầu tiên còn sống (ngày dd/mm xuất hiện hai lần; dấu HẾT ĐÚNG xuất hiện hai lần): `dot_bien_4.log` |
+
+Mười ba hàm test mới (`git diff a16a01b -U0 -- tests | grep -c '^+def test_'` → 13). Mốc số test (cổng 5) sau khi hợp nhất `san/hnx-sang-hose-326`: `./.venv/Scripts/python.exe tools/kiem_so_test_khong_giam.py` in `CHAN — so test TANG 6925 -> 6938` (đúng +13, mốc 6925 là của nhánh 326) rồi `--cap-nhat` ghi `docs/moc_so_test.json` = **6938** (`../vibe_logs_327/so_test_truoc.out`, `so_test_cap_nhat.out`, `so_test_sau.out`).
+
+### Việc kế
+
+- Đang xếp chồng trên nhánh BƯỚC 326 (PR #372, chờ CI). Khi 326 vào `main`: hợp nhất `origin/main` (cây khác biệt dự kiến rỗng), năm cổng, đẩy, mở PR (KHÔNG hợp nhất, KHÔNG canh CI). Trên cây chồng, dòng miễn trừ của 326 đỏ vì BƯỚC này chạm `docs/LO-TRINH.md` (bẫy đã biết), nên năm cổng chỉ chạy sau khi 326 vào `main`.
+- Lượt soát 22: quyết có đánh dấu `docs/TIEU-CHI-DOC-TRUOC.md` :5342 · :5385 · :5445 hay không.
+- Khi nến 2027 đầu tiên về: so lịch với nến (như BƯỚC 298 đã làm cho 24/11/2026); đọc thông báo gốc của HNX và VSDC khi có thể.
+- Phán quyết UV-001: vẫn chờ phiên 08/11/2027 (ƯỚC LƯỢNG).
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Giả thuyết bị bác (của chính phiên con, nói với leader trước khi có commit):** *"bảng `lich_giao_dich` chỉ do các đường hiển thị và chuông đọc"* — sai: nó nằm trên đường lệnh (`market_filter.is_vni_bullish` → `_tre_phien` → `CacheQuaHanError`, ô C1). Leader bắt; câu đã sửa ở mục *Chỗ phụ thuộc*, hai gác đường lệnh thêm ở `tests/test_market_filter.py`. Nguyên nhân: lời khai về *ai đọc bảng* viết từ các file đã mở, không từ `git grep -n "lich_giao_dich" -- "*.py" ":!tests"`.
+- **Ước lượng sai của chính phiên này:** *"các test dùng 2027 làm ca ngoài bảng nằm hết trong mười file đã liệt kê"* — thiếu `tests/test_market_filter.py`: lượt tìm bằng chữ `2027` trong `tests/` bỏ sót file dựng ngày bằng tay; hai test đỏ chỉ lộ ở lượt chạy rộng hơn, TRƯỚC commit.
+- **Cả hai bị bắt trước khi vào `main`, nên không mở lỗi mới** (QUYẾT ĐỊNH CỦA LEADER, ủy quyền 22/11/2026; lỗi 212 đã thuộc BƯỚC 329). Kỷ luật để lại ở đây, không ở bảng lỗi: tìm người dùng một bảng bằng `git grep` TÊN MODULE trên mã sản xuất rồi theo từng nơi gọi tới hết; tìm test bằng tên module và hằng số ranh giới, không chỉ bằng ngày cụ thể.
+- **KHÔNG nói:** *"bảng 2027 đã đúng"* — nó khớp thông báo của HOSE (hai chiều, ở gác), không khớp nến nào (chưa có nến 2027), và chưa đối chiếu thông báo gốc của HNX và VSDC. Không nói *"phán quyết UV-001 sẽ vào 08/11/2027"* — là ƯỚC LƯỢNG.
+
+**Đánh số:** BƯỚC 327; **không mở ĐO**; **không mở lỗi mới** (số 316 để TRỐNG; lỗi kế vẫn **213**). `./.venv/Scripts/python.exe tools/buoc_cham_luat.py 327` → `BƯỚC 327: CHAM LUAT ['docs/LO-TRINH.md'] [CHUA vao origin/main: cay lam viec so voi diem tach a16a01b]` (thoát 0; chạm một file luật, nên có mục sổ tay thật; nhật ký `../vibe_logs_327/buoc_cham_luat.out`).
+
+**Năm cổng:** chưa chạy (đợi 326 vào `main`); sẽ chạy ở commit cuối bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_327/nam_cong`, kết quả ở mô tả PR.
