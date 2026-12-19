@@ -58,6 +58,30 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
+def dua_goc_len_truoc_tools() -> None:
+    """Đặt gốc repo lên ĐẦU `sys.path` — trước `tools/`, vì thư mục ấy có CÙNG TÊN với gốc.
+
+    BƯỚC 330 (vòng tròn nhập, đo ở BƯỚC 329 trên `a16a01b`): 91 file test tự `sys.path.insert(0,
+    …/tools)`. Bảy tên có ở CẢ gốc lẫn `tools/` (`ban_tin` · `cham_xac_nhan` · `hau_kiem_loi` ·
+    `keo_bang_gia` · `san_dau` · `soan_ung_vien` · `suc_khoe`; mỗi `tools/<tên>.py` nhập module gốc
+    cùng tên). Thu thập file A (đặt `tools/` lên đầu) rồi file B nhập `sheets_store` →
+    `import hau_kiem_loi` thì ra `tools/hau_kiem_loi.py`, file ấy tự nhập chính nó và nổ
+    `partially initialized module … no attribute 'MODEL'`. Thứ tự thu thập quyết định có nổ hay không.
+    Sản xuất không dính: mọi điểm vào của repo đặt gốc trước `tools/` (đo tĩnh ở `docs/STATE.md`)."""
+    goc = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    while goc in sys.path:
+        sys.path.remove(goc)
+    sys.path.insert(0, goc)
+
+
+def pytest_collectstart(collector):
+    """Trước MỖI lần thu thập (kể cả nhập một file test), gốc đứng trước `tools/`.
+
+    Một file test vẫn tự đặt `tools/` lên đầu cho CHÍNH nó như cũ; chỉ phần thừa hưởng từ file thu
+    thập trước bị bỏ."""
+    dua_goc_len_truoc_tools()
+
+
 # nodeid -> thông điệp của lần gọi `get_vni_df` THẬT đầu tiên trong test ấy.
 _VI_PHAM_VNINDEX: dict[str, str] = {}
 
