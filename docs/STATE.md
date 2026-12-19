@@ -30869,6 +30869,18 @@ Giữ nguyên ở mọi job cần: từng cổng và cách xử lý mã thoát (
 - **Bốn gác cũ sửa thành THEO TỪNG JOB, không nới:** `tests/test_bo_cong_khop_CI.py` (trần ≥ 45 ở từng job dài; test đổi tên `test_TRAN_moi_job_dai_khong_duoc_ha_duoi_45_phut`), `tests/test_bo_qua_khi_vang_vnstock_266.py` (MỖI job cài có ĐÚNG MỘT dòng lọc, các job dùng CHUNG một bộ lọc, không job nào cài thẳng `requirements.txt`). `tests/test_telemetry_vnstock_tat.py` và `tests/test_hang_rao_tu_dong.py` đã đọc theo từng job nên không phải sửa.
 - **Đột biến** (`../vibe_logs_331/dot1.py`, qua `va_an_toan.dot_bien_bo`, hoàn tra từng byte): **24/24 đỏ**: M1 đổi tên job cuối · M2 bỏ `if: always()` · M3 mất một `needs` · M4 chỉ chặn `failure` (cancelled/skipped lọt) · M5 bỏ cờ lỗi · M6 luôn `exit 0` · M7–M11 mất lần lượt từng cổng (quét bịa số · cú pháp 3.11 · chạy một mình · số test · pytest) · M12 `continue-on-error` ở job cuối · M13 `continue-on-error` ở job dài · M14 trần `cong-con-lai` 44 · M15 trần `bo-test` 30 · M16 bỏ `fetch-depth: 0` ở `cong-con-lai` · M17 `if: false` ở một bước · M18 `if: false` ở một job dài · M19 `env` trỏ nhầm job · M20 mất một `env` · M21 `cong-con-lai` chờ `bo-test` (mất song song) · M22 mã 2 của "chạy một mình" thoát 0 · M23 bộ lọc cài khác ở một job · M24 `strategy` ở job cuối. Phát đầu tiên (M4, M6) dựng lại đúng hình dạng lỗi `skipped = đã qua`.
 
+### Bằng chứng đường ĐỎ chạy thật trên Actions (do leader dựng, phiên con đo lại)
+
+Nhánh tạm `thu/ci-do-331` (đã xoá), lượt `push` run 50487195180 (19/12/2026, commit `ccef22a`): MỘT cổng thay bằng `false` và pytest thu hẹp về file gác `tests/test_kiem_dinh_chay_song_song.py`. Lệnh đo lại: `gh run view 50487195180 -R Siner0808/vibe-stock-analysis --json jobs,event,headSha,headBranch,conclusion,createdAt` rồi `../vibe_logs_331/do_do.py <tệp>`; chú thích: `gh run view 50487195180 -R Siner0808/vibe-stock-analysis --log-failed`.
+
+| job | kết cục | thời gian | bước đỏ |
+|---|---|---|---|
+| `bo-test` | failure | 41 giây | "Bộ test" (gác của BƯỚC này bắt workflow bị phá) |
+| `cong-con-lai` | failure | 35 giây | "Cú pháp Python 3.11" (cổng bị thay bằng `false`) |
+| `kiem-dinh` | **failure** | 2 giây | "Mọi job con phải kết thúc đúng `success`": `job bo-test kết thúc 'failure', cần đúng 'success'` và `job cong-con-lai kết thúc 'failure', cần đúng 'success'` |
+
+Nghĩa là: job tổng hợp chạy thật khi cả hai job con đỏ (nhờ `if: always()`), đỏ theo, và gọi tên từng job lỗi trong annotation `::error::`. **Chưa phủ bởi lượt này:** đường `skipped` và `cancelled` chỉ được kiểm bằng `bash -e` tại máy (gác của BƯỚC), chưa dựng trên Actions.
+
 ### Chưa đo · KHÔNG nói
 
 - **Chưa đo:** 23,5–24 phút là ƯỚC LƯỢNG (phép cộng ở trên). Số thật đọc từ lượt CI của PR này và các lượt sau; hai job chạy cùng lúc chiếm hai runner, nếu hàng đợi của repo thiếu runner thì thời gian chờ có thể ăn mất phần lợi.
