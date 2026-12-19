@@ -109,7 +109,7 @@ def _tai_gia_that(tu: str, den: str):
 
     def tai(ma: str):
         try:
-            res = agent.collect(ma, tu, den, exchange=san_giao_dich.san_cua(ma))
+            res = agent.collect(ma, tu, den, exchange=san_giao_dich.san_cua(ma, den))
         except Exception:
             return None, "FAILED"
         return res.get("df"), res.get("status")

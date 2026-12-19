@@ -528,8 +528,10 @@ def execute_daily_scan():
         retry = 0
         while retry < 3:
             try:
+                # Sàn của mã Ở NGÀY CUỐI CỦA CỬA SỔ (BƯỚC 326): nến cuối chưa biết trước khi tải, nên dùng
+                # ngày quét; HNX -> HOSE từ 28/12/2026 chỉ đổi ngưỡng PRICE_JUMP của `validate_ohlcv`.
                 res = collector.collect(sym, start_date, end_date,
-                                        exchange=san_cua(sym))
+                                        exchange=san_cua(sym, end_date))
                 if res.get("status") != "OK":
                     note = str(res.get("note", ""))
                     if "Rate limit" in note or "GIỚI HẠN API" in note:
@@ -571,6 +573,11 @@ def execute_daily_scan():
                     print(f"  ⚠️ {sym}: bỏ qua — chỉ {n} nến, cần ≥20")
                     break
 
+                # NGÀY CỦA NẾN SẮP XỬ LÝ (BƯỚC 326): sàn của mã tra theo ngày này, không theo hôm nay. Mã
+                # HNX chuyển HOSE từ 28/12/2026; ngày 24 và 25/12 mã ấy không có nến mới nên nến cuối vẫn
+                # là 23/12 (HNX) và `tra_nen_da_xu_ly` bỏ qua nó.
+                ngay_nen = str(df["time"].iloc[-1])[:10]
+
                 # CHỈNH THANG GIÁ lệnh đang mở (L4 của ĐO 35; ĐO 36 kết cục A, BƯỚC 276): SAU khi
                 # khung giá của mã đã tải và qua cổng nến, TRƯỚC `run_session` — trong đó `fill_closing`
                 # (rồi `evaluate_open`) so nến thang MỚI của nguồn với cắt lỗ của sổ; sổ còn thang cũ
@@ -580,7 +587,7 @@ def execute_daily_scan():
                 try:
                     chinh_thang_gia.chinh_thang_mot_ma(
                         journal, sym, df, now_time.strftime("%Y-%m-%d"),
-                        nguon=str(res.get("source") or "?"), san=san_cua(sym))
+                        nguon=str(res.get("source") or "?"), san=san_cua(sym, ngay_nen))
                 except Exception as e:
                     print(f"##[warning]chỉnh thang giá {sym}: không chạy được, lệnh giữ thang cũ — "
                           f"{type(e).__name__}: {e}")
@@ -612,12 +619,12 @@ def execute_daily_scan():
                 s = tra_nen_da_xu_ly(journal, sym, str(row["time"]))
                 if s is None:
                     s = run_session(journal, sym, df, bar, str(row["time"]),
-                                    san_cua(sym), BUY_THRESHOLD)
+                                    san_cua(sym, ngay_nen), BUY_THRESHOLD)
                 else:
                     nen_da_xu_ly += 1
                 # SAU run_session: sổ đã xử lý xong mã này (BƯỚC 195).
                 _kq_kh = ghi_ke_hoach_tin_hieu(
-                    journal, sym, df, s.get("final_score"), san_cua(sym),
+                    journal, sym, df, s.get("final_score"), san_cua(sym, ngay_nen),
                     now_time, str(row["time"])[:10])
                 ke_hoach_dem[_kq_kh[0]] += 1
                 if _kq_kh[0] == "loi":

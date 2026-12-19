@@ -632,7 +632,7 @@ def _gia_cho_so_bai_hoc(cac_ma, tu_ngay, den_ngay):
     import so_bai_hoc as _sbh
     # Vòng gom giá dùng chung với phần chạy B1 (BƯỚC 204): app chỉ đưa bộ tải có đệm.
     return _sbh.gia_tu_bo_tai(
-        cac_ma, lambda m: load_stock_data(m, tu_ngay, den_ngay, _sg.san_cua(m))[:2])
+        cac_ma, lambda m: load_stock_data(m, tu_ngay, den_ngay, _sg.san_cua(m, den_ngay))[:2])
 
 
 def _bang_bai_hoc(cac_bai_hoc):
@@ -799,7 +799,7 @@ def _nen_cho_su_kien_quyen(cac_ma, tu_ngay, den_ngay):
     import su_kien_quyen as _skq
     nen, thieu = {}, []
     for m in cac_ma:
-        _d, _tt, _ = load_stock_data(m, tu_ngay, den_ngay, _sg.san_cua(m))
+        _d, _tt, _ = load_stock_data(m, tu_ngay, den_ngay, _sg.san_cua(m, den_ngay))
         if _tt != "OK" or _d is None or _d.empty:
             thieu.append(m)
             continue
@@ -1557,7 +1557,8 @@ phase_cls = {"tang": "pos", "giam": "neg"}.get(wy.huong, "neu")
 # SÀN tra theo MÃ (`san_giao_dich`, BƯỚC 143), không theo ô chọn sàn ở thanh
 # bên: ô ấy mặc định HOSE nhưng MSR là UPCoM (10/10/2026). Ô chọn chỉ là đường
 # lui khi mã không có trong bảng. Sàn quyết định BƯỚC GIÁ dùng để làm tròn.
-san_gd = _sgd.tra_san(symbol) or exchange
+# Tra theo MÃ VÀ NGÀY CUỐI cửa sổ (`end_date`; BƯỚC 326: HUT · MBS · PVS · SHS sang HOSE từ 28/12/2026).
+san_gd = _sgd.tra_san(symbol, end_date) or exchange
 ke_hoach = _kh.lap_ke_hoach(df, mult, score, BUY_THRESHOLD, end_date, san_gd)
 dyn_rec, dyn_rec_cls = _kh.HIEN_THI[ke_hoach.phan_quyet]
 

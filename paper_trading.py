@@ -832,12 +832,14 @@ class PaperTradingJournal:
         return n + m
 
     def _gia_ban_that(self, gia: float, size_pct, bar: dict,
-                      symbol: str) -> float:
+                      symbol: str, ngay: str) -> float:
         """Giá bán sau trượt. Trả nguyên giá khi công tắc tắt hoặc thiếu nến.
 
         `symbol` quyết định BƯỚC GIÁ: HNX và UPCoM là 100đ mọi mức, HOSE 10/50/100đ
         (`san_giao_dich.san_cua`, BƯỚC 143). Tra theo MÃ chứ không đọc cột
-        `exchange` của lệnh, vì cột ấy ghi `HOSE` cho cả 125 dòng cũ.
+        `exchange` của lệnh, vì cột ấy ghi `HOSE` cho cả 125 dòng cũ. `ngay` là
+        ngày của NẾN đang khớp (BƯỚC 326: mã chuyển sàn HNX -> HOSE từ 28/12/2026,
+        nến cũ vẫn là nến HNX).
 
         Bán KHÔNG đi qua vòng đời lệnh của `vong_doi_lenh`: một vị thế đang
         mở phải thoát được, không thể "sàn từ chối" rồi kẹt lại vĩnh viễn. Cái
@@ -846,12 +848,15 @@ class PaperTradingJournal:
         chờ phiên sau (`evaluate_open`, `fill_closing`; ĐO 28, BƯỚC 209) —
         kẹt có hạn, hết khoá thì thoát.
         """
+        # Sàn tra TRƯỚC `try`: một ngày hỏng phải NỔ, không được nuốt thành "không trượt giá"
+        # (chiều làm số đẹp lên).
+        from san_giao_dich import san_cua
+        san = san_cua(symbol, ngay)
         if not MO_PHONG_TRUOT_GIA:
             return float(gia)
         if not bar or not bar.get("volume"):
             return float(gia)
         try:
-            from san_giao_dich import san_cua
             from truot_gia import BAN, khoi_luong_hop_le, truot_gia
             g = float(gia)
             if g <= 0:
@@ -860,8 +865,7 @@ class PaperTradingJournal:
                 int(VON_DANH_MUC_VND * (float(size_pct or 0.0) / 100.0) / g))
             if so_cp <= 0:
                 return float(gia)
-            return float(truot_gia(g, BAN, bar, so_cp,
-                                   san_cua(symbol))["gia_khop"])
+            return float(truot_gia(g, BAN, bar, so_cp, san)["gia_khop"])
         except Exception:
             # Không nuốt im lặng: trả nguyên giá và để cảnh báo nổi lên ở
             # test. Nhưng cũng không để một lỗi mô hình làm sập phiên quét.
@@ -1092,7 +1096,7 @@ class PaperTradingJournal:
                 gia = float(gia_co_so)
 
             if MO_PHONG_TRUOT_GIA and nen:
-                if self._khoa_bien(symbol, nen) == KICH_TRAN:
+                if self._khoa_bien(symbol, nen, session_date) == KICH_TRAN:
                     # Trắng bên bán: lệnh mua không khớp, cuối phiên sàn huỷ.
                     # Cùng đường `HUY` với lệnh bị từ chối (BƯỚC 136), lý do
                     # riêng (ĐO 28).
@@ -1102,7 +1106,7 @@ class PaperTradingJournal:
                         (Status.HUY, session_date[:10], LY_DO_KICH_TRAN,
                          r["id"]))
                     continue
-                kq = self._khop_that(symbol, gia, size, nen)
+                kq = self._khop_that(symbol, gia, size, nen, session_date)
                 if kq is None:
                     # Sàn từ chối hoặc không khớp nổi một lô. Lệnh này không
                     # phải một giao dịch lãi/lỗ 0% — nhưng cũng KHÔNG được
@@ -1189,22 +1193,22 @@ class PaperTradingJournal:
         return doi
 
     @staticmethod
-    def _khoa_bien(symbol: str, nen: dict | None) -> str | None:
-        """`vong_doi_lenh.khoa_bien` với biên độ của SÀN của mã (tra theo MÃ,
-        `san_giao_dich.san_cua`, như bước giá — BƯỚC 143). Sàn không có trong
+    def _khoa_bien(symbol: str, nen: dict | None, ngay: str) -> str | None:
+        """`vong_doi_lenh.khoa_bien` với biên độ của SÀN của mã Ở NGÀY CỦA NẾN (tra theo
+        MÃ và NGÀY, `san_giao_dich.san_cua`, như bước giá — BƯỚC 143, 326). Sàn không có trong
         `EXCHANGE_LIMITS` hoặc thiếu nến thì None: không phân được, giữ hành vi cũ.
         """
         if not nen:
             return None
         from san_giao_dich import san_cua
         from vong_doi_lenh import khoa_bien
-        bien = EXCHANGE_LIMITS.get(str(san_cua(symbol)).upper())
+        bien = EXCHANGE_LIMITS.get(str(san_cua(symbol, ngay)).upper())
         if bien is None:
             return None
         return khoa_bien(nen, bien)
 
     def _khop_that(self, symbol: str, gia_mo: float, size_pct: float,
-                   nen: dict):
+                   nen: dict, ngay: str):
         """(giá bình quân, size_pct thực khớp) — hoặc None nếu không khớp.
 
         Đi qua `vong_doi_lenh` chứ không tự tính: module đó đã mô hình hoá
@@ -1218,13 +1222,14 @@ class PaperTradingJournal:
         from vong_doi_lenh import KHOP_DU, KHOP_MOT_PHAN, dat_lenh, khop_trong_nen
         from truot_gia import MUA
 
+        san = san_cua(symbol, ngay)           # TRƯỚC `try`: ngày hỏng phải nổ, không thành "không khớp"
         if gia_mo <= 0 or size_pct <= 0:
             return None
         so_cp = int(VON_DANH_MUC_VND * (size_pct / 100.0) / gia_mo)
         tham_chieu = float(nen.get("tham_chieu") or gia_mo)
         try:
             lenh = dat_lenh(symbol, MUA, so_cp, gia_mo, tham_chieu,
-                            san=san_cua(symbol), bien_do=BIEN_DO_KIEM_GIA_MO)
+                            san=san, bien_do=BIEN_DO_KIEM_GIA_MO)
         except Exception:
             return None
         if lenh.trang_thai not in (KHOP_DU, KHOP_MOT_PHAN):
@@ -1265,7 +1270,7 @@ class PaperTradingJournal:
         # LẤY SL (bất biến 3). Đổi sang hai `if` rời là để TP ghi đè
         # SL — đúng cái giả định có lợi bị cấm.
         if low <= sl and MO_PHONG_TRUOT_GIA and \
-                self._khoa_bien(symbol, bar) == KICH_SAN:
+                self._khoa_bien(symbol, bar, session_date) == KICH_SAN:
             # Phiên KỊCH SÀN một giá: trắng bên mua, lệnh dừng không khớp.
             # Không đóng, không nâng stop; phiên sau xét lại như thường — giá
             # còn dưới SL thì khớp ở min(SL, giá mở cửa) ngay dưới (ĐO 28).
@@ -1317,7 +1322,7 @@ class PaperTradingJournal:
             except Exception:
                 pass
 
-        price = self._gia_ban_that(price, r["size_pct"], bar, symbol)
+        price = self._gia_ban_that(price, r["size_pct"], bar, symbol, session_date)
         self.db.execute(
             "UPDATE trades SET exit_date=?, exit_price=?, exit_reason=?,"
             " status=? WHERE id=?",
@@ -1476,10 +1481,10 @@ class PaperTradingJournal:
             ngay_tin_hieu = str(r["exit_date"] or "")[:10]
             if ngay_tin_hieu and session_date[:10] <= ngay_tin_hieu:
                 continue                      # chưa tới phiên sau tín hiệu
-            if MO_PHONG_TRUOT_GIA and self._khoa_bien(symbol, nen) == KICH_SAN:
+            if MO_PHONG_TRUOT_GIA and self._khoa_bien(symbol, nen, session_date) == KICH_SAN:
                 continue                      # trắng bên mua: chờ phiên sau (ĐO 28)
             gia = self._gia_ban_that(float(open_price), r["size_pct"], nen,
-                                     symbol)
+                                     symbol, session_date)
             self.db.execute(
                 "UPDATE trades SET exit_date=?, exit_price=?, status=?"
                 " WHERE id=?",

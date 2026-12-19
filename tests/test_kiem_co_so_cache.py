@@ -87,7 +87,7 @@ def test_quet_ma_ngoai_bang_khong_lui_ve_HOSE():
     """IDC (HNX, KHÔNG có trong BANG_SAN) bước +9,9% — nếu lùi về HOSE sẽ báo
     nhầm. Phải ra CHƯA KIỂM ĐƯỢC, 0 bước. SSI (HOSE) cùng bước thì báo."""
     from san_giao_dich import tra_san
-    assert tra_san("IDC") is None and tra_san("SSI") == "HOSE"
+    assert tra_san("IDC", NGAY[-1]) is None and tra_san("SSI", NGAY[-1]) == "HOSE"
     chuoi = _df(NGAY, [100.0, 100.0, 100.0, 109.9, 109.9])
     buoc, chua = kc.quet({"IDC": chuoi, "SSI": chuoi}, {})
     assert [b[0] for b in buoc] == ["SSI"]

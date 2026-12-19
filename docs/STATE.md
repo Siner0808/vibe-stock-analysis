@@ -30741,3 +30741,92 @@ BƯỚC không chạm file luật nào (`CLAUDE.md` · `NGUYEN-TAC-DO-LUONG.md` 
 **Đánh số:** BƯỚC 329; **không mở ĐO**; **mở lỗi 212** (lỗi kế **213**). Mốc số test (cổng 5): `docs/moc_so_test.json` cập nhật bằng `tools/kiem_so_test_khong_giam.py --cap-nhat --ly-do …` sau khi cổng chạy (số mới ghi ở mô tả PR và ở chính tệp).
 
 **Năm cổng:** chạy ở commit cuối bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_329/nam_cong`, cùng `tools/buoc_cham_luat.py 329`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).
+
+## BƯỚC 326 — SÀN GIAO DỊCH THEO NGÀY: HUT · MBS · PVS · SHS TỪ HNX SANG HOSE NGÀY 28/12/2026 (`san_giao_dich.CHUYEN_SAN`; `tra_san` và `san_cua` NHẬN NGÀY, KHÔNG CÓ MẶC ĐỊNH) (19/12/2026)
+
+**Mốc:** quy-trinh — chỗ tra sàn theo ngày: bốn mã đổi sàn ngày 28/12/2026 nên bước giá, biên độ và khoá biên của lệnh ảo tra theo MÃ mà không theo NGÀY sẽ sai từ phiên ấy; không mã mốc nào của `docs/LO-TRINH.md` nói về sàn (tiền lệ BƯỚC 143)
+
+Phiên con của leader, nhánh `san/hnx-sang-hose-326` từ `origin/main` `a16a01b`, worktree ngoài repo `vibe_wt_326`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_326/`; đề bài `../vibe_logs_326/de_bai_326.md`. Theo lệnh của leader, nhánh `chuong/bao-quet-qua-nua-dem-329` (`d255de1`, BƯỚC 329) đã được hợp nhất vào nhánh này TRƯỚC khi chạy cổng (329 hợp nhất `main` trước 326); phần khác biệt của 329 hiện trong diff của PR cho tới khi 329 vào `main`. **Không đổi điểm, ngưỡng mua, cổng lệnh, kết quả đo, `lich_giao_dich.py`, sổ Sheets, và không chạm file luật nào** (`CLAUDE.md`, `NGUYEN-TAC-DO-LUONG.md`, `SKILL.md`, `docs/LO-TRINH.md`).
+
+### Dữ kiện (nguồn do leader đọc bản gốc, 19/12/2026)
+
+- **A — HOSE, 11/12/2026 15:51**, *"Các quy định giao dịch đối với các cổ phiếu chuyển sàn từ HNX sang HOSE"* (cơ sở Thông tư 139/2025/TT-BTC): phiên HOSE đầu tiên là 28/12/2026; chỉ cổ phiếu NIÊM YẾT HNX chuyển (UPCoM không: ACV · MSR · OIL ở lại UPCoM); giá tham chiếu phiên đầu = giá đóng cửa phiên HNX cuối; chỉ khớp lệnh liên tục, lô 100, tối đa 500.000 cổ phiếu mỗi lệnh; giờ giao dịch, loại lệnh, biên độ ±7% và bước giá giống cổ phiếu HOSE.
+- **B — SGGP, 11/12/2026**: phiên HNX cuối là 23/12; không giao dịch 24 và 25/12.
+- **NGƯỜI DÙNG** (05/12/2026, nguyên văn): *"Chờ tới 18/12, rồi theo luật HoSE chuẩn (Recommended)"*. HOSE đã công bố nên nhãn "CHƯA XÁC NHẬN" chỉ còn ở hai điều CHƯA ĐO bên dưới.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **QUYẾT ĐỊNH CỦA LEADER** (theo ủy quyền 22/11/2026; người dùng vắng 19/12/2026: *"làm cho đến khi hết quota và đừng hỏi lại tôi"*), vòng grilling đầu lượt này, bảy câu trả "yes" cho đề xuất của phiên con: (1) `ngay` là đối số BẮT BUỘC, không mặc định; ngày thiếu → `TypeError`, ngày không đọc được (None, NaT, NaN, chuỗi rỗng hay rác, số, `datetime64`, bytes, list) → `ValueError`, KHÔNG rơi về một thời kỳ nào (nên cả mã ngoài bảng cũng nổ); (2) giữ `BANG_SAN` làm ảnh chụp 29/09/2026 và đặt bảng có ngày `CHUYEN_SAN` chồng lên (mã, từ ngày, từ sàn, đến sàn, nguồn) cùng gác nhất quán, không chuỗi `if`; (3) quy tắc ngày của từng nơi gọi (bảng bên dưới): ngày của NẾN/PHIÊN đang xử lý, nơi tải một cửa sổ truyền ngày CUỐI cửa sổ, dụng cụ đo một lần truyền ngày của chính nó; `trades.exchange` là nhãn lúc đặt lệnh, KHÔNG sửa ngược; (4) không mô hình hoá luật phiên đầu; tính lệnh lớn nhất so với trần 500.000 cổ phiếu bằng một lệnh chạy được; (5) nếu 24–25/12 gây báo động giả thì DỪNG và báo, không làm bảng mã tạm ngừng hay lịch nghỉ riêng; (6) `tools/kiem_san_giao_dich.py` so bảng Ở NGÀY HÔM NAY, kèm test biên giới offline; (7) bằng chứng phát lại qua `san_dau.phat_lai` và đường `_analyze` trên nến cache của bốn mã cộng hai mã HOSE đối chứng, băm sha256 trước và sau, không tải gì. **Bổ sung của leader:** gác AST chỉ cần bắt nơi gọi sản xuất truyền hằng số hay ngày hôm nay ở chỗ đã có ngày nến (`TypeError` đã là gác mạnh nhất); thêm một điều chưa đo thứ hai (bên dưới) và một phép kiểm 28–29/12 ở `docs/HANDOFF.md` mục 5.
+- **QUYẾT ĐỊNH CỦA LEADER** (cùng ủy quyền; 19/12/2026, sau khi đọc diff sản xuất ở `9dd9c59`): KHÔNG thêm mục Q15 vào `docs/QUYET-DINH-CHO.md` (sổ ấy không có mục HNX → HOSE: `grep -n "HNX" docs/QUYET-DINH-CHO.md` không ra dòng nào về chuyển sàn; việc treo nằm ở khối 🧭 BƯỚC 298 của `docs/HANDOFF.md`, nên đóng ở đó); `market_filter.ghi_nhan_lich_phien` lấy lịch phiên từ mã tải ĐẦU TIÊN được — ghi là rủi ro đã biết (bên dưới), không sửa mã; các dụng cụ phân loại cả một cửa sổ bằng MỘT sàn trên cache vắt qua 28/12 — chỉ ghi, không sửa.
+- **PHIÊN CON (BƯỚC này):** mọi thứ còn lại; không ghi Sheets, không `run_daily` thật, không `gh workflow run`, không API trả phí; mở một worktree tách rời `vibe_wt_326_goc` ở `a16a01b` (ngoài repo, không `git stash`) để chạy bản gốc cho phép phát lại, và đã gỡ nó ở cuối.
+
+### Mã đã đổi
+
+`san_giao_dich.py`: `CHUYEN_SAN` (bốn dòng HUT · MBS · PVS · SHS, `tu_ngay` 2026-12-28, HNX → HOSE, nguồn `NGUON_CHUYEN_HNX_HOSE` ghi Thông tư 139/2025/TT-BTC và 28/12/2026), `chuan_hoa_ngay`, `tra_san(ma, ngay)`, `san_cua(ma, ngay)`; mã ngoài bảng: `tra_san` → `None`, `san_cua` → HOSE như cũ. Mọi **lưới 100đ cũng hợp lệ trên lưới HOSE** (HOSE: 10đ dưới 10.000, 50đ từ 10.000 tới 49.950, 100đ từ 50.000), nên cắt lỗ, chốt lời và kế hoạch đã làm tròn theo HNX vẫn nằm đúng lưới sau khi sang HOSE; biên độ HOSE ±7% (`data_quality.EXCHANGE_LIMITS`), HNX ±10%; `vong_doi_lenh.khoa_bien` khoá khi nến một giá đổi ≥ 0,9 × biên độ (HOSE 6,3% · HNX 9%).
+
+**Bảng nơi gọi** — mỗi nơi truyền ngày nào, vì sao (`grep -rn "san_cua(\|tra_san(" --include=*.py .` rồi bỏ `tests/` và `def`):
+
+| nơi gọi | ngày truyền | vì sao |
+|---|---|---|
+| `run_daily.collect(exchange=)` | `end_date` (ngày quét) | trước khi tải chưa biết nến cuối; sàn chỉ đi vào gói dữ liệu |
+| `run_daily` `chinh_thang_mot_ma(san=)`, `run_session(san)`, `ghi_ke_hoach_tin_hieu(san)` | `ngay_nen` = ngày của NẾN CUỐI (`str(df["time"].iloc[-1])[:10]`) | tín hiệu của nến 23/12 phải ghi sàn HNX dù quét ngày nào |
+| `paper_trading.fill_pending` → `_khoa_bien`, `_khop_that` | `session_date` | lệnh đặt ở 23/12 khớp ở 28/12 theo bước giá và biên độ HOSE |
+| `paper_trading` cắt lỗ / chốt lời (`_khoa_bien`, `_gia_ban_that`) | `session_date` | vị thế mở bên HNX đóng bên HOSE theo thang HOSE |
+| `paper_trading.fill_closing` / `_lenh_dat_san` | `session_date` | lệnh đóng chờ khớp |
+| `san_dau.LuatKhopKeHoach.xet` | ngày phiên khớp | không phải ngày tín hiệu |
+| `san_dau._gieo_mang_sang` | `signal_date` của vị thế mang sang | nhãn sàn lúc đặt lệnh |
+| `san_dau.phat_lai` (mỗi phiên) · `_san_mac_dinh` | ngày phiên đang chạy | phát lại qua 28/12 đổi sàn đúng ngày |
+| `thi_truong_gia_tang2.py` | `lambda _m, _ngay: SAN_GIAO_DICH` | thị trường giả một sàn |
+| `app.py` :635 · :802 · :1561 | `den_ngay` · `den_ngay` · `end_date` (= `now_vn()`) | tải giá và ô kế hoạch hiện theo sàn Ở NGÀY xem; ô chọn sàn ở thanh bên (`exchange`) vẫn chỉ là đường lui |
+| `keo_bang_gia` · `nen_su_kien_quyen` · `tools/hau_kiem_loi` | ngày CUỐI cửa sổ tải | một cửa sổ tải một sàn |
+| `tools/do25_ke_hoach_vao_lenh` | ngày tín hiệu của vòng lặp | |
+| `tools/do22_doc_ket_qua._khac_san` | ngày tín hiệu của khoá (mã, ngày) | đo cũ phải ra đúng như cũ |
+| `tools/do28_khoa_bien.nap_khoa` | ngày của TỪNG nến | biên độ theo nến |
+| `tools/do35_chinh_thang_gia` | `NGAY_CUOI` ("2026-11-12") khi tải; ngày từng nến; ngày thoát cho C9 | đo cũ phải ra đúng như cũ |
+| `tools/doi_chieu_gop_cua_so_288` · `mo_ta_cau_truc_gia` ×2 · `do_dow_cau_truc` · `kiem_co_so_cache` | ngày cuối cửa sổ / nến cuối | MỘT sàn cho cả cửa sổ (xem *Giới hạn*) |
+| `tools/kiem_san_giao_dich` | hôm nay (`date.today()`) | `Listing` phản ánh hôm nay |
+
+Kiểm: `../vibe_preview/.venv/Scripts/python.exe ../vibe_logs_326/tinh_326.py` (in bảng "dụng cụ, ngày, sàn tra ra") — năm dụng cụ đo cũ và mọi ngày ≤ 23/12 ra HNX; 28/12 ra HOSE; ACB (HOSE) và ACV (UPCOM) không đổi.
+
+### Gác và đột biến
+
+- **Gác AST** (`tests/test_san_giao_dich_theo_ngay.py::test_moi_noi_goi_san_cua_tra_san_o_ma_san_xuat_deu_truyen_ngay_cua_du_kien`): bộ kiểm là hàm thuần `soat_loi_goi(nguon)` trên văn bản nguồn nên đột biến được; đòi hai đối số, ngày không phải hằng số, không phải `date.today()` / `now()`.
+- **Đột biến** (`../vibe_logs_326/dot_bien_326.py`, `dot_bien_326b.py`, `dot_bien_326c.py`; mỗi phát qua `va_an_toan.dot_bien`, hoàn tra từng byte): **54/54 đỏ** (bảng: dời ranh giới lùi 27/12 và tới 29/12 · bỏ SHS · bỏ HUT · thêm ACV · `<=` thành `<` và đảo chiều · đổi `den_san` thành `tu_san` · mặc định cho `ngay` ở cả hai hàm · bỏ cắt 10 ký tự · bỏ kiểm kiểu ngày · không kiểm ngày ở `tra_san` · mã ngoài bảng thành HOSE; tổng 15 phát ở `san_giao_dich.py`; 13 ở `paper_trading.py` (mỗi lời gọi `_khop_that` · `_khoa_bien` · `_gia_ban_that`: đổi ngày tín hiệu, hằng số, hoặc bỏ đối số); 9 ở `run_daily.py`; 6 ở `san_dau.py`; 3 ở `app.py`; 8 ở `keo_bang_gia` · `nen_su_kien_quyen` · `hau_kiem_loi` · `do25` · `do28` · `do22` · `kiem_san_giao_dich` ×2). Lượt đầu có **3 phát sống** (`_khoa_bien` của cắt lỗ bằng hằng số, `_khoa_bien` của lệnh bán CLOSING bằng hằng số, `nen_su_kien_quyen` dùng "hôm nay"): đã thêm ba test (`test_cat_lo_o_phien_kich_san_...`, `test_lenh_ban_theo_tin_hieu_CLOSING_...`, `test_cac_duong_tai_gia_truyen_san_theo_NGAY_CUOI_...`), và **8/8 đỏ** ở lượt hai (`dot_bien_326b.py`: ba phát sống cũ + đổi ngày tín hiệu / thoát / `tu_ngay` ở bốn nơi). Phép kiểm 28–29/12: **11/11 đỏ** (`dot_bien_326c.py`). **Tổng 73 phát, 73 đỏ**, chạy lại lượt cuối SAU khi nhánh 329 đã hợp nhất, không tiến trình nào khác chạy trong worktree.
+
+### Bằng chứng: kết quả cũ KHÔNG đổi một byte
+
+Lệnh (cùng một kịch bản chạy ở HAI cây, cùng cache giá, rồi so băm): `../vibe_preview/.venv/Scripts/python.exe ../vibe_logs_326/replay_326.py <cây> C:/Users/cuong/Vibe_Stock_Analysis/vibe_preview/backtest/cache <tệp ra>` ở `vibe_wt_326_goc` (`a16a01b`, tách rời) và ở `vibe_wt_326`. Hai đường: (1) `paper_runner._analyze` trên ba lát cắt của sáu mã (HUT · MBS · PVS · SHS và hai đối chứng HOSE ACB · FPT) — điểm, khuyến nghị, chất lượng dữ liệu, toàn bộ `analyses`; (2) `san_dau.phat_lai` trên 130 phiên cuối của sáu mã với quyết định giả lập xác định: 54 lệnh, 600 bước, qua `buoc_phien` (khớp vào, cắt lỗ, khớp ra). **sha256 cả hai cây = `183fbec08c0eb7cc3595f157d38ced2497adf6c3dc25f73cfde76ca58503b420`** (99.207 byte; `cmp` báo giống từng byte; chạy lại cây gốc lần hai cho đúng băm ấy). **Máy đo tự kiểm:** `replay_dot.py` dời mốc chuyển sàn về 2026-01-01 thì băm đổi thành `85683c05…` (53 lệnh thay vì 54, sàn gặp chỉ còn HOSE). Giới hạn nói thẳng: cache dừng ở 21/10/2026, nên phép này chứng minh dữ liệu TRƯỚC 28/12 giữ nguyên, không phải hành vi SAU ngày ấy (phần ấy do test mô phỏng chứng).
+
+### Mô phỏng 23/12 → 24/12 → 25/12 → 28/12 qua hàm thật
+
+`tests/test_san_giao_dich_theo_ngay.py` dựng 71 mã giả (nến chung `THANG_GIAO_DICH`, bốn mã không có nến 24 và 25/12) và chạy các hàm THẬT của `run_daily`/`run_session` (`tra_nen_da_xu_ly`, `run_session`, `ghi_ke_hoach_tin_hieu`, `chinh_thang_mot_ma`, `canh_bao_nguon`) trên sổ trong bộ nhớ:
+
+- **24 và 25/12**: bốn mã có nến cuối 23/12, đã xử lý → bỏ qua, KHÔNG quyết định thứ hai, KHÔNG kế hoạch thứ hai, sổ không đổi; 67 mã còn lại có nến và thêm đúng hai quyết định (24 và 25/12); số "quét được" vẫn 71/71 nên `canh_bao_nguon` không báo; nến cuối 23/12 chưa dính `STALE` ở các ngày quét 24 và 25/12 (ngưỡng 4 ngày lịch của `data_quality`); 26–27/12 là cuối tuần không có lượt quét. **Chỗ nhìn từng mã lẻ:** vòng mã của `run_daily` (đã xử lý, chất lượng dữ liệu `STALE`, kế hoạch), `canh_bao_nguon` (đếm theo mã), và `market_filter.ghi_nhan_lich_phien` (xem *Rủi ro*); chuông `chuong_nguon_dung` và `lich_giao_dich.chan_doan` chỉ đọc chuỗi VN-INDEX (gác AST, `test_24_va_25_12_khong_co_chuong_nao_doc_mot_ma_le_cua_bon_ma`).
+- **28/12**: nến đầu của HOSE sau hai phiên nghỉ không bị `PRICE_JUMP` ở cả hai cách gọi sàn; lệnh đặt từ tín hiệu 23/12 khớp ở 28/12 theo bước giá HOSE (giá mở 20.030đ, cùng nến: HNX làm tròn lên 20.100đ, HOSE 20.050đ), lệnh mua đặt ở 23/12 gặp kịch trần HOSE ngày 28/12 bị HUỶ, nến một giá −6,5% chỉ khoá cắt lỗ khi ngày của nến là HOSE (6,3%) và không khoá khi là HNX (9%); vị thế mở bên HNX giữ nguyên cắt lỗ và chốt lời, đóng ở 28/12 theo thang HOSE, giá đóng nằm trên lưới HOSE và **không bị đọc thành sự kiện quyền** (`su_kien_quyen.kiem_lenh` và `chinh_thang_gia` không phụ thuộc sàn; đổi sàn chỉ là đổi nhãn, hệ số giá f = 1); ngày hỏng ở đường khớp NỔ, không thành "không khớp" lặng lẽ.
+- **Lệnh lớn nhất so với trần 500.000 cổ phiếu/lệnh**: `../vibe_preview/.venv/Scripts/python.exe ../vibe_logs_326/tinh_326.py` — `VON_DANH_MUC_VND` = 1.000.000.000, `size_pct` lớn nhất 33,3%: HUT và SHS 25.839 cổ phiếu (5,2% trần) ở giá đóng 21/10/2026 12.900đ; MBS 21.097; PVS 10.482; ở GIÁ THẤP NHẤT cả cache lớn nhất là MBS 85.034 cổ phiếu (17,0% trần). Trần chỉ chạm ở giá 667đ/cổ phiếu — không có đường mã nào tới được. Vì thế KHÔNG mô hình hoá luật phiên đầu.
+
+### Rủi ro đã biết và giới hạn (ghi, KHÔNG sửa — QUYẾT ĐỊNH CỦA LEADER)
+
+1. `market_filter.ghi_nhan_lich_phien(df["time"])` lấy lịch phiên từ mã tải ĐẦU TIÊN được. `CUSTOM_WATCHLIST_SYMBOLS` xếp theo ngành và mở bằng BSR, PVD, PVS: nếu BSR và PVD đều tải hỏng thì lịch phiên đến từ PVS, mã KHÔNG có nến 24 và 25/12. Kiểm ở ngày 28/12 (HANDOFF mục 5).
+2. Dụng cụ và ô app phân loại CẢ MỘT cửa sổ bằng MỘT sàn (`kiem_co_so_cache`, `mo_ta_cau_truc_gia`, `do_dow_cau_truc`, ô Dow trên app) sẽ đọc các nến HNX cũ bằng biên độ HOSE khi cache vắt qua 28/12 — chỉ ảnh hưởng hiển thị và dụng cụ đo, không đi vào lệnh; chưa có cache nào vắt qua ngày ấy.
+3. Mọi test gọi `kiem_san_giao_dich.main()` tay phải truyền một ngày cố định (`NGAY_ANH_CHUP = "2026-09-29"` ở `tests/test_san_giao_dich.py`): mặc định là hôm nay và từ 28/12 bảng đổi, nên test dựng `Listing` từ `BANG_SAN` sẽ đỏ vì đồng hồ.
+4. `tools/kiem_san_giao_dich.py` KHÔNG chạy thật được ở phiên này: cần `vnstock` (đã khai tử); chỉ chạy offline qua test. **Chưa kiểm** nó với `Listing` thật trước và sau 28/12.
+
+### Chưa đo (đo được sớm nhất ở 28–29/12/2026)
+
+- **Khối lượng có liền mạch qua ngày chuyển không** (khối lượng thoả thuận có thể được cộng vào hay bỏ ra ở một trong ba nguồn).
+- **Entrade · VNDirect · VPS có tiếp tục phục vụ ĐỦ lịch sử trước ngày chuyển dưới cùng một mã không** (đủ số nến, đóng cửa 23/12 không đổi, cùng nguồn). Phép kiểm: `tools/kiem_chuyen_san_28_12.py` (mới, chỉ-đọc, 11 test + 11 đột biến), cách dùng ở `docs/HANDOFF.md` mục 5 (chụp trước 28/12, so sau phiên 28 và 29/12).
+
+### Sổ tay NotebookLM
+
+Không hỏi: BƯỚC KHÔNG đổi luật hay kết luận đo (không chạm file luật; `tools/buoc_cham_luat.py 326` xác nhận); lý do ở mục `BƯỚC 326` của `docs/soat-notebooklm.json` (`khong_bat_buoc_vi`).
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Giả thuyết bị bác:** *"lệnh đặt ở 23/12 khớp ở 28/12 qua `fill_pending` cho giá HOSE khác HNX ở mọi giá mở"* — sai: ở giá mở 20.030đ với cỡ 6,9% vốn và khối lượng nến nhỏ, cả hai ngày cùng ra 20.100đ (trượt giá che khác biệt bước giá); gác nay gọi `_khop_that` trực tiếp để phân biệt, và `fill_pending` chỉ khẳng định lưới (`%100` ở 23/12, `%50` ở 28/12).
+- **Ước lượng sai của chính phiên này:** *"nến cuối 23/12 không bị `STALE` ở 24–27/12"* — sai ở 27/12 (4 ngày lịch, ngưỡng WARN của `data_quality`); đã bỏ 26 và 27/12 khỏi gác vì cuối tuần không có lượt quét, và ghi ở trên.
+- **KHÔNG nói:** *"bốn mã đã chạy đúng ở HOSE"* — phiên 28/12 chưa diễn ra; mọi chứng cứ ở trên là mô phỏng và phát lại trên dữ liệu TRƯỚC 28/12. Không nói *"khối lượng liền mạch"* hay *"nguồn giữ đủ lịch sử"* — chưa đo. Không nói *"mọi dụng cụ đã đúng sau 28/12"* — các dụng cụ một-sàn-cho-cửa-sổ còn giới hạn ở mục trên.
+
+**Đánh số:** BƯỚC 326; **không mở ĐO**; **không mở lỗi mới** (không gặp lớp lỗi mới; lỗi 212 đã thuộc BƯỚC 329, lỗi kế **213**). Mốc số test (cổng 5): `docs/moc_so_test.json` cập nhật bằng `tools/kiem_so_test_khong_giam.py --cap-nhat --ly-do …` sau khi thêm test (số ở chính tệp).
+
+**Năm cổng:** chạy ở commit cuối bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_326/nam_cong`, cùng `tools/buoc_cham_luat.py 326`; kết quả ở mô tả PR (để khỏi đổi commit sau cổng).

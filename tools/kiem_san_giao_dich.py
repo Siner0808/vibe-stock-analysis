@@ -1,9 +1,11 @@
-"""So bảng sàn trong repo (`san_giao_dich.BANG_SAN`) với `Listing` ở hai nguồn.
+"""So bảng sàn trong repo (`san_giao_dich.BANG_SAN` + `CHUYEN_SAN`) với `Listing` ở hai nguồn.
 
 Bảng là một BẢN CHỤP nên nó có thể cũ đi khi một mã chuyển sàn hay bị huỷ
 niêm yết. Công cụ này hỏi lại `Listing(source=...).symbols_by_exchange()` ở VCI
 và KBS, chuẩn hoá nhãn (VCI ghi `HSX`, KBS ghi `HOSE`) rồi nói ra TỪNG mã lệch —
-không nén thành một con số.
+không nén thành một con số. Bảng được tra Ở NGÀY HÔM NAY (BƯỚC 326: bốn mã HNX sang
+HOSE từ 28/12/2026, nên trước ngày ấy `Listing` còn HNX và sau ngày ấy là HOSE; so
+với ảnh chụp trần thì một trong hai ngày luôn báo lệch giả).
 
     ./.venv/Scripts/python.exe tools/kiem_san_giao_dich.py
 
@@ -28,7 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from san_giao_dich import BANG_SAN, chuan_hoa_nhan  # noqa: E402
+from san_giao_dich import BANG_SAN, chuan_hoa_nhan, tra_san  # noqa: E402
 
 NGUON = ("vci", "kbs")
 
@@ -68,15 +70,23 @@ def _tai_nguon() -> dict[str, dict[str, object]]:
     return ra
 
 
-def main() -> int:
+def bang_tai_ngay(ngay: object) -> dict[str, str]:
+    """Bảng sàn của mọi mã trong `BANG_SAN` Ở NGÀY `ngay` (ảnh chụp + các lần chuyển sàn đã có hiệu lực)."""
+    return {ma: tra_san(ma, ngay) for ma in BANG_SAN}
+
+
+def main(hom_nay: object = None) -> int:
+    import datetime as _dt
+    hom_nay = _dt.date.today() if hom_nay is None else hom_nay
     try:
         theo_nguon = _tai_nguon()
     except Exception as e:                       # mất mạng / thiếu thư viện
         print(f"CHƯA KIỂM ĐƯỢC — {type(e).__name__}: {str(e)[:150]}")
         return 2
-    kq = so_sanh(BANG_SAN, theo_nguon)
-    from san_giao_dich import NGAY_CHUP
-    print(f"bảng chụp {NGAY_CHUP} · {len(BANG_SAN)} mã · nguồn: {', '.join(NGUON)}")
+    kq = so_sanh(bang_tai_ngay(hom_nay), theo_nguon)
+    from san_giao_dich import CHUYEN_SAN, NGAY_CHUP
+    print(f"bảng chụp {NGAY_CHUP} + {len(CHUYEN_SAN)} lần chuyển sàn, tra ở ngày {hom_nay} · "
+          f"{len(BANG_SAN)} mã · nguồn: {', '.join(NGUON)}")
     for ma, bang, san in kq["lech"]:
         print(f"  LỆCH        {ma}: bảng {bang} · nguồn {san}")
     for ma, san in kq["bat_dong"]:

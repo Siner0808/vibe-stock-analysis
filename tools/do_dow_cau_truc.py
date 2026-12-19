@@ -781,7 +781,7 @@ def nap_cache(cache: Path, ma_ds=None, moc: dict | None = None, vung: str = "sac
     chuoi, vung_ma, s = {}, {}, {}
     for m in ma_ds:
         df = pd.read_csv(Path(cache) / f"{m}.csv").sort_values("time").reset_index(drop=True)
-        he, san = float(price_multiplier(df)), san_cua(m)
+        he, san = float(price_multiplier(df)), san_cua(m, df["time"].iloc[-1])
         chuoi[m] = (df, he, san)
         ngay = np.array([str(t)[:10] for t in df["time"]])
         vung_ma[m] = chon_vung(ngay, moc.get(m), vung)
