@@ -42,13 +42,14 @@ def _ham(cay: ast.Module, ten: str) -> ast.FunctionDef:
     return r[0]
 
 
-def _la_san_cua(node: ast.AST, doi_so: str | None = None) -> bool:
-    """`node` là lời gọi `san_cua(<doi_so>)` (đúng tên, đúng đối số)."""
+def _la_san_cua(node: ast.AST, doi_so: str | None = None, ngay: str | None = None) -> bool:
+    """`node` là lời gọi `san_cua(<doi_so>, <ngay>)` (đúng tên, đúng HAI đối số; BƯỚC 326)."""
     if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
-            and node.func.id == "san_cua" and len(node.args) == 1):
+            and node.func.id == "san_cua" and len(node.args) == 2 and not node.keywords):
         return False
-    a = node.args[0]
-    return doi_so is None or (isinstance(a, ast.Name) and a.id == doi_so)
+    a, n = node.args
+    return ((doi_so is None or (isinstance(a, ast.Name) and a.id == doi_so))
+            and (ngay is None or (isinstance(n, ast.Name) and n.id == ngay)))
 
 
 # ─────────────────────────────────────────────────────────────────────
@@ -92,7 +93,8 @@ def test_ba_bang_san_dung_CHUNG_mot_bo_ten():
 
 def test_san_cua_moi_ma_trong_bang_la_khoa_cua_BUOC_GIA():
     for ma in sg.BANG_SAN:
-        assert sg.san_cua(ma) in truot_gia.BUOC_GIA, ma
+        for ngay in ("2026-09-29", "2026-12-27", "2026-12-28", "2027-06-30"):
+            assert sg.san_cua(ma, ngay) in truot_gia.BUOC_GIA, (ma, ngay)
 
 
 # ─────────────────────────────────────────────────────────────────────
@@ -110,11 +112,12 @@ def test_chuan_hoa_nhan_nhan_la_cho_None_khong_roi_ve_HOSE(tho, ra):
 
 
 def test_san_cua_tra_dung_va_ma_ngoai_bang_ve_HOSE_con_tra_san_noi_ra():
-    assert sg.san_cua("pvs") == "HNX" and sg.san_cua("MSR") == "UPCOM"
-    assert sg.san_cua("ACB") == "HOSE"
-    assert sg.san_cua("ZZZ") == "HOSE", "ngoài bảng: hành vi cũ"
-    assert sg.tra_san("ZZZ") is None, "tra_san phải cho người gọi phân biệt được"
-    assert sg.tra_san("ACB") == "HOSE"
+    n = "2026-09-29"
+    assert sg.san_cua("pvs", n) == "HNX" and sg.san_cua("MSR", n) == "UPCOM"
+    assert sg.san_cua("ACB", n) == "HOSE"
+    assert sg.san_cua("ZZZ", n) == "HOSE", "ngoài bảng: hành vi cũ"
+    assert sg.tra_san("ZZZ", n) is None, "tra_san phải cho người gọi phân biệt được"
+    assert sg.tra_san("ACB", n) == "HOSE"
 
 
 def test_buoc_gia_nhan_la_NO_khong_ve_HOSE_im_lang():
@@ -137,19 +140,30 @@ def test_khop_that_TRUYEN_san_cua_ma_cho_dat_lenh():
            and getattr(c.func, "id", None) == "dat_lenh"]
     assert len(lan) == 1
     kw = {k.arg: k.value for k in lan[0].keywords}
-    assert "san" in kw and _la_san_cua(kw["san"], "symbol"), (
-        "_khop_that phải gọi dat_lenh(..., san=san_cua(symbol), ...)")
+    assert "san" in kw and isinstance(kw["san"], ast.Name) and kw["san"].id == "san", (
+        "_khop_that phải gọi dat_lenh(..., san=san, ...) với san = san_cua(symbol, ngay) tính trước try")
+    gan = [n for n in ham.body if isinstance(n, ast.Assign) and any(
+        isinstance(t, ast.Name) and t.id == "san" for t in n.targets)]
+    assert len(gan) == 1 and _la_san_cua(gan[0].value, "symbol", "ngay"), (
+        "san = san_cua(symbol, ngay) phải nằm Ở THÂN HÀM, ngoài `try` (ngày hỏng phải nổ, không thành "
+        "'không khớp')")
 
 
 def test_gia_ban_that_nhan_symbol_va_TRUYEN_san_cua_ma_cho_truot_gia():
     ham = _ham(_cay("paper_trading.py"), "_gia_ban_that")
     ten_doi_so = [a.arg for a in ham.args.args]
-    assert ten_doi_so == ["self", "gia", "size_pct", "bar", "symbol"], ten_doi_so
+    assert ten_doi_so == ["self", "gia", "size_pct", "bar", "symbol", "ngay"], ten_doi_so
     lan = [c for c in ast.walk(ham) if isinstance(c, ast.Call)
            and getattr(c.func, "id", None) == "truot_gia"]
     assert len(lan) == 1 and len(lan[0].args) == 5
-    assert _la_san_cua(lan[0].args[4], "symbol"), (
-        "_gia_ban_that phải gọi truot_gia(g, BAN, bar, so_cp, san_cua(symbol))")
+    # Sàn tra TRƯỚC `try` (ngày hỏng phải nổ, không bị nuốt thành "không trượt giá"):
+    san = lan[0].args[4]
+    assert isinstance(san, ast.Name) and san.id == "san", (
+        "_gia_ban_that phải gọi truot_gia(g, BAN, bar, so_cp, san) với san = san_cua(symbol, ngay) tính trước try")
+    gan = [n for n in ham.body if isinstance(n, ast.Assign) and any(
+        isinstance(t, ast.Name) and t.id == "san" for t in n.targets)]
+    assert len(gan) == 1 and _la_san_cua(gan[0].value, "symbol", "ngay"), (
+        "san = san_cua(symbol, ngay) phải nằm Ở THÂN HÀM, ngoài `try`")
 
 
 def test_moi_noi_goi_gia_ban_that_deu_truyen_symbol():
@@ -161,6 +175,9 @@ def test_moi_noi_goi_gia_ban_that_deu_truyen_symbol():
         cuoi = c.args[3] if len(c.args) >= 4 else None
         assert isinstance(cuoi, ast.Name) and cuoi.id == "symbol", (
             f"dòng {c.lineno}: _gia_ban_that phải nhận `symbol` làm đối số thứ tư")
+        ngay = c.args[4] if len(c.args) >= 5 else None
+        assert isinstance(ngay, ast.Name) and ngay.id == "session_date", (
+            f"dòng {c.lineno}: _gia_ban_that phải nhận `session_date` (ngày NẾN khớp) làm đối số thứ năm")
 
 
 def test_run_daily_truyen_san_cua_cho_run_session_va_collect():
@@ -169,15 +186,15 @@ def test_run_daily_truyen_san_cua_cho_run_session_va_collect():
           and getattr(c.func, "id", None) == "run_session"]
     assert rs, "tiền đề gãy: run_daily không còn gọi run_session"
     for c in rs:
-        assert _la_san_cua(c.args[5], "sym"), (
-            "run_session(..., <sàn>, ...) phải nhận san_cua(sym), không phải hằng")
+        assert _la_san_cua(c.args[5], "sym", "ngay_nen"), (
+            "run_session(..., <sàn>, ...) phải nhận san_cua(sym, ngay_nen), không phải hằng")
     co = [c for c in ast.walk(cay) if isinstance(c, ast.Call)
           and getattr(c.func, "attr", None) == "collect"
           and any(k.arg == "exchange" for k in c.keywords)]
     assert co, "tiền đề gãy: run_daily không còn gọi collector.collect(exchange=...)"
     for c in co:
         kw = next(k.value for k in c.keywords if k.arg == "exchange")
-        assert _la_san_cua(kw, "sym"), "collect(exchange=) phải là san_cua(sym)"
+        assert _la_san_cua(kw, "sym", "end_date"), "collect(exchange=) phải là san_cua(sym, end_date)"
 
 
 # ─────────────────────────────────────────────────────────────────────
@@ -243,6 +260,11 @@ def _nguon(vci: dict, kbs: dict) -> dict:
     return {"vci": vci, "kbs": kbs}
 
 
+#: Ngày của ảnh chụp: tại đó bảng = `BANG_SAN` nguyên văn. KHÔNG dùng ngày hôm nay — từ 28/12/2026 bảng ở
+#: "hôm nay" đã khác ảnh chụp (BƯỚC 326) và các test dựng `Listing` từ `BANG_SAN` sẽ đỏ vì đồng hồ.
+NGAY_ANH_CHUP = "2026-09-29"
+
+
 def test_so_sanh_khop_thi_ba_danh_sach_deu_rong():
     bang = {"PVS": "HNX", "ACB": "HOSE"}
     kq = ks.so_sanh(bang, _nguon({"PVS": "HNX", "ACB": "HSX"},
@@ -278,7 +300,7 @@ def test_cong_cu_thoat_2_khi_khong_tai_duoc_nguon(monkeypatch, capsys):
     def hong():
         raise ConnectionError("mất mạng")
     monkeypatch.setattr(ks, "_tai_nguon", hong)
-    assert ks.main() == 2
+    assert ks.main(NGAY_ANH_CHUP) == 2
     assert "CHƯA KIỂM ĐƯỢC" in capsys.readouterr().out
 
 
@@ -286,11 +308,11 @@ def test_cong_cu_thoat_1_khi_bang_lech_va_0_khi_khop(monkeypatch, capsys):
     khop = {n: {m: ("HSX" if s == "HOSE" and n == "vci" else s)
                 for m, s in sg.BANG_SAN.items()} for n in ("vci", "kbs")}
     monkeypatch.setattr(ks, "_tai_nguon", lambda: khop)
-    assert ks.main() == 0
+    assert ks.main(NGAY_ANH_CHUP) == 0
     lech = {n: dict(d) for n, d in khop.items()}
     lech["kbs"]["PVS"] = "HOSE"
     monkeypatch.setattr(ks, "_tai_nguon", lambda: lech)
-    assert ks.main() == 1
+    assert ks.main(NGAY_ANH_CHUP) == 1
     assert "PVS" in capsys.readouterr().out
 
 
@@ -303,5 +325,5 @@ def test_cong_cu_thoat_1_khi_co_ma_KHONG_XAC_DINH_duoc_sang(monkeypatch, capsys,
     khop = {n: dict(sg.BANG_SAN) for n in ("vci", "kbs")}
     khop[nguon_][ma] = nhan
     monkeypatch.setattr(ks, "_tai_nguon", lambda: khop)
-    assert ks.main() == 1, "mã không xác định được sàn KHÔNG được báo khớp"
+    assert ks.main(NGAY_ANH_CHUP) == 1, "mã không xác định được sàn KHÔNG được báo khớp"
     assert ma in capsys.readouterr().out

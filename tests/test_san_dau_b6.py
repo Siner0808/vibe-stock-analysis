@@ -297,7 +297,7 @@ def test_luat_xet_tung_phien_ra_dung_tim_khop_ca_cua_so__mau_ngau_nhien(gia):
         tran = float(np.round(rng.uniform(20, 70), 1) * 1000)
         so = int(rng.integers(1, 8))
         san = str(rng.choice(["HOSE", "HNX", "UPCOM"]))
-        luat = sd.LuatKhopKeHoach([_kh("AAA", ngay[t], "CHO_VUNG", tran=tran, so=so)], khung, lambda m, s=san: s)
+        luat = sd.LuatKhopKeHoach([_kh("AAA", ngay[t], "CHO_VUNG", tran=tran, so=so)], khung, lambda m, d, s=san: s)
         luat.ghi[("AAA", ngay[t])] = "CHO_VUNG"
         mong = KG.tim_khop(df, t, tran, san, 1000.0, so_phien_cho=so)
         kq = None
@@ -319,7 +319,7 @@ def test_luat_het_han_dung_o_phien_cuoi_cua_cua_so_khong_som_khong_muon(gia):
     ngay = [f"2026-10-{d:02d}" for d in range(1, 15)]
     df = pd.DataFrame({"time": ngay, "open": 30.0, "high": 31.0, "low": 30.0, "close": 30.0, "volume": 1.0})
     khung = sd._chuan_hoa_gia({"AAA": df})
-    luat = sd.LuatKhopKeHoach([_kh("AAA", ngay[2], "CHO_VUNG", tran=30000.0, so=3)], khung, lambda m: "HOSE")
+    luat = sd.LuatKhopKeHoach([_kh("AAA", ngay[2], "CHO_VUNG", tran=30000.0, so=3)], khung, lambda m, d: "HOSE")
     luat.ghi[("AAA", ngay[2])] = "CHO_VUNG"
     lenh = {"symbol": "AAA", "signal_date": ngay[2]}
     nen = {"open": 30000.0, "low": 30000.0}
@@ -364,7 +364,7 @@ def test_luat_xet_o_chinh_ngay_tin_hieu_khong_khop_va_khong_het_han(gia):
     ngay = [f"2026-10-{d:02d}" for d in range(1, 10)]
     df = pd.DataFrame({"time": ngay, "open": 20.0, "high": 31.0, "low": 20.0, "close": 30.0, "volume": 1.0})
     luat = sd.LuatKhopKeHoach([_kh("AAA", ngay[2], "CHO_VUNG", tran=30000.0, so=3)], sd._chuan_hoa_gia({"AAA": df}),
-                              lambda m: "HOSE")
+                              lambda m, d: "HOSE")
     luat.ghi[("AAA", ngay[2])] = "CHO_VUNG"
     assert luat.xet({"symbol": "AAA", "signal_date": ngay[2]}, ngay[2], {"open": 20000.0, "low": 20000.0}) == (
         False, None, False)
@@ -387,7 +387,7 @@ def test_luat_dong_het_han_chi_dong_lenh_dang_PENDING(gia):
         for tt in ("PENDING", "OPEN"):
             so.db.execute("INSERT INTO trades (symbol, exchange, signal_date, size_pct, status, created_at)"
                           " VALUES ('FPT', 'HOSE', '2026-09-03', 10.0, ?, 0)", (tt,))
-        luat = sd.LuatKhopKeHoach([], {}, lambda m: "HOSE")
+        luat = sd.LuatKhopKeHoach([], {}, lambda m, d: "HOSE")
         luat.dong_het_han(so.db, 1, "2026-09-10 00:00:00")
         luat.dong_het_han(so.db, 2, "2026-09-10")
         r = [dict(x) for x in so.db.execute("SELECT status, exit_date, exit_reason FROM trades ORDER BY id")]
@@ -410,7 +410,7 @@ def test_phat_lai_B6_can_ke_hoach__luat_mo_cua_cam_ke_hoach(gia):
 
 def test_ke_hoach_phan_quyet_la_hoac_cho_vung_thieu_vung_thi_NO(gia):
     with pytest.raises(ValueError):
-        sd.LuatKhopKeHoach([_kh("FPT", D0, "MUA_VAO_DAY")], {}, lambda m: "HOSE")
+        sd.LuatKhopKeHoach([_kh("FPT", D0, "MUA_VAO_DAY")], {}, lambda m, d: "HOSE")
     qd = [_qd("FPT", D0, 90, at=1.0, seq=1)]
     for hong in (_kh("FPT", D0, "CHO_VUNG", tran=None), _kh("FPT", D0, "CHO_VUNG", tran=0.0),
                  dict(_kh("FPT", D0, "CHO_VUNG", tran=67300.0), so_phien_cho=None),

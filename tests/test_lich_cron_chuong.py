@@ -257,7 +257,12 @@ def test_quet_cron_KHONG_som_hon_gio_nen_da_dong():
 
 
 def test_quet_cron_CON_trong_ngay_UTC_khi_tre_toi_da():
-    """Chuông đếm lượt `success` theo NGÀY UTC; trễ qua 24:00 UTC thì lượt của thứ Sáu thành của thứ Bảy."""
+    """Chuông đếm lượt `success` theo NGÀY UTC; trễ qua 24:00 UTC thì lượt của thứ Sáu thành của thứ Bảy.
+
+    ⚠️ HẾT ĐÚNG từ 19/12/2026 (BƯỚC 329): chuông KHÔNG còn đếm theo ngày UTC lúc lượt được tạo mà theo
+    `chuong_bao_quet.ngay_cua_luot` (mốc 08:30 UTC), và số 10,5 giờ dưới đây thấp hơn số đo mới (11/71
+    lượt `schedule` tạo 00:00–07:59 UTC, chuông 09/12 trễ ~14,8 giờ). Gác này giữ lại như một ràng buộc
+    về LỊCH (cron không dồn sát nửa đêm), không còn là điều kiện đúng đắn của chuông. Hằng số không đổi."""
     for p, g in _cron_quet(_doc("quet-so-lenh.yml")):
         tre_nhat = g * 60 + p + TRE_TOI_DA_DO_GIO * 60
         assert tre_nhat < 24 * 60, f"cron {g:02d}:{p:02d} UTC + trễ {TRE_TOI_DA_DO_GIO} giờ qua nửa đêm UTC"

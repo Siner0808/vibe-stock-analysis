@@ -442,15 +442,40 @@ def test_TIEN_DO_khai_ngay_roi_vao_ngay_nghi_hoac_cuoi_tuan_va_hom_nay_truoc_kha
 
 
 def test_TIEN_DO_ngoai_pham_vi_lich_cong_bo_la_CHUA_TINH_DUOC_khong_doan():
-    for kn, hn in (("2026-10-02", "2027-01-01"), ("2026-10-02", "2027-06-30"),
+    # BƯỚC 327: biên cuối của lịch dời sang 2027-12-31; hai ngày "ngoài lịch" dưới đây
+    # DẪN RA từ `PHU_TOI` (ngày kế sau biên, và nửa năm sau), không gõ ngày.
+    het = lich.PHU_TOI
+    sau = (datetime.date.fromisoformat(het) + datetime.timedelta(days=1)).isoformat()
+    xa = (datetime.date.fromisoformat(het) + datetime.timedelta(days=181)).isoformat()
+    for kn, hn in (("2026-10-02", sau), ("2026-10-02", xa),
                    ("2025-12-31", "2026-03-02")):
         td = cx.tien_do_theo_lich(kn, hn)
         assert td == {"tinh_duoc": False, "n_phien_lich": None, "n_co_nhan": None,
                       "moc": cb.MOC_DOC}, (kn, hn)
         assert "chưa tính được" in cx.nhan_tien_do(td)
-    assert cx.tien_do_theo_lich("2026-10-02", "2026-12-31")["tinh_duoc"]     # biên cuối của lịch
+    assert cx.tien_do_theo_lich("2026-10-02", het)["tinh_duoc"]              # biên cuối của lịch
     assert cx.tien_do_theo_lich("2026-01-02", "2026-03-02")["tinh_duoc"]     # biên đầu của lịch
-    assert "2026-12-31" in cx.nhan_tien_do(cx.tien_do_theo_lich("2026-10-02", "2027-01-01"))
+    assert het in cx.nhan_tien_do(cx.tien_do_theo_lich("2026-10-02", sau))
+
+
+def test_TIEN_DO_nam_2027_NAY_tinh_duoc_va_khop_dem_doc_lap_qua_Tet():
+    """Trước BƯỚC 327 mọi `hom_nay` từ 01/01/2027 là "chưa tính được". Nay lịch phủ
+    2027 (Tết Dương lịch 01/01, Tết Âm lịch 04–10/02 đều nghỉ): đếm lại bằng vòng lặp
+    ngày độc lập, không qua `cac_phien`."""
+    kn, hn = "2026-10-02", "2027-02-26"
+    d, dem = datetime.date.fromisoformat(kn), 0
+    while d <= datetime.date.fromisoformat(hn):
+        dem += bool(lich.co_phien(d.isoformat()))
+        d += datetime.timedelta(days=1)
+    td = cx.tien_do_theo_lich(kn, hn)
+    assert td["tinh_duoc"] and td["n_phien_lich"] == dem, td
+    assert td["n_co_nhan"] == dem - (cb.NHIP + 1)
+    # nghỉ Tết làm số phiên ÍT hơn đếm ngày làm việc thường (01/01 và 5 ngày Tết = 6)
+    ngay_lam = sum(1 for k in range((datetime.date.fromisoformat(hn)
+                                      - datetime.date.fromisoformat(kn)).days + 1)
+                   if (datetime.date.fromisoformat(kn) + datetime.timedelta(days=k)).weekday() < 5)
+    # 24/11/2026 (Ngày Văn hóa) nằm trong cửa sổ, cộng 6 ngày nghỉ 2027 = 7
+    assert ngay_lam - dem == 7, (ngay_lam, dem)
 
 
 def test_TIEN_DO_so_voi_dem_doc_lap_tung_ngay_lich():

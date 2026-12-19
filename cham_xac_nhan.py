@@ -175,7 +175,7 @@ def doc_bang_gia(duong) -> dict:
 
 
 def kiem_lich(gia: pd.DataFrame) -> dict:
-    """Đối chiếu lịch phiên của bảng với `lich_giao_dich` (công bố trước, chỉ 2026).
+    """Đối chiếu lịch phiên của bảng với `lich_giao_dich` (công bố trước, phủ tới `lich_giao_dich.PHU_TOI`).
 
     Một ngày CÓ phiên theo lịch mà mọi mã đều thiếu làm `shift` của nhãn trượt một
     phiên mà không dòng nào báo; ngày lịch nói NGHỈ mà bảng có là bảng sai. Ngoài
@@ -281,7 +281,7 @@ def tien_do_theo_lich(khai_ngay: str, hom_nay: str) -> dict:
     `hom_nay`] rồi trừ `NHIP + 1` phiên cuối chưa có nhãn (nhãn của phiên T cần giá
     T+22). Đây là CẬN TRÊN: không đọc giá, không đọc dòng quyết định, nên không biết
     phiên nào thiếu dòng hay nến hôm nay đã đóng chưa; con số thật chỉ có khi chạy
-    `tools/cham_xac_nhan.py`. Ngoài phạm vi lịch công bố (chỉ 2026) thì
+    `tools/cham_xac_nhan.py`. Ngoài phạm vi lịch công bố (tới `lich_giao_dich.PHU_TOI`) thì
     `tinh_duoc` là False và `n_co_nhan` là `None` — không đoán.
     """
     tu = tu_ngay_doc(khai_ngay)

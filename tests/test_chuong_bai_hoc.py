@@ -55,6 +55,13 @@ def _lui(ngay, so_ngay):
 T6, T7, CN = "2026-10-02", "2026-10-03", "2026-10-04"
 T2, T3, T4 = "2026-10-05", "2026-10-06", "2026-10-07"
 
+# Biên của lịch, DẪN RA từ `PHU_TOI` chứ không gõ ngày (BƯỚC 327: bảng dời từ
+# 2026-12-31 sang 2027-12-31; mọi ca "hạn rơi ngoài lịch" dời theo). `HET_BANG` là
+# ngày CUỐI của bảng (có phiên, nên phiên kế tiếp của nó nằm ngoài); `SAU_BANG` là
+# một ngày hôm-nay nằm hẳn ngoài bảng.
+HET_BANG = lich_giao_dich.PHU_TOI
+SAU_BANG = (dt.date.fromisoformat(HET_BANG) + dt.timedelta(days=6)).isoformat()
+
 
 def test_lich_thang_10_dung_nhu_cac_ca_gia_dinh():
     thu = {d: dt.date.fromisoformat(d).weekday() for d in (T6, T7, CN, T2, T3, T4)}
@@ -103,8 +110,16 @@ def test_phien_ke_tiep_thuc_te_qua_ky_nghi_Quoc_khanh():
 
 
 def test_phien_ke_tiep_NGOAI_pham_vi_lich_la_None_khong_doan():
-    assert sbh.phien_ke_tiep("2026-12-31") is None
-    assert sbh.phien_ke_tiep("2027-03-02") is None
+    assert lich_giao_dich.co_phien(HET_BANG) is True, "biên cuối phải là ngày CÓ phiên"
+    assert not lich_giao_dich.trong_pham_vi(SAU_BANG)
+    assert sbh.phien_ke_tiep(HET_BANG) is None
+    assert sbh.phien_ke_tiep(SAU_BANG) is None
+
+
+def test_phien_ke_tiep_qua_bien_nam_2026_sang_2027_nay_do_duoc():
+    """Từ BƯỚC 327 bảng phủ 2027: 31/12/2026 (thứ Năm) → 04/01/2027 (thứ Hai),
+    vì 01/01/2027 (thứ Sáu) nghỉ Tết Dương lịch. Trước đó trả None."""
+    assert sbh.phien_ke_tiep("2026-12-31") == "2027-01-04"
 
 
 def test_phien_ke_tiep_nhan_ngay_co_gio():
@@ -288,15 +303,15 @@ def test_NGAY_NGHI_LE_giua_ngay_dong_va_hom_nay_day_han_lui_theo_lich(monkeypatc
 
 
 def test_LICH_KHONG_PHU_toi_han_thi_CHUA_KIEM_DUOC_khong_xanh():
-    kq = _do([_lenh(1, ra="2026-12-31")], [_dong(1, nua_dong=False)], "2027-01-06")
+    kq = _do([_lenh(1, ra=HET_BANG)], [_dong(1, nua_dong=False)], SAU_BANG)
     assert _ids(kq, "khong_kiem_duoc") == [1]
     assert kq["trang_thai"] == sbh.TT_CHUA_KIEM_DUOC
     assert "lịch phiên không phủ" in kq["khong_kiem_duoc"][0]["ly_do"]
 
 
 def test_VI_PHAM_thang_CHUA_KIEM_DUOC_khi_co_ca_hai():
-    kq = _do([_lenh(1, ra=T6), _lenh(2, ra="2026-12-31")],
-             [_dong(1, nua_dong=False), _dong(2, nua_dong=False)], "2027-01-06")
+    kq = _do([_lenh(1, ra=T6), _lenh(2, ra=HET_BANG)],
+             [_dong(1, nua_dong=False), _dong(2, nua_dong=False)], SAU_BANG)
     assert kq["n_vi_pham"] == 1 and kq["n_khong_kiem_duoc"] == 1
     assert kq["trang_thai"] == sbh.TT_VI_PHAM
 
@@ -318,7 +333,7 @@ def test_thieu_ngay_dong_nhung_DA_co_bai_hoc_thi_van_la_CO():
 
 def test_MOI_lenh_roi_vao_DUNG_MOT_nhom():
     lenh = [_lenh(1, vao=_lui(MOC, 3), ra="2026-09-25"), _lenh(2, ra=T6), _lenh(3, ra=T6),
-            _lenh(4, ra=T2), _lenh(5, ra=T6), _lenh(6, ra="2026-12-31"),
+            _lenh(4, ra=T2), _lenh(5, ra=T6), _lenh(6, ra=HET_BANG),
             {"trade_id": 7, "symbol": "AAA", "entry_date": None, "exit_date": T6}]
     dong_nk = [_dong(2), _dong(3, nua_dong=False), _dong(4, nua_dong=False),
                _dong(6, nua_dong=False), _dong(7, nua_dong=False)]
@@ -433,7 +448,7 @@ def test_lenh_dong_tu_nhat_ky_ngay_CUA_SO_LENH_thang_ngay_cua_nhat_ky():
 # ── 6. câu kết luận ──────────────────────────────────────────────────────────
 
 def test_cau_tieu_chi_b_noi_du_cac_nhom_va_khong_co_so_lai_lo():
-    kq = _do([_lenh(1, ra=T6), _lenh(2, ra=T6), _lenh(3, ra=T2), _lenh(4, ra="2026-12-31"),
+    kq = _do([_lenh(1, ra=T6), _lenh(2, ra=T6), _lenh(3, ra=T2), _lenh(4, ra=HET_BANG),
               _lenh(5, vao=_lui(MOC, 5), ra="2026-09-20")],
              [_dong(1, ra=T6), _dong(2, nua_dong=False), _dong(3, nua_dong=False),
               _dong(4, nua_dong=False)], T3)
@@ -592,8 +607,10 @@ def test_CHUONG_cuoi_tuan_van_xanh(moi_truong, capsys):
 
 def test_CHUONG_hom_nay_ngoai_lich_nhung_han_cua_lenh_trong_lich_van_do_duoc(moi_truong, capsys):
     """Lệnh CCC quá hạn từ lâu và hạn của nó (05/10/2026) NẰM trong lịch: đo được, là vi phạm
-    — không phải 'chưa biết'. Chưa biết chỉ khi chính HẠN rơi ngoài lịch (xem ca 31/12)."""
-    ma, ra, *_ = _chay(moi_truong, "2027-02-01", capsys)
+    — không phải 'chưa biết'. Chưa biết chỉ khi chính HẠN rơi ngoài lịch (xem ca `HET_BANG`).
+    "Hôm nay" là `SAU_BANG`, hẳn ngoài bảng (BƯỚC 327: trước đó gõ 2027-02-01, nay nằm TRONG bảng)."""
+    assert not lich_giao_dich.trong_pham_vi(SAU_BANG)
+    ma, ra, *_ = _chay(moi_truong, SAU_BANG, capsys)
     assert ma == tool.MA_VI_PHAM, ra
 
 
@@ -714,7 +731,7 @@ def test_kiem_ma_thoat_theo_trang_thai():
     assert ma == tool.MA_VI_PHAM and kq["n_vi_pham"] == 1
     ma, *_ = tool.kiem([t], [_dong(1, nua_dong=False)], T2)
     assert ma == tool.MA_XANH
-    ma, *_ = tool.kiem([_trade(1, ra="2026-12-31")], [_dong(1, nua_dong=False)], "2027-01-06")
+    ma, *_ = tool.kiem([_trade(1, ra=HET_BANG)], [_dong(1, nua_dong=False)], SAU_BANG)
     assert ma == tool.MA_CHUA_KIEM_DUOC
 
 

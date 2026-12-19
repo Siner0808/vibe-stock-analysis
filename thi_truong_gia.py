@@ -36,7 +36,7 @@ import experiment_tran_dac_trung as E
 import san_dau as sd
 
 # ── dải ngày giả (mục 4.1 khoản 2 · gác G5) ──────────────────────────────────
-NGAY_DAU = "2100-01-04"  # thứ Hai; `lich_giao_dich` chỉ phủ 2026 nên mọi ngày giả là "ngoài lịch"
+NGAY_DAU = "2100-01-04"  # thứ Hai; `lich_giao_dich` chỉ phủ tới 2027 nên mọi ngày giả là "ngoài lịch"
 
 # ── mô hình sinh (mục 4.2) — KHAI trước, sửa là sửa đặc tả và đổi dòng hạt ──
 SO_MA = 60                    # ≥ cb.MIN_MA = 40; ít hơn 71 mã thật để bảng không tưởng là bản chép

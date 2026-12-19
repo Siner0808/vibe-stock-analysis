@@ -329,7 +329,7 @@ class LuatKhopKeHoach:
     đã mở.
     """
 
-    def __init__(self, ke_hoach: Iterable[dict], khung: dict, san_cua: Callable[[str], str]):
+    def __init__(self, ke_hoach: Iterable[dict], khung: dict, san_cua: Callable[[str, str], str]):
         import khop_gioi_han as kg
         self._kg = kg
         self.khung = khung
@@ -399,7 +399,7 @@ class LuatKhopKeHoach:
         if nen.get("low") is None:
             raise ValueError(f"{ma} {ngay}: nến khớp thiếu low — không đoán")
         khop, gia = self._kg.khop_mot_phien(nen["open"], nen["low"], float(dong["vung_tran"]),
-                                            self.san_cua(ma))
+                                            self.san_cua(ma, ngay))
         if khop:
             self._nho_neu_duoi_cat_lo(lenh, ma, tin_hieu, gia)
         return khop, gia, lech >= so_phien
@@ -429,9 +429,9 @@ def _kiem_cau_hinh_ho_tro(cau_hinh: Any, nguon: Any = None) -> None:
         raise ValueError("DUNG_MUC_FIBONACCI đang bật: phần rủi ro không còn là hàm của ATR để dựng lại")
 
 
-def _san_mac_dinh(ma: str) -> str:
+def _san_mac_dinh(ma: str, ngay: str) -> str:
     from san_giao_dich import san_cua
-    return san_cua(ma)
+    return san_cua(ma, ngay)
 
 
 def _chuan_hoa_gia(gia: dict) -> dict:
@@ -448,13 +448,14 @@ def _chuan_hoa_gia(gia: dict) -> dict:
     return ra
 
 
-def _gieo_mang_sang(nhat_ky: Any, vi_the: Iterable[dict], san_cua: Callable[[str], str]) -> int:
+def _gieo_mang_sang(nhat_ky: Any, vi_the: Iterable[dict], san_cua: Callable[[str, str], str]) -> int:
     """Chép các vị thế mang sang vào sổ nguyên văn (id mới, các cột của `_COT_MANG_SANG`)."""
     n = 0
     for v in vi_the:
         dong = {c: v[c] for c in _COT_MANG_SANG if c in v}
         if dong.get("exchange") is None:
-            dong["exchange"] = san_cua(dong["symbol"])
+            # Nhãn sàn LÚC ĐẶT LỆNH (như cột `exchange` của đường thật): ngày tín hiệu của vị thế.
+            dong["exchange"] = san_cua(dong["symbol"], dong["signal_date"])
         cot = list(dong)
         nhat_ky.db.execute(
             f"INSERT INTO trades ({', '.join(cot)}) VALUES ({','.join('?' * len(cot))})",
@@ -465,7 +466,7 @@ def _gieo_mang_sang(nhat_ky: Any, vi_the: Iterable[dict], san_cua: Callable[[str
 
 
 def phat_lai(cau_hinh: Any, quyet_dinh: Iterable[dict], gia: dict, nguon: Any, *,
-             san_cua: Optional[Callable[[str], str]] = None,
+             san_cua: Optional[Callable[[str, str], str]] = None,
              ngay_bat_dau: Optional[str] = None, ngay_ket_thuc: Optional[str] = None,
              vi_the_mang_sang: Iterable[dict] = (),
              ke_hoach: Optional[Iterable[dict]] = None) -> TaiKhoan:
@@ -475,6 +476,8 @@ def phat_lai(cau_hinh: Any, quyet_dinh: Iterable[dict], gia: dict, nguon: Any, *
     `nguon` — `NguonThiTruong` cho cổng VN-INDEX (`NguonVni`). Cửa sổ là các phiên có nến trong
     `[ngay_bat_dau, ngay_ket_thuc]` (mặc định: phiên đầu và cuối của `gia`). Trả `TaiKhoan` (sổ còn mở,
     gọi `.dong()` khi xong).
+    `san_cua(mã, ngày)` — sàn của mã Ở NGÀY của nến đang xử lý (BƯỚC 326: mã đổi sàn giữa chừng); mặc định
+    `san_giao_dich.san_cua`.
 
     Mỗi phiên, mỗi mã có quyết định: MỘT lần `buoc_phien` theo thứ tự `(at, seq)`; mỗi mã có nến mà không
     có quyết định: một lần chỉ-khớp, sau các mã có quyết định, theo tên mã.
@@ -537,7 +540,7 @@ def phat_lai(cau_hinh: Any, quyet_dinh: Iterable[dict], gia: dict, nguon: Any, *
                 dem["thieu_diem"] += 1
                 ds_thieu_diem.append((ma, d))
             dem["buoc"] += 1
-            kq = buoc_phien(nhat_ky, ma, lich_su, nen, d, san_cua(ma), cau_hinh,
+            kq = buoc_phien(nhat_ky, ma, lich_su, nen, d, san_cua(ma, d), cau_hinh,
                             (lambda m=ma, q=dong_qd, h=lich_su: ket_qua_tu_dong(q, m, h,
                                                                                 cau_hinh.buy_threshold)),
                             chi_khop=dong_qd is None, nguon=nguon, luat_khop=luat)
