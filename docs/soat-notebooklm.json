@@ -8687,6 +8687,113 @@
       "khong_tim_thay_gi": true,
       "phat_hien": [],
       "_tu_kiem_cau_am": "Hỏi thật MỘT lượt (11/12/2026), câu hỏi gửi MỘT lần, nhật ký chat xoá về 0 trước đó, trả lời ÂM (lối thoát): sổ tay nói không có câu nào trong nguồn mâu thuẫn với ba chữ sắp ghi (ghi chú T2 · gạch Q13 ở `docs/LO-TRINH.md`; ghi chú tác vụ `VibeStock_BamQuet_1540` ở `CLAUDE.md`) hay sẽ thành SAI sau khi ghi. Tự kiểm bằng lệnh, chạy 11/12/2026 trên cây c1e67f6 (`../vibe_logs_325/kiem_325b.py` → `kiem_325b.out`, các mục §C · §D · §E; `../vibe_logs_325/kiem_claude_md_325.py`): (1) khẳng định T2 của sổ tay THẬT: dòng T2 của `docs/LO-TRINH.md` có `CHƯA ĐẠT` · `#128` · `28 phút` · `Mẫu nhỏ: 6 lệnh`; dòng T1 có cả `T2` và `T5` và `15:40`; chuỗi *\"Giữ luật, T2 ghi trượt (Recommended)\"* có 2 lần ở `docs/STATE.md` (:30216 BƯỚC 320 và :30468 BƯỚC 324) và 1 lần ở `docs/HANDOFF.md`, 0 ở `docs/LO-TRINH.md` (nên R1 thêm chữ chứ không trùng); (2) khẳng định Q13 THẬT: cụm *chờ người dùng* còn ở dòng *Ra khi* của giai đoạn B (:241, `docs/LO-TRINH.md`, chưa gạch trước khi sửa); `docs/QUYET-DINH-CHO.md` :358 *\"đồng ý không tính\"*; `so_bai_hoc.py:570 NGAY_NHAT_KY_BAT_DAU = \"2026-09-28\"`; chuỗi ấy có ở `docs/STATE.md` :21868 (BƯỚC 172) và :30183 (BƯỚC 319) và `docs/HANDOFF.md` :569; (3) khẳng định `CLAUDE.md` THẬT: mục có `VibeStock_QuetPhien … Disabled từ 21/08/2026` và *\"trễ nhịp (4–10 giờ …)\"*; quét 6 mẫu câu NGƯỢC (`cron … đúng giờ`, `không cần bấm …`, `VibeStock_Bam…` tên khác, T2 đạt, đổi cách đếm T2, Q13 chờ) trên mọi `*.md` đang theo dõi (trừ `docs/lich-su/` và bảng lỗi): `cron đúng giờ` 0 dòng · `không cần bấm` 0 dòng · tên tác vụ DUY NHẤT `VibeStock_BamQuet_1540` (HANDOFF 3 · LO-TRINH 1 · STATE 2 dòng, trước ghi chú) · `Q13 chờ` 3 dòng, đều là dòng :241 sắp sửa và hai dòng STATE kể lại chính phát hiện này (:21787 BƯỚC 169 nói trạng thái lúc ấy, :30196 BƯỚC 319 nêu lỗi) · `T2 ĐẠT` 2 dòng là kết quả khớp nhầm (câu hỏi sổ tay BƯỚC 319 và câu *\"Câu nói T1/T2/T4 đã đạt\"* của chính BƯỚC 319 phủ định nó); (4) mục 📏 của sổ tay (CLAUDE.md sát trần): `len` 25.999 so với `TRAN_CLAUDE_MD = 26_000` (`tests/test_do_token_phien.py:114`) ĐÚNG; xử lý ở `../vibe_logs_325/ap_dung_luat_325.py`: gỡ ba đoạn (hai đã HẾT ĐÚNG, một trùng README) sang `docs/lich-su/CLAUDE-md-2026-12-11.md`, người dùng *\"Chuyển ba câu (Recommended)\"*; CLAUDE.md nay 25.996, `kiem_claude_md_325.py` → mới (bỏ ghi chú) BẰNG cũ (bỏ ba đoạn): True, ba đoạn đều có trong bản lưu; KHÔNG kiểm được: các số trích dẫn 7 · 8 · 13–16 nằm sau nút *more* nên không được chụp (13 dấu trên 17 số); sổ tay đọc `NGUYEN-TAC-DO-LUONG.md @ed9a9ab`, `TIEU-CHI-DOC-TRUOC.md @eef5040`, `thiet-ke-c4-thi-truong-gia.md @58aa394` còn CŨ (`do-tuoi` → 24 TUOI · 3 CU), nên *\"không thấy mâu thuẫn\"* chỉ nói về tài liệu NẰM TRONG sổ tay; câu ÂM không tái lập được bằng lệnh (chỉ kiểm được bằng quét mẫu câu ngược ở trên, 6 mẫu, không phải mọi cách diễn đạt)."
+    },
+    "BƯỚC 327": {
+      "ngay": "2026-12-19",
+      "nguon": [
+        "CLAUDE.md @a16a01b",
+        "HANDOFF.md @a16a01b",
+        "lich-su/CLAUDE-md-2026-09-30.md @13c32a0",
+        "lich-su/CLAUDE-md-2026-11-05.md @aac135f",
+        "lich-su/SKILL-md-2026-09-30.md @13c32a0",
+        "LO-TRINH.md @a16a01b",
+        "MO-XE-KIEN-TRUC.md @e99c2e1",
+        "NGUYEN-TAC-DO-LUONG.md @ed9a9ab",
+        "QUYET-DINH-CHO.md @86d43d1",
+        "README.md @e99c2e1",
+        "references/bay.md @13c32a0",
+        "references/cong-thuc-chay.md @e99c2e1",
+        "references/loi-da-mac.md @eef5040",
+        "references/soat-cheo-notebooklm.md @f27bc50",
+        "SKILL.md @014da50",
+        "STATE.md @2cd47f2 phan5/6 (BUOC 212-250)",
+        "STATE.md @3ceb248 phan3/8 (BUOC 117-168)",
+        "STATE.md @61221db phan1/5 (BUOC 2-40)",
+        "STATE.md @61221db phan2/5 (BUOC 41-116)",
+        "STATE.md @61221db phan4/5 (BUOC 169-211)",
+        "STATE.md @a16a01b phan9/9 (BUOC 319-325)",
+        "STATE.md @c1e67f6 phan7/9 (BUOC 275-297)",
+        "STATE.md @c1e67f6 phan8/9 (BUOC 298-318)",
+        "STATE.md @f0b995a phan6/7 (BUOC 251-274)",
+        "thiet-ke-c1-san-dau.md @3d87a20",
+        "thiet-ke-c4-thi-truong-gia.md @58aa394",
+        "TIEU-CHI-DOC-TRUOC.md @eef5040"
+      ],
+      "_do_tuoi": "ĐO BẰNG NHÃN, không hỏi mô hình (`tools/so_tay.py do-tuoi`, so với a16a01b a16a01b): 27 nguồn, 24 tươi; không tươi: NGUYEN-TAC-DO-LUONG.md @ed9a9ab = CU; thiet-ke-c4-thi-truong-gia.md @58aa394 = CU; TIEU-CHI-DOC-TRUOC.md @eef5040 = CU — kết luận CU.",
+      "cau_hoi": "I am about to write BƯỚC 327 into docs/STATE.md: docs/LO-TRINH.md will say, under 'Đích 2', that the first verdict date counted by the code is 08/11/2027 (Monday), computed from the HOSE 2027 trading-holiday notice of 11/12/2026, and that it is STILL AN ESTIMATE. Exact new sentences: (1) \"Từ 19/12/2026 cách đếm của mã (lịch HOSE công bố 11/12/2026, mục dưới) cho 08/11/2027 (thứ Hai); vẫn là ƯỚC LƯỢNG theo nghĩa ở mục dưới.\" (2) \"phiên thứ 210 của 2027 là thứ Hai 08/11/2027 (phiên thứ 209 là 05/11/2027). Vẫn là ƯỚC LƯỢNG: bảng 2027 là lịch CÔNG BỐ chưa có nến đối chiếu, mới đọc thông báo của HOSE (chưa đọc thông báo gốc của HNX và VSDC), và Sở có thể thêm ngày nghỉ sau khi bảng được viết (đã xảy ra 24/11/2026, BƯỚC 298); mỗi ngày nghỉ thêm TRƯỚC mốc đẩy ngày đọc lùi một phiên.\" Also lich_giao_dich.PHU_TOI becomes 2027-12-31 with 13 holiday weekdays in 2027. ALREADY KNOWN, do not report: the old sentences that give 05/11/2027, 04/11/2027 or 03/11/2027, or say the 2027 holiday calendar is unpublished, in LO-TRINH.md under Đích 2 (they get a red-circle HẾT ĐÚNG 19/12/2026 mark), and the dated 🧭 blocks of HANDOFF.md and the STATE.md parts that state those dates as of an earlier day. Is there ANY place in your sources that CONTRADICTS these conclusions or would become FALSE once they are written? For example: a sentence that gives 05/11/2027, 04/11/2027 or 03/11/2027 as the CURRENT first verdict date with no HẾT ĐÚNG mark, a sentence that says the 2027 trading calendar is unpublished, or that lich_giao_dich covers only 2026, as a CURRENT fact, a sentence that calls the verdict date fixed, exact or guaranteed instead of an estimate. Quote each such sentence exactly and name the file and heading. A dated record that already carries a later marker such as a red circle or 'HẾT ĐÚNG' is not a contradiction. If you find nothing in the sources that contradicts it, say exactly that and do not invent one. Answer in Vietnamese.",
+      "o_thoat": "If you find nothing in the sources that contradicts it, say exactly that and do not invent one.",
+      "tra_loi": {
+        "sha256": "f667c721ebfbf84dbc7d44532857b8bc438cefb6251150967eff725f5f826ce4",
+        "dai16": 2939,
+        "trich_dan": [
+          {
+            "n": 1,
+            "nguon": "thiet-ke-c4-thi-truong-gia.md @58aa394"
+          },
+          {
+            "n": 1,
+            "nguon": "thiet-ke-c4-thi-truong-gia.md @58aa394"
+          },
+          {
+            "n": 2,
+            "nguon": "HANDOFF.md @a16a01b"
+          },
+          {
+            "n": 2,
+            "nguon": "HANDOFF.md @a16a01b"
+          },
+          {
+            "n": 2,
+            "nguon": "HANDOFF.md @a16a01b"
+          },
+          {
+            "n": 3,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eef5040"
+          },
+          {
+            "n": 4,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eef5040"
+          },
+          {
+            "n": 3,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eef5040"
+          },
+          {
+            "n": 4,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eef5040"
+          },
+          {
+            "n": 5,
+            "nguon": "LO-TRINH.md @a16a01b"
+          },
+          {
+            "n": 6,
+            "nguon": "README.md @e99c2e1"
+          }
+        ]
+      },
+      "phat_hien": [
+        {
+          "noi_dung": "Sổ tay nêu: docs/thiet-ke-c4-thi-truong-gia.md, mục \"2. Cách ly tuyệt đối với thế giới thật\", câu \"Ngày giả nằm ở dải 2100-01-04 trở đi: ngoài lịch công bố (`lich_giao_dich` chỉ phủ 2026) và cách xa mọi dòng thật, nên `cham_xac_nhan.kiem_lich` đếm là \"ngoài lịch\" chứ không kiểm sai, và một dòng giả lọt vào sổ thật sẽ lộ ngay.\" — vế chính (dải 2100-01-04) vẫn đúng, nhưng phần trong ngoặc \"chỉ phủ 2026\" sai khi PHU_TOI thành 2027-12-31.",
+          "tu_kiem": "Tự kiểm 19/12/2026: grep -n \"lich_giao_dich\" docs/thiet-ke-c4-thi-truong-gia.md -> dòng 65 có đúng câu trên (tools/doi_chieu_trich_dan.py KHÔNG phủ tệp này: nó chỉ đọc 15 tài liệu mặc định và trả LỆCH ở STATE.md, nên đối chiếu bằng grep). PYTHONPATH=. ../vibe_preview/.venv/Scripts/python.exe -X utf8 -c \"import lich_giao_dich as l, thi_truong_gia as t; print(t.NGAY_DAU, l.co_phien(t.NGAY_DAU), l.co_phien('2102-04-13'))\" -> `2100-01-04 None None`: dải ngày giả vẫn NGOÀI bảng nên kết luận không đổi. grep tests/ tìm \"Cách ly tuyệt đối|chỉ phủ 2026|ngoài lịch công bố\" -> không test nào ghim câu này; các test dùng NGAY_DAU (test_tang2_thi_truong_gia, test_thi_truong_gia) đã chạy xanh trên bảng mới.",
+          "phan_quyet": "THẬT. Câu có một vế hết đúng theo thời gian (bảng nay phủ tới 2027-12-31), kết luận của câu thì không đổi. Việc đã làm (BƯỚC 327): thêm dấu \"🔴 HẾT ĐÚNG từ 19/12/2026 (BƯỚC 327)\" ngay trong ngoặc, giữ nguyên chữ cũ. Quyết định của leader (uỷ quyền 22/11/2026), không phải của người dùng."
+        },
+        {
+          "noi_dung": "Sổ tay nêu: docs/HANDOFF.md, mục \"5. VIỆC ĐANG TREO\", hai bullet về lịch nghỉ 2027 (:687 và :688) còn viết \"bảng chỉ phủ tới 2026-12-31\" và \"`lich_giao_dich` vẫn phủ tới 2026-12-31, KHÔNG sửa\", không có dấu HẾT ĐÚNG.",
+          "tu_kiem": "Tự kiểm 19/12/2026: tools/doi_chieu_trich_dan.py cho hai câu trích của sổ tay (\"Lịch nghỉ 2027 của `lich_giao_dich` (bảng chỉ phủ tới 2026-12-31) — tra lại 10/12 ...\" và \"Bảng `lich_giao_dich` vẫn phủ tới 2026-12-31, KHÔNG sửa; ...\") -> KHỚP, HANDOFF.md. sed -n 687p/688p docs/HANDOFF.md xác nhận hai bullet. Đã nằm trong kế hoạch của BƯỚC 327 từ đề bài.",
+          "phan_quyet": "THẬT. Việc đã làm (BƯỚC 327): đóng cả hai bullet bằng dấu \"🔴 ĐÃ XONG 19/12/2026 (BƯỚC 327)\", giữ nguyên chữ cũ làm lịch sử; ghi số BƯỚC 316 để trống (lượt nhập lịch mang số 327)."
+        },
+        {
+          "noi_dung": "Sổ tay nêu: docs/TIEU-CHI-DOC-TRUOC.md, mục ĐO 39, hai câu của bản ký 27/11/2026 — \"phần còn lại của điểm ấy (không có bảng lịch 2027) vẫn mở, xem Điều chưa kiểm.\" (:5342, mục Đọc lại lúc ký) và \"Còn mở: `PHU_TOI = 2026-12-31`, nên nhãn độ tươi là `CHUA_BIET` từ 01/01/2027 nếu không ai thêm bảng 2027; phần 2 không phụ thuộc vào nó (không có nến thì không có hàng).\" (:5445, mục Điều chưa kiểm, điểm 4).",
+          "tu_kiem": "Tự kiểm 19/12/2026: tools/doi_chieu_trich_dan.py cho từng câu -> KHỚP, TIEU-CHI-DOC-TRUOC.md. grep -nE \"chỉ phủ (tới |2026)|PHU_TOI.{0,12}2026-12-31\" docs/TIEU-CHI-DOC-TRUOC.md -> hai dòng: :5385 (mục 7 Lịch, \"bảng ấy chỉ phủ 2026-01-01 → 2026-12-31\") và :5445; :5342 nằm ngoài mẫu grep và được tìm qua câu \"không có bảng lịch 2027\"; :5385 sổ tay KHÔNG nêu nhưng cùng loại. Dòng 35 của chính tệp ghi ĐO 39 \"không có băm thân\" nên có thể đánh dấu tại chỗ, nhưng đây là bản KÝ.",
+          "phan_quyet": "THẬT là hết đúng so với hiện trạng, nhưng ĐÚNG LÚC KÝ (27/11/2026): ba chỗ :5342 · :5385 · :5445 là bản ghi những gì đúng khi ĐO 39 được ký. KHÔNG SỬA trong BƯỚC 327 (quyết định của leader, uỷ quyền 22/11/2026, không phải của người dùng; docs/TIEU-CHI-DOC-TRUOC.md là file luật ngoài phạm vi đề bài). Giao lượt soát 22 quyết có đánh dấu hay không."
+        },
+        {
+          "noi_dung": "Sổ tay nêu phần ÂM: không tìm thấy chỗ nào ngoài phần đã biết (mục Đích 2 của LO-TRINH.md, các khối 🧭 của HANDOFF.md, các mục theo ngày của STATE.md) ghi 05/11/2027, 04/11/2027 hay 03/11/2027 như ngày hiện hành chưa có dấu, hoặc gọi ngày phán quyết đầu tiên của UV-001 là cố định/chắc chắn; các chỗ nhắc chung (LO-TRINH.md mục E1, README.md) ghi \"≈ đầu tháng 11/2027 (ƯỚC LƯỢNG)\", khớp với 08/11/2027.",
+          "tu_kiem": "Tự kiểm câu ÂM 19/12/2026 trên cây nhánh lich/nghi-2027-327: grep -rnE \"0?[345]/11/2027\" --include=*.md --include=*.py --include=*.json . (bỏ docs/STATE.md, soat-dinh-ky.json, soat-notebooklm.json, docs/lich-su) -> HANDOFF.md:405 (khối 🧭 BƯỚC 298 ngày 25/11/2026, nói 05/11/2027 như của ngày ấy), LO-TRINH.md :105 · :106 · :142 · :148 · :154, tests/test_moc_lo_trinh.py:135; mọi dòng LO-TRINH nêu ngày cũ đều đứng cạnh dấu \"HẾT ĐÚNG 19/12/2026 (BƯỚC 327)\" (:106 và :148), :154 nói 05/11/2027 là phiên thứ 209 (đúng). grep -rnE \"(phán quyết|ngày đọc|mốc đọc).{0,60}(cố định|chắc chắn|chính xác)\" --include=*.md (bỏ lich-su và STATE.md) -> rỗng. grep -rnE \"chỉ phủ (tới |2026)|phủ tới 2026|lịch nghỉ 2027 (chưa|CHƯA)|chưa công bố|PHU_TOI.{0,12}2026-12-31\" --include=*.md (bỏ lich-su và STATE.md) -> HANDOFF.md :688 và :801, LO-TRINH.md :106 · :138 · :148, thiet-ke-c4:65, TIEU-CHI :5385 · :5445: sổ tay nêu bốn trong số này (C4, :687/:688, :5342/:5445) và bỏ sót :5385 (cùng loại với :5445) — câu âm của sổ tay đúng với ngày phán quyết nhưng KHÔNG đủ với lời khai \"lịch chỉ phủ 2026\". Còn :801 (khối 🧭 08/10/2026, \"ƯỚC LƯỢNG vì lịch nghỉ 2027 chưa công bố\") là khối có ngày, thuộc phần sổ tay loại ra.",
+          "phan_quyet": "THẬT cho phần ngày phán quyết: grep xác nhận không còn câu nào gọi 05/11/2027 · 04/11/2027 · 03/11/2027 là ngày HIỆN HÀNH mà thiếu dấu, và không câu nào gọi ngày ấy là cố định; việc \"vẫn là ƯỚC LƯỢNG\" nằm ở hai chỗ mới của LO-TRINH.md. Sổ tay bỏ sót :5385 của TIEU-CHI (cùng họ với :5445), đã ghi ở phát hiện trên. Khối 🧭 BƯỚC 327 của HANDOFF.md nói rõ nó thay thế các vế cũ của :405 và :801 (không sửa chữ của hai khối ấy)."
+        }
+      ]
     }
   },
   "_gioi_han_NGUON_LA_BAN_CHUP": "NGUON CUA SO TAY LA MOT BAN CHUP, khong phai file dang song trong repo — va mot bản chụp thi cu di trong im lang. Đo 14/09/2026: sổ tay đang đọc một `STATE.md` dừng ở BƯỚC 41 (08/09/2026). Lúc ấy repo đã có 72 mục, cao nhất là BƯỚC 73 — tức 32 mục và 147.821/497.902 ký tự (30%) NẰM NGOÀI tầm nhìn của nó, suốt sáu ngày, và không lượt soát nào ghi điều đó. Ba lượt ĐO 5, ĐO 6, ĐO 8 đều chạy trên bản thiếu ấy; chúng không sai, vì câu trả lời của chúng trỏ vào BƯỚC 8 và BƯỚC 25 — nằm trong phần thấy được — nhưng chúng KHÔNG THỂ phát hiện một phép đo trùng với BƯỚC 42-69. ĐÃ SỬA cùng ngày: nguồn chuyển sang URL thô của nhánh `main` (`https://raw.githubusercontent.com/Siner0808/vibe-stock-analysis/main/...`), nên mỗi lượt nạp lại lấy bản đã merge. LUẬT TỪ NAY: trước khi tin một lượt soát, HỎI sổ tay mục BƯỚC lớn nhất nó đọc được và đối chiếu với `grep -c '^## BƯỚC' docs/STATE.md`. — ĐO LẠI 16/09/2026: sổ tay thấy tới BƯỚC 73, repo ở BƯỚC 85, lệch 12 BƯỚC. Và phép BỎ CHỌN nguồn không sống qua phiên: 15/09 để lại 5 nguồn, 16/09 cả 9 được tích lại. Nên độ tươi phải ĐO LẠI mỗi lượt soát, không được nhớ từ lượt trước. — CÁCH SỬA tìm ra 16/09/2026 (BƯỚC 88): không có nút làm mới, phải XOÁ rồi THÊM LẠI; hộp thêm nguồn nhận nhiều URL ngăn cách bằng dấu cách. Sau lượt ấy sổ tay đi từ BƯỚC 73 lên 87, đúng bằng repo. Nhưng nguồn URL vẫn là ảnh chụp, nên nó sẽ cũ lại từ BƯỚC kế tiếp — đo độ tươi vẫn là việc bắt buộc mỗi lượt soát. — LÀM TƯƠI LẠI 21/09/2026 (BƯỚC 110): 15 nguồn / 5 cặp trùng / chụp ở BƯỚC 106 → 10 nguồn / 0 trùng / cả 10 lấy về hôm nay, sổ tay khai đúng BƯỚC 109. Năm cặp trùng GỌI ĐƯỢC TÊN bằng `aria-label` của từng hàng, không cần nhìn nhãn cắt cụt. Và `git diff --name-only <commit nạp nguồn> HEAD` cho biết tài liệu nào thật sự cũ — bảy trên mười giống hệt từng byte nên xoá bản nào cũng như nhau; chỉ ba file phải xoá hết rồi dán lại.",
