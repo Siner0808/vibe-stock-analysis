@@ -59,10 +59,10 @@ def lay_mac_dinh(ma: str, tu: str, den: str) -> dict:
     trước đó `vci` rồi `kbs`).
 
     Nhập `data_collectors` ở đây chứ không ở đầu file (nhẹ lúc nạp module). Sàn truyền cho
-    kiểm định lấy theo MÃ từ bảng chụp (`san_giao_dich`), như `run_daily`.
+    kiểm định lấy theo MÃ từ bảng chụp (`san_giao_dich`), như `run_daily`, ở NGÀY CUỐI cửa sổ (`den`).
     """
     from data_collectors import VNStockCollectorAgent
-    return VNStockCollectorAgent().collect(ma, tu, den, exchange=sg.san_cua(ma))
+    return VNStockCollectorAgent().collect(ma, tu, den, exchange=sg.san_cua(ma, den))
 
 
 def _gom(muc, toi_da: int = TOI_DA_IN) -> str:

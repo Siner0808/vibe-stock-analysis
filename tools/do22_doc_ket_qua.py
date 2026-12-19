@@ -48,8 +48,9 @@ def _chia_het(x: float, b: int) -> bool:
     return abs(round(x / b) * b - x) < 1e-6
 
 
-def _khac_san(ma: str) -> bool:
-    return tra_san(ma) in ("HNX", "UPCOM")
+def _khac_san(ma: str, ngay: str) -> bool:
+    """Mã ở sàn khác HOSE Ở NGÀY TÍN HIỆU của lệnh (BƯỚC 326; dữ liệu ĐO 22 trước 28/12/2026 nên vẫn HNX)."""
+    return tra_san(ma, ngay) in ("HNX", "UPCOM")
 
 
 def dai_gia(gia: float) -> str:
@@ -59,22 +60,22 @@ def dai_gia(gia: float) -> str:
 def kiem(doi_chung: dict, sua: dict, che_do: str) -> dict:
     """Hàm THUẦN trên hai dict {(mã, ngày tín hiệu): dòng lệnh}."""
     def dem_luoi(so: dict) -> tuple[int, int]:
-        v = [float(r["entry_price"]) for (m, _), r in so.items()
-             if _khac_san(m) and r["entry_price"]]
+        v = [float(r["entry_price"]) for (m, n), r in so.items()
+             if _khac_san(m, n) and r["entry_price"]]
         return sum(_chia_het(x, 100) for x in v), len(v)
 
     p4 = {"sua": dem_luoi(sua), "doi_chung": dem_luoi(doi_chung)}
 
     p5_khac: list = []
     if che_do == "ma":
-        ma_hose = {k for k in set(doi_chung) | set(sua) if not _khac_san(k[0])}
+        ma_hose = {k for k in set(doi_chung) | set(sua) if not _khac_san(*k)}
         for k in sorted(ma_hose):
             a, b = doi_chung.get(k), sua.get(k)
             if a is None or b is None or g20._gia(a) != g20._gia(b) \
                     or a["status"] != b["status"]:
                 p5_khac.append(k)
 
-    chung = [k for k in sorted(set(doi_chung) & set(sua)) if _khac_san(k[0])
+    chung = [k for k in sorted(set(doi_chung) & set(sua)) if _khac_san(*k)
              and doi_chung[k]["entry_price"] and sua[k]["entry_price"]
              and str(doi_chung[k]["entry_date"])[:10] == str(sua[k]["entry_date"])[:10]]
     p6_thap = [k for k in chung
@@ -83,8 +84,8 @@ def kiem(doi_chung: dict, sua: dict, che_do: str) -> dict:
               dai_gia(float(doi_chung[k]["entry_price"]))) for k in chung]
     return {"p4": p4, "p5_khac": p5_khac, "p6_thap": p6_thap,
             "n_chung_HNX_UPCOM": len(chung), "chenh": chenh,
-            "n_HNX_UPCOM": {"doi_chung": sum(_khac_san(m) for m, _ in doi_chung),
-                            "sua": sum(_khac_san(m) for m, _ in sua)}}
+            "n_HNX_UPCOM": {"doi_chung": sum(_khac_san(m, n) for m, n in doi_chung),
+                            "sua": sum(_khac_san(m, n) for m, n in sua)}}
 
 
 def main(tham_so: list[str] | None = None) -> int:

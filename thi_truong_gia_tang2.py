@@ -391,7 +391,7 @@ def chay_that_va_phat_lai(tt: ThiTruongGia2, ma=None, so_phien: int | None = Non
 
     nguon = sd.NguonDoRong(sd.co_tu_gia(gia), vni=sd.NguonVni(vni))
     with cam_cache_toan_cuc():
-        tk = sd.phat_lai(cfg, qd, gia, nguon, san_cua=lambda _m: SAN_GIAO_DICH,
+        tk = sd.phat_lai(cfg, qd, gia, nguon, san_cua=lambda _m, _ngay: SAN_GIAO_DICH,
                          ngay_bat_dau=tt.ngay_quyet_dinh[0], ngay_ket_thuc=tt.ngay_quyet_dinh[n - 1])
     phat, dem = tk.lenh(), tk.dem
     tk.dong()

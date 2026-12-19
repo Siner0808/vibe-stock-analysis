@@ -46,11 +46,11 @@ from vong_doi_lenh import KICH_SAN, KICH_TRAN, khoa_bien  # noqa: E402
 
 
 def nap_khoa(cache: Path, ma: str) -> tuple[list[str], dict[str, str]]:
-    """(các NGÀY của mã theo thứ tự, {ngày: KICH_TRAN|KICH_SAN}). Thiếu tệp hoặc sàn
-    không có biên độ thì ([], {}): không phân được, không đoán."""
+    """(các NGÀY của mã theo thứ tự, {ngày: KICH_TRAN|KICH_SAN}). Thiếu tệp thì ([], {});
+    nến mà sàn Ở NGÀY ẤY không có biên độ thì không xét (không đoán). Biên độ tra theo
+    TỪNG NẾN (BƯỚC 326): nến HNX cũ giữ ±10% dù mã đã sang HOSE."""
     p = Path(cache) / f"{ma}.csv"
-    bien = EXCHANGE_LIMITS.get(str(san_cua(ma)).upper())
-    if not p.is_file() or bien is None:
+    if not p.is_file():
         return [], {}
     dong = []
     with open(p, encoding="utf-8") as f:
@@ -64,6 +64,10 @@ def nap_khoa(cache: Path, ma: str) -> tuple[list[str], dict[str, str]]:
     khoa: dict[str, str] = {}
     for i in range(1, len(dong)):
         ngay, cao, thap, _ = dong[i]
+        # Biên độ của sàn Ở NGÀY CỦA NẾN (BƯỚC 326): nến HNX cũ giữ ±10% dù mã đã sang HOSE.
+        bien = EXCHANGE_LIMITS.get(str(san_cua(ma, ngay)).upper())
+        if bien is None:
+            continue
         k = khoa_bien({"high": cao, "low": thap, "tham_chieu": dong[i - 1][3]}, bien)
         if k:
             khoa[ngay] = k

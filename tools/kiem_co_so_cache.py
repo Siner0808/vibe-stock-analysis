@@ -135,7 +135,7 @@ def quet(cache: dict[str, pd.DataFrame], moc: dict[str, str]):
     """
     buoc, chua = [], []
     for ma in sorted(cache):
-        san = tra_san(ma)
+        san = tra_san(ma, cache[ma]["time"].iloc[-1])      # sàn Ở NGÀY CUỐI của chuỗi (BƯỚC 326)
         if san is None:
             chua.append((ma, "mã NGOÀI bảng sàn `san_giao_dich.BANG_SAN` — "
                              "không lùi về HOSE"))
