@@ -88,6 +88,24 @@ def test_HOAN_TRA_nguyen_trang_sau_ca_bo(tmp_path):
 import pytest  # noqa: E402
 
 
+#: Test DUY NHẤT của file này cần gốc repo THẬT: nó kiểm chính phép đọc gốc thật.
+_DUNG_GOC_THAT = frozenset({"test_MUC_GOC_REPO_doc_duoc_va_KHONG_rong"})
+
+
+@pytest.fixture(autouse=True)
+def _goc_gia_mac_dinh(request, tmp_path, monkeypatch):
+    """MỌI test của file này chạy `dot_bien*` trên gốc GIẢ, trừ `_DUNG_GOC_THAT`.
+
+    Lỗi (BƯỚC 330, thấy ở PR #337): `dot_bien` canh `GOC` — gốc repo thật — xem có mục
+    MỚI không. Dưới `pytest -n auto` một worker khác tạo `.tam_test/` (nó chỉ mọc ở
+    worktree MỚI, mà `test_chan_bia_so_lieu.py::test_quet_repo_bat_duoc_mau_chan` tạo) đúng
+    lúc một lượt đục của test này đang chạy, và `RacSauDotBien` nổ oan; chạy lại thì xanh vì
+    `.tam_test/` đã có sẵn. Cùng cơ chế BƯỚC 211 đã xử cho hai test rác — nay áp cho cả file."""
+    if request.node.name in _DUNG_GOC_THAT:
+        return
+    _goc_gia(tmp_path, monkeypatch)
+
+
 def _goc_gia(tmp_path: Path, monkeypatch) -> Path:
     """`vat.GOC` trỏ sang một gốc GIẢ trong `tmp_path` cho riêng test này.
 
@@ -98,7 +116,7 @@ def _goc_gia(tmp_path: Path, monkeypatch) -> Path:
     đỏ 2/72 với `vibe-rac-thu-nghiem-2.tmp`. Cơ chế được thử y nguyên — `dot_bien`
     đọc `GOC` lúc chạy cho cả `cwd` lẫn `_muc_goc_repo()`."""
     goc = tmp_path / "goc_gia"
-    goc.mkdir()
+    goc.mkdir(exist_ok=True)        # fixture mặc định đã tạo; test rác gọi lại cho rõ nghĩa
     monkeypatch.setattr(vat, "GOC", goc)
     return goc
 
@@ -164,6 +182,31 @@ def test_LUOT_DUC_THU_SACH_thi_KHONG_no(tmp_path):
     muc_tieu, lenh = _bai_thu(tmp_path)
     da_giet = vat.dot_bien(muc_tieu, "GIA_TRI = 1", "GIA_TRI = 2", lenh)
     assert da_giet is True
+
+
+def test_MOI_test_dot_bien_chay_tren_GOC_GIA(tmp_path):
+    """Ca thật của B: trước khi có fixture mặc định, `vat.GOC` là gốc repo THẬT."""
+    assert vat.GOC != GOC, "test dot_bien chay tren goc repo THAT"
+    assert tmp_path in vat.GOC.parents, f"goc gia nam ngoai tmp_path: {vat.GOC}"
+
+
+def test_CHI_test_khong_goi_dot_bien_moi_duoc_dung_goc_THAT():
+    """Miễn trừ `_DUNG_GOC_THAT` không được che một test GỌI `dot_bien*` (AST, không `in`)."""
+    import ast
+
+    cay = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    goi = set()
+    for f in ast.walk(cay):
+        if isinstance(f, ast.FunctionDef) and f.name.startswith("test_"):
+            for n in ast.walk(f):
+                if (isinstance(n, ast.Attribute) and n.attr in ("dot_bien", "dot_bien_bo")
+                        and isinstance(n.value, ast.Name) and n.value.id == "vat"):
+                    goi.add(f.name)
+    assert goi, "AST khong thay test nao goi dot_bien — may do cam"
+    # Hai vế: miễn trừ không giao với test gọi; và test được miễn trừ có thật trong file.
+    assert not (goi & _DUNG_GOC_THAT), sorted(goi & _DUNG_GOC_THAT)
+    ten_test = {f.name for f in ast.walk(cay) if isinstance(f, ast.FunctionDef)}
+    assert _DUNG_GOC_THAT <= ten_test, sorted(_DUNG_GOC_THAT - ten_test)
 
 
 def test_MUC_GOC_REPO_doc_duoc_va_KHONG_rong():
