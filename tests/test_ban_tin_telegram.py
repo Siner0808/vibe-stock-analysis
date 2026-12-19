@@ -163,8 +163,18 @@ def test_chon_ngay_so_trong_tuong_lai_hay_rong_thi_khong_gui():
 
 
 def test_chon_ngay_ngoai_lich_van_gui_nhung_canh_bao():
-    q = tt.chon_ngay("2027-01-05", "2027-01-05")
-    assert q.ngay == "2027-01-05" and "ngoài" in q.canh_bao
+    # Ngày ngoài lịch DẪN RA từ `PHU_TOI` (BƯỚC 327: trước đó gõ 2027-01-05, nay nằm trong lịch)
+    import datetime as dt
+    import lich_giao_dich
+    sau = dt.date.fromisoformat(lich_giao_dich.PHU_TOI) + dt.timedelta(days=1)
+    while sau.weekday() >= 5:
+        sau += dt.timedelta(days=1)
+    sau = sau.isoformat()
+    q = tt.chon_ngay(sau, sau)
+    assert q.ngay == sau and "ngoài" in q.canh_bao
+    assert lich_giao_dich.PHU_TOI in q.canh_bao
+    # Trong lịch (2027) thì KHÔNG còn cảnh báo
+    assert tt.chon_ngay("2027-01-05", "2027-01-05").canh_bao in (None, "")
 
 
 def test_khoa_da_gui_theo_ngay_va_chi_nhan_ngay_hop_le():

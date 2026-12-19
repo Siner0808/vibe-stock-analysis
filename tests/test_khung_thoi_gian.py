@@ -201,12 +201,33 @@ def test_NAM_LICH_KHONG_PHU_thi_ky_cuoi_la_CHUA_KIEM_DUOC_va_bi_bo():
 
 
 def test_KY_CUOI_vuot_bien_lich_PHU_TOI_la_chua_kiem_duoc__ky_gon_trong_lich_thi_giu():
-    d = _khung(_ngay("2026-12-01", "2026-12-31"))
-    assert lich_giao_dich.PHU_TOI == "2026-12-31"
+    # BƯỚC 327: biên dời từ 31/12/2026 sang 31/12/2027. Mọi ngày dưới đây DẪN RA từ
+    # `PHU_TOI`; lần dời kế tiếp test này tự đi theo mà vẫn phải chứng minh biên.
+    het = lich_giao_dich.PHU_TOI
+    assert het == "2027-12-31"
+    dau_thang = het[:8] + "01"
+    d = _khung(_ngay(dau_thang, het))
+    # `XA` (06/2027) đứng TRƯỚC dữ liệu này nên nến cuối sẽ bị coi là chưa đóng: dùng một
+    # "bây giờ" dẫn từ biên, sau mọi nến (20:00 mười ngày sau `PHU_TOI`).
+    xa = datetime.fromisoformat(het).replace(hour=20) + timedelta(days=10)
     # Tháng 12 kết thúc đúng 31/12 — nằm trong lịch, phiên cuối là 31/12 → đóng.
+    assert kt.gop_nen(d, "M", xa).time.max() == het
+    # Tuần 27/12–02/01/2028 vượt biên lịch (02/01/2028 là Chủ nhật, 31/12 là thứ Sáu
+    # nhưng lịch KHÔNG phủ ngày 01–02/01/2028): không chứng minh được → bỏ.
+    thu_hai = pd.Timestamp(het) - pd.Timedelta(days=pd.Timestamp(het).weekday())
+    chu_nhat = (thu_hai + pd.Timedelta(days=6)).strftime("%Y-%m-%d")
+    assert lich_giao_dich.co_phien(chu_nhat) is None, "cuối tuần phải nằm NGOÀI bảng"
+    mong = max(t for t in d.time if pd.Timestamp(t) < thu_hai)
+    assert kt.gop_nen(d, "W", xa).time.max() == mong == "2027-12-24"
+
+
+def test_TUAN_cuoi_nam_2026_NAY_dong_duoc_nho_lich_2027_phu_ngay_nghi_Tet_Duong_lich():
+    """Trước BƯỚC 327 tuần 28/12/2026–03/01/2027 vượt biên lịch nên nến tuần cuối
+    bị giấu (nến cuối là 25/12). Nay lịch phủ cả 01/01/2027 (nghỉ) và 02–03/01
+    (cuối tuần): sau phiên 31/12 không còn phiên nào trong tuần → tuần ĐÓNG."""
+    d = _khung(_ngay("2026-12-01", "2026-12-31"))
+    assert kt.gop_nen(d, "W", XA).time.max() == "2026-12-31"
     assert kt.gop_nen(d, "M", XA).time.max() == "2026-12-31"
-    # Tuần 28/12–03/01/2027 vượt biên lịch: không chứng minh được → bỏ.
-    assert kt.gop_nen(d, "W", XA).time.max() == "2026-12-25"
 
 
 def test_CUA_SO_cat_ngang_ky_dau_thi_BO_nen_dau():

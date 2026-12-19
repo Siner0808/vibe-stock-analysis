@@ -85,7 +85,8 @@ def test_LO_TRINH_chep_dung_bon_cau_tra_loi_cua_nguoi_dung():
 
 
 def test_LO_TRINH_goi_dung_ten_uoc_luong_cua_ngay_phan_quyet():
-    """Ngày phán quyết là ƯỚC LƯỢNG (lịch nghỉ 2027 chưa công bố) và phải nói cách
+    """Ngày phán quyết là ƯỚC LƯỢNG (lịch nghỉ 2027 do Sở công bố nhưng chưa có nến đối chiếu, và Sở có thể
+    thêm ngày nghỉ — BƯỚC 327; trước đó chưa công bố) và phải nói cách
     tính lại bằng `lich_giao_dich`. Không được ghim nó như một ngày chắc chắn."""
     van = _lo_trinh()
     i = van.index("### Đích 2")

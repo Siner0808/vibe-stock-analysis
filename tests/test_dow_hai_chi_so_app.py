@@ -14,7 +14,7 @@ Hàm của khối được CHẠY THẬT bằng cách trích từ `app.py` bằn
 công thức sang test, không nhập `app.py` (nó là kịch bản Streamlit). Mạng được thay ở ĐÚNG chỗ app đi qua
 (`nguon_gia_cong_khai._http_json`, vì app truyền `http=None`), nên 8a chạy qua đường rơi nguồn thật của `chuoi_chi_so`.
 
-`CHUA_BIET` (lịch giao dịch chỉ phủ 2026; từ 01/01/2027 nó không phủ ngày): người dùng 02/12/2026 chọn *"Vẫn hiện, kèm dòng
+`CHUA_BIET` (lịch giao dịch chỉ phủ tới `PHU_TOI` = 31/12/2027 từ BƯỚC 327, trước đó 2026; từ ngày sau biên nó không phủ ngày): người dùng 02/12/2026 chọn *"Vẫn hiện, kèm dòng
 cảnh báo (Recommended)"*, tức ô vẫn hiện nhãn và thêm một dòng nhỏ; gác ở `test_lich_chua_phu_ngay_*`.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ import json
 import pathlib
 import re
 import sys
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import pandas as pd
 import pytest
@@ -45,6 +45,15 @@ KET_QUA = GOC / "docs" / "do39-ket-qua.json"
 STATE = GOC / "docs" / "STATE.md"
 
 SAU_DONG_CUA = datetime(2026, 12, 2, 16, 0)      # thứ Tư; lịch giao dịch phủ 2026
+
+
+def _ngay_lam_viec_sau_bang() -> str:
+    """Ngày làm việc đầu tiên SAU `PHU_TOI`, dẫn ra từ lịch (BƯỚC 327: bảng dời từ 2026-12-31
+    sang 2027-12-31, ca "lịch chưa phủ ngày" dời theo; không gõ ngày)."""
+    n = date.fromisoformat(LG.PHU_TOI) + timedelta(days=1)
+    while n.weekday() >= 5:
+        n += timedelta(days=1)
+    return n.isoformat()
 TRONG_PHIEN = datetime(2026, 12, 2, 10, 0)
 CAM_LOI = ("dự báo", "tín hiệu mua", "tín hiệu bán", "khuyến nghị", "đáng mua", "xác nhận xu hướng chính")
 CAM_TU_SE = re.compile(r"(?<!\w)sẽ(?!\w)")
@@ -486,9 +495,11 @@ CANH_BAO_LICH = "chưa đối chiếu được độ tươi: lịch giao dịch 
 
 
 def test_lich_chua_phu_ngay_van_hien_nhan_va_them_mot_dong_canh_bao(monkeypatch):
-    sau_2026 = datetime(2027, 1, 5, 16, 0)
-    assert LG.chan_doan("2027-01-04", "2027-01-05")[0] == LG.CHUA_BIET, "ca dựng phải nằm NGOÀI phạm vi lịch"
-    a, b = _df("2027-01-05", 0, 0.5), _df("2027-01-05", 3, 0.7, 1.1)
+    ngay = _ngay_lam_viec_sau_bang()
+    sau_2026 = datetime.fromisoformat(ngay).replace(hour=16)      # tên cũ giữ: "sau lịch", nay là sau 2027
+    assert LG.chan_doan(ngay, ngay)[0] == LG.CHUA_BIET, "ca dựng phải nằm NGOÀI phạm vi lịch"
+    assert LG.chan_doan("2027-01-05", "2027-01-05")[0] == LG.OK, "01/2027 nay nằm TRONG lịch (BƯỚC 327)"
+    a, b = _df(ngay, 0, 0.5), _df(ngay, 3, 0.7, 1.1)
     _gia_lay(monkeypatch, a, b)
     kq = _tinh(sau_2026)
     ngay_idx = [x.strftime("%Y-%m-%d") for x in a["time"]]
@@ -646,8 +657,9 @@ def test_chuoi_sinh_ra_o_moi_nhanh_khong_hua_du_bao(monkeypatch):
     _gia_lay(monkeypatch, None, b)
     kq = ns["_d2_tinh"]()
     chuoi += [kq["tieu_de"], kq["mo_ta"]]
-    ns_2027 = _nap_khoi(datetime(2027, 1, 5, 16, 0))
-    _gia_lay(monkeypatch, _df("2027-01-05", 0, 0.5), _df("2027-01-05", 3, 0.7, 1.1))
+    ngay_sau = _ngay_lam_viec_sau_bang()
+    ns_2027 = _nap_khoi(datetime.fromisoformat(ngay_sau).replace(hour=16))
+    _gia_lay(monkeypatch, _df(ngay_sau, 0, 0.5), _df(ngay_sau, 3, 0.7, 1.1))
     kq = ns_2027["_d2_tinh"]()
     chuoi += [kq["tieu_de"], kq["mo_ta"], *kq["phu"], *kq["dong"], *kq["lat"]]
     assert len(chuoi) > 30

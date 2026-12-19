@@ -64,6 +64,24 @@ Báo chí chưa thấy thông báo nghỉ toàn thị trường nào khác tới
 (đợt chuyển cổ phiếu HNX sang HOSE tạm ngừng 24–25/12 là chuyện TỪNG MÃ,
 không phải ngày nghỉ của thị trường, nên không vào bảng này).
 
+NĂM 2027 — LỊCH CÔNG BỐ, CHƯA CÓ NẾN ĐỐI CHIẾU (19/12/2026, BƯỚC 327)
+──────────────────────────────────────────────────────────────────────
+Từ BƯỚC 327 bảng phủ tới 31/12/2027. Phần 2027 là LỊCH CÔNG BỐ của HOSE
+(thông báo đăng 11/12/2026 16:39:48, trang https://www.hsx.vn/vi/lich-giao-dich),
+13 ngày trong tuần, và NÓ CHƯA ĐƯỢC NẾN NÀO KIỂM: chưa có phiên 2027 nào để
+đối chiếu — cùng sự thật thà với đoạn "từ 25/11 tới hết năm" ở trên.
+Hai điều chưa biết, nói thẳng:
+
+- Mới đọc thông báo của HOSE. Chưa đọc thông báo gốc của HNX và VSDC (một
+  lượt tìm báo chí công khai ngày 19/12/2026 không thấy văn bản nào của HNX
+  cho năm 2027, và không thấy ngày nào MÂU THUẪN với thông báo của HOSE).
+- Sở có thể thêm một ngày nghỉ sau khi bảng được viết, đúng như 24/11/2026
+  (thông báo bổ sung ngày 10–11/11 của HNX và HOSE). Khi đó `chan_doan` có thể trả NGUON_DUNG oan; thông điệp của nó đã gọi tên
+  cách giải thích ấy.
+
+Thông báo cũng KHÔNG nói về ngày làm bù rơi vào thứ Bảy năm 2027. `PHIEN_CUOI_TUAN`
+để rỗng nghĩa là "chưa ai công bố", không phải "đã xác nhận không có".
+
 NGÀY LÀM BÙ KHÔNG GIAO DỊCH
 ───────────────────────────
 Năm 2026 có hai ngày làm bù rơi vào thứ Bảy: 10/01 (bù cho 02/01) và 22/08
@@ -94,18 +112,35 @@ NGAY_NGHI: frozenset[str] = frozenset({
     # sung lịch nghỉ 2026 của 2294/TB-SGDHCM), HNX thông báo 10/11/2026;
     # căn cứ Nghị quyết 28/2026/QH16. Không có nến VN-INDEX ngày này.
     "2026-11-24",
+    # ── NĂM 2027: LỊCH CÔNG BỐ, CHƯA CÓ NẾN ĐỐI CHIẾU (BƯỚC 327) ──────────
+    # Nguồn chung: HOSE, đăng 11/12/2026 16:39:48, "Thông báo về việc công bố
+    # lịch nghỉ giao dịch trong năm 2027" (https://www.hsx.vn/vi/lich-giao-dich,
+    # tệp đính kèm `20261211 - HOSE - Thong bao thi truong ve lich nghi giao
+    # dich nam 2027.pdf`), đọc 19/12/2026. 13 ngày TRONG TUẦN.
+    "2027-01-01",                                             # Tết Dương lịch, thứ Sáu
+    "2027-02-04", "2027-02-05", "2027-02-08",                 # Tết Âm lịch: thông báo
+    "2027-02-09", "2027-02-10",                               # ghi "05 ngày", thứ Năm 04/02 → thứ Tư 10/02
+    "2027-04-16",                                             # Giỗ Tổ Hùng Vương, thứ Sáu
+    "2027-04-30", "2027-05-03",                               # Chiến thắng · Quốc tế Lao động (03/05 nghỉ bù)
+    "2027-07-27",                                             # Ngày Tổ quốc tri ân, Thương binh liệt sĩ, thứ Ba
+    "2027-09-02", "2027-09-03",                               # Quốc khánh, thứ Năm · thứ Sáu
+    "2027-11-24",                                             # Ngày Văn hóa Việt Nam, thứ Tư
 })
 
-#: Ngoại lệ NGƯỢC: thứ Bảy/Chủ nhật mà Sở VẪN mở cửa. Năm 2026 không có.
-#: Để rỗng chứ không bỏ hẳn: ngày nào có thì chỗ khai đã sẵn, khỏi phải
+#: Ngoại lệ NGƯỢC: thứ Bảy/Chủ nhật mà Sở VẪN mở cửa. Để rỗng nghĩa là
+#: "KHÔNG CÓ AI CÔNG BỐ", KHÔNG phải "đã xác nhận không có": thông báo HOSE
+#: ngày 11/12/2026 cho năm 2027 không nói gì về ngày làm bù rơi vào thứ Bảy
+#: (năm 2026 thì có, và chuỗi giá xác nhận cả hai đều không giao dịch). Để
+#: rỗng chứ không bỏ hẳn: ngày nào có thì chỗ khai đã sẵn, khỏi phải
 #: sửa cấu trúc lúc đang vội.
 PHIEN_CUOI_TUAN: frozenset[str] = frozenset()
 
 #: BẢNG CHỈ PHỦ TỪNG NÀY. Ngoài khoảng này mọi câu trả lời là "chưa biết",
 #: KHÔNG phải "ổn". Lịch năm sau chỉ có khi Sở công bố, thường cuối năm
 #: trước — nên bảng hết hạn là chuyện bình thường và phải nói ra được.
+#: Từ BƯỚC 327 bảng phủ tới hết 2027, nhưng phần 2027 chưa có nến đối chiếu.
 PHU_TU = "2026-01-01"
-PHU_TOI = "2026-12-31"
+PHU_TOI = "2027-12-31"
 
 #: Trễ bao nhiêu PHIÊN thì kêu. Vì sao 2 chứ không phải 1: trong một phiên
 #: đang diễn ra, nến ngày hôm đó chưa đóng, nên trễ 1 phiên là trạng thái
