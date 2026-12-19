@@ -27,6 +27,7 @@ trong khi dữ liệu chỉ cũ MỘT phiên. Tết cho 8–9. Xem mục cuối 
 """
 import contextlib
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 GOC = Path(__file__).resolve().parent.parent
@@ -34,6 +35,7 @@ sys.path.insert(0, str(GOC))
 
 import numpy as np
 import pandas as pd
+import pytest
 
 # Nạp một BẢN SAO RIÊNG của market_filter thay vì dùng module dùng chung.
 #
@@ -360,11 +362,58 @@ def test_lich_QUAN_SAT_thang_lich_CONG_BO_khi_hai_ben_lech():
 
 
 def test_NGOAI_pham_vi_bang_thi_lui_ve_ngay_lam_viec():
-    """Bảng phủ một năm. Hết phạm vi phải LỘ RA, không được đoán tiếp."""
-    assert mf._nguon_dem("2027-03-01", "2027-03-10") == mf.NGUON_LAM_VIEC
-    assert mf._tre_phien("2027-03-01", "2027-03-10") == 7
+    """Bảng phủ tới `PHU_TOI`. Hết phạm vi phải LỘ RA, không được đoán tiếp.
+
+    BƯỚC 327: bảng dời từ 31/12/2026 sang 31/12/2027 nên ngày "ngoài bảng" DẪN RA từ
+    `PHU_TOI` (trước đó gõ 2027-03-01, nay nằm TRONG bảng)."""
+    import lich_giao_dich as lg
+    dau = date.fromisoformat(lg.PHU_TOI) + timedelta(days=1)
+    while dau.weekday() >= 5:
+        dau += timedelta(days=1)
+    moc = dau + timedelta(days=9)
+    assert not lg.trong_pham_vi(dau.isoformat())
+    assert mf._nguon_dem(dau.isoformat(), moc.isoformat()) == mf.NGUON_LAM_VIEC
+    assert mf._tre_phien(dau.isoformat(), moc.isoformat()) == len(
+        pd.bdate_range(dau + timedelta(days=1), moc))
     assert mf._nguon_dem("2025-12-20", "2026-01-05") == mf.NGUON_LAM_VIEC
     print("PASS  ngoài phạm vi bảng -> lùi về ngày làm việc, có tên nguồn")
+
+
+def test_2027_sau_Tet_cong_bo_dem_MOT_phien_chu_khong_sau_va_cong_KHONG_dung_oan():
+    """BƯỚC 327 — ĐƯỜNG LỆNH: bảng lịch nằm trên đường chặn lượt quét.
+
+    `is_vni_bullish` đo độ cũ bằng `_tre_phien` rồi NỔ `CacheQuaHanError` khi vượt
+    `TRE_TOI_DA_PHIEN` (ô C1: dừng lượt quét). Trước BƯỚC 327 ngày 2027 nằm ngoài bảng nên
+    đếm bằng ngày làm việc: nến cuối 03/02/2027, ngày tín hiệu 11/02/2027 (sau Tết Âm lịch
+    04–10/02) ra trễ 6 phiên và CỔNG DỪNG OAN. Nay bảng công bố biết kỳ Tết: trễ 1 phiên."""
+    with _ghim(_cache_gia("2027-02-03")):
+        assert mf._nguon_dem("2027-02-03", "2027-02-11") == mf.NGUON_CONG_BO
+        assert mf._tre_phien("2027-02-03", "2027-02-11") == 1
+        assert mf.is_vni_bullish("2027-02-11") is True             # không nổ
+        st = mf.status(hom_nay="2027-02-11")
+        assert st["tuoi_phien"] == 1 and st["active"] is True, st
+    # Đối chứng: đếm ngày làm việc (đường lùi cũ) sẽ vượt ngưỡng — đó là báo động oan đã bỏ.
+    assert len(pd.bdate_range("2027-02-04", "2027-02-11")) == 6 > mf.TRE_TOI_DA_PHIEN
+
+
+def test_2027_nguon_CHET_that_van_NO_cong_C1_khong_bi_yeu_di():
+    """Chiều ngược của ca trên: bảng 2027 chỉ làm con số NHỎ ĐI vì ngày nghỉ, không làm mù ô C1.
+    Dữ liệu thật sự trễ BA phiên giao dịch (không tính ngày nghỉ) trong 2027 vẫn phải NỔ."""
+    # nến cuối 03/06/2027 (thứ Năm), ngày tín hiệu 09/06/2027 (thứ Ba): 04, 07, 08, 09/06 = 4 phiên
+    with _ghim(_cache_gia("2027-06-03")):
+        assert mf._tre_phien("2027-06-03", "2027-06-09") == 4 > mf.TRE_TOI_DA_PHIEN
+        with pytest.raises(mf.CacheQuaHanError) as e:
+            mf.is_vni_bullish("2027-06-09")
+        assert "2027-06-03" in str(e.value)
+    # đúng ngưỡng thì còn chạy: 03/06 -> 08/06 = 04, 07, 08 (3 phiên)
+    with _ghim(_cache_gia("2027-06-03")):
+        assert mf._tre_phien("2027-06-03", "2027-06-08") == 3 <= mf.TRE_TOI_DA_PHIEN
+        assert mf.is_vni_bullish("2027-06-08") is True
+    # Cache chết vắt qua Tết 2027: nến 03/02, tín hiệu 22/02 — 10 phiên thật, phải nổ
+    with _ghim(_cache_gia("2027-02-03")):
+        assert mf._tre_phien("2027-02-03", "2027-02-22") == 8
+        with pytest.raises(mf.CacheQuaHanError):
+            mf.is_vni_bullish("2027-02-22")
 
 
 def test_KHONG_CO_GI_de_dem_thi_phai_khai_dung_the():
@@ -445,7 +494,11 @@ def test_status_NOI_RA_khi_dang_uoc_tinh():
         assert st2["tuoi_phien"] == 1 and st2["active"] is True, st2
 
         # Ngoài phạm vi bảng thì mới là ước tính thật.
-        st3 = mf.status(hom_nay="2027-01-05")
+        # BƯỚC 327: "ngoài bảng" dẫn ra từ `PHU_TOI` (trước đó gõ 2027-01-05, nay nằm trong bảng)
+        import lich_giao_dich as lg
+        ngoai = (date.fromisoformat(lg.PHU_TOI) + timedelta(days=5)).isoformat()
+        assert not lg.trong_pham_vi(ngoai)
+        st3 = mf.status(hom_nay=ngoai)
         assert st3["nguon_dem"] == mf.NGUON_LAM_VIEC, st3
         assert st3["uoc_tinh"] is True, st3
     print("PASS  status() phát ra ba nấc nguồn đếm, không gộp làm hai")
