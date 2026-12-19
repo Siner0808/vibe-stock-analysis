@@ -189,8 +189,6 @@ def test_moi_noi_goi_san_cua_tra_san_o_ma_san_xuat_deu_truyen_ngay_cua_du_kien()
         if p.name == "san_giao_dich.py":
             continue
         nguon = p.read_text(encoding="utf-8")
-        if "san_cua" not in nguon and "tra_san" not in nguon:
-            continue
         so_goi += sum(1 for n in ast.walk(ast.parse(nguon))
                       if isinstance(n, ast.Call) and _ten_goi(n) in TEN_HAM_TRA)
         loi += soat_loi_goi(nguon, p.relative_to(GOC).as_posix())
@@ -541,14 +539,23 @@ def test_lenh_ban_theo_tin_hieu_CLOSING_o_phien_kich_san_chi_bi_khoa_khi_ngay_cu
 @pytest.mark.parametrize("den, mong", [(NGAY_CHOT_HNX, "HNX"), (NGAY_CHUYEN, "HOSE")])
 def test_cac_duong_tai_gia_truyen_san_theo_NGAY_CUOI_cua_cua_so(monkeypatch, den, mong):
     """`collect(exchange=)` của bốn nơi tải giá ngoài vòng quét: sàn tra ở ngày cuối cửa sổ tải."""
-    import data_collectors
-    import keo_bang_gia
     import importlib.util
+
+    import data_collectors
     import nen_su_kien_quyen
-    # `hau_kiem_loi` có hai bản trùng tên (gốc và `tools/`): nạp đúng bản dụng cụ theo ĐƯỜNG DẪN.
-    dac = importlib.util.spec_from_file_location("hau_kiem_loi_dung_cu", GOC / "tools" / "hau_kiem_loi.py")
-    hau_kiem_loi = importlib.util.module_from_spec(dac)
-    dac.loader.exec_module(hau_kiem_loi)
+
+    def nap(duong, ten):
+        # `keo_bang_gia` · `hau_kiem_loi` · `cham_xac_nhan` có HAI bản trùng tên (gốc repo và `tools/`), và thứ tự
+        # `sys.path` do file test khác quyết định: nạp đúng bản theo ĐƯỜNG DẪN, và đặt gốc repo lên đầu để
+        # `import cham_xac_nhan` bên trong nó cũng trúng bản gốc (hoàn tra bằng `monkeypatch`).
+        monkeypatch.syspath_prepend(str(GOC))
+        monkeypatch.delitem(sys.modules, "cham_xac_nhan", raising=False)
+        dac = importlib.util.spec_from_file_location(ten, GOC / duong)
+        mo = importlib.util.module_from_spec(dac)
+        dac.loader.exec_module(mo)
+        return mo
+    keo_bang_gia = nap("keo_bang_gia.py", "keo_bang_gia_goc")
+    hau_kiem_loi = nap("tools/hau_kiem_loi.py", "hau_kiem_loi_dung_cu")
     hoi = []
 
     def collect(self, ma, tu, den_, exchange="HOSE", **k):
