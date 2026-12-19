@@ -213,13 +213,20 @@ def timeout_cua_job(yml: str, job: str) -> int:
     raise AssertionError(f"khong thay timeout-minutes cua job {job}")
 
 
-def test_TRAN_job_kiem_dinh_khong_duoc_ha_duoi_45_phut():
-    """Canh CON SỐ trong `kiem-dinh.yml`: 30 (trần cũ) và 44 đều phải đỏ."""
-    tm = timeout_cua_job(CI_YML.read_text(encoding="utf-8"), "kiem-dinh")
-    assert tm >= TRAN_KIEM_DINH_TOI_THIEU, (
-        f"job kiem-dinh co timeout-minutes {tm} < {TRAN_KIEM_DINH_TOI_THIEU}: "
-        f"PR #336 bi huy o tran 30 phut ngay 21/11/2026 (BUOC 291). "
-        f"Ha tran thi sua ca hang so nay va STATE trong CUNG mot PR.")
+# BƯỚC 331: job `kiem-dinh` nay chỉ là job TỔNG HỢP (5 phút); hai job DÀI chạy cùng lúc.
+# Trần 45 phút phải nằm ở TỪNG job dài, nên gác đọc từng job một.
+JOB_DAI = ("bo-test", "cong-con-lai")
+
+
+def test_TRAN_moi_job_dai_khong_duoc_ha_duoi_45_phut():
+    """Canh CON SỐ trong `kiem-dinh.yml`: 30 (trần cũ) và 44 đều phải đỏ — ở TỪNG job dài."""
+    yml = CI_YML.read_text(encoding="utf-8")
+    for job in JOB_DAI:
+        tm = timeout_cua_job(yml, job)
+        assert tm >= TRAN_KIEM_DINH_TOI_THIEU, (
+            f"job {job} co timeout-minutes {tm} < {TRAN_KIEM_DINH_TOI_THIEU}: "
+            f"PR #336 bi huy o tran 30 phut ngay 21/11/2026 (BUOC 291). "
+            f"Ha tran thi sua ca hang so nay va STATE trong CUNG mot PR.")
 
 
 def test_timeout_cua_job_la_ham_THUAN_va_bo_qua_chu_thich_va_job_khac():
