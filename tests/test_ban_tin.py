@@ -20,7 +20,8 @@ Các gác ở đây:
 Mọi test offline, dữ liệu giả. Không cần vnstock.
 
 Ngày dùng trong sổ giả (2026): thứ Tư 07/10 · thứ Năm 08/10 · thứ Sáu 09/10 là
-phiên; thứ Bảy 10/10 và Quốc khánh 01/09 là ngày nghỉ; 05/01/2027 ngoài lịch.
+phiên; thứ Bảy 10/10 và Quốc khánh 01/09 là ngày nghỉ; ngày "ngoài lịch" dẫn ra từ
+`lich_giao_dich.PHU_TOI` (BƯỚC 327; trước đó gõ 05/01/2027).
 """
 from __future__ import annotations
 
@@ -366,10 +367,18 @@ def test_ngay_khong_phien_khong_ke_nhu_ngay_co_phien():
 
 
 def test_ngay_ngoai_lich_noi_chua_kiem_duoc_nhung_van_ke_neu_co_nen():
-    vni = _vni(("2027-01-04", 1800, 1700), ("2027-01-05", 1818, 1700))
-    t = _lap(ngay="2027-01-05", vni=vni).thi_truong
+    # "Ngoài lịch" DẪN RA từ `PHU_TOI` (BƯỚC 327: lịch dời sang 2027-12-31; trước đó gõ 05/01/2027)
+    import datetime as dt
+    import lich_giao_dich
+    sau = dt.date.fromisoformat(lich_giao_dich.PHU_TOI) + dt.timedelta(days=1)
+    while sau.weekday() >= 5:
+        sau += dt.timedelta(days=1)
+    sau_1 = (sau + dt.timedelta(days=1)).isoformat()
+    vni = _vni((sau.isoformat(), 1800, 1700), (sau_1, 1818, 1700))
+    t = _lap(ngay=sau_1, vni=vni).thi_truong
     assert t.phien is None
-    assert "Chưa kiểm được 2027-01-05 có phiên hay không" in t.ghi_chu[0]
+    assert f"Chưa kiểm được {sau_1} có phiên hay không" in t.ghi_chu[0]
+    assert lich_giao_dich.PHU_TOI in t.ghi_chu[0]
     assert t.dong_cua == 1818.0 and t.pct_doi == pytest.approx(1.0)
 
 

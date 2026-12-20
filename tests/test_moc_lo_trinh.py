@@ -85,7 +85,8 @@ def test_LO_TRINH_chep_dung_bon_cau_tra_loi_cua_nguoi_dung():
 
 
 def test_LO_TRINH_goi_dung_ten_uoc_luong_cua_ngay_phan_quyet():
-    """Ngày phán quyết là ƯỚC LƯỢNG (lịch nghỉ 2027 chưa công bố) và phải nói cách
+    """Ngày phán quyết là ƯỚC LƯỢNG (lịch nghỉ 2027 do Sở công bố nhưng chưa có nến đối chiếu, và Sở có thể
+    thêm ngày nghỉ — BƯỚC 327; trước đó chưa công bố) và phải nói cách
     tính lại bằng `lich_giao_dich`. Không được ghim nó như một ngày chắc chắn."""
     van = _lo_trinh()
     i = van.index("### Đích 2")
@@ -105,6 +106,35 @@ def test_CON_SO_65_va_274_trong_LO_TRINH_khop_lenh_tai_lap_NGAY_BI_KHOA():
     assert ra == (64, 274), ra
     assert "In **64 274**" in van, "LO-TRINH.md khong con khop ket qua lenh"
     assert f"{ra[1]} − {ra[0]} = **210" in van
+
+
+def test_NGAY_phan_quyet_08_11_2027_trong_LO_TRINH_khop_lenh_tai_lap_va_goi_ten_uoc_luong():
+    """BƯỚC 327, Quy tắc 2: chạy ĐÚNG lệnh văn bản ghi và so ngày nó in ra. Lịch 2027 đã công bố
+    (HOSE, 11/12/2026) nên số này tái lập được; `MOC_DOC`/`NHIP`/bảng ngày nghỉ đổi thì tài liệu phải đổi theo.
+    Bốn điều kiểm: ngày in ra, ngày viết dạng dd/mm/yyyy, câu cũ GIỮ NGUYÊN và bị đánh dấu HẾT ĐÚNG,
+    và câu *vẫn là ƯỚC LƯỢNG* còn đó (một Sở có thể thêm ngày nghỉ)."""
+    import datetime
+    import cham_bong as cb
+    import lich_giao_dich as lich
+    van = _lo_trinh()
+    n = cb.MOC_DOC + cb.NHIP + 1 - len(lich.cac_phien("2026-10-01", "2026-12-31"))
+    ngay = lich.cac_phien("2026-12-31", "2027-12-31")[n - 1]
+    # đối chứng ĐỘC LẬP: đếm từng ngày bằng `co_phien`, không qua `cac_phien`
+    d, dem = datetime.date(2027, 1, 1), 0
+    while True:
+        dem += bool(lich.co_phien(d.isoformat()))
+        if dem == n:
+            break
+        d += datetime.timedelta(days=1)
+    assert d.isoformat() == ngay, (d, ngay)
+    assert f"In `{ngay}`" in van, "LO-TRINH.md khong con khop ngay lenh in ra"
+    dd = datetime.date.fromisoformat(ngay).strftime("%d/%m/%Y")
+    assert van.count(f"**{dd}**") >= 2, "ngày mới phải có ở cả hai chỗ (đầu mục Đích 2 và đoạn cập nhật)"
+    assert f"thứ Hai **{dd}**" in van
+    # câu cũ giữ nguyên làm lịch sử, nhưng đã được đánh dấu
+    assert "cách đếm của mã cho **05/11/2027**" in van
+    assert van.count("HẾT ĐÚNG 19/12/2026 (BƯỚC 327)") >= 2, "cả hai chỗ chứa số cũ phải được đánh dấu"
+    assert "**Vẫn là ƯỚC LƯỢNG:**" in van
 
 
 # ── phép phán `loi_moc` ──────────────────────────────────────────────────────

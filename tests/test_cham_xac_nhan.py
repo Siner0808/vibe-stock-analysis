@@ -222,10 +222,24 @@ def test_LICH_bang_thieu_phien_hoac_co_ngay_nghi_so_voi_lich_cong_bo_BI_TU_CHOI(
 
 
 def test_LICH_ngoai_pham_vi_lich_cong_bo_la_CHUA_KIEM_DUOC_chu_khong_phai_sach():
-    gia = pd.DataFrame({"A": [1.0, 1.0]}, index=["2027-03-01", "2027-03-02"])
+    # BƯỚC 327: lịch phủ tới 2027-12-31, nên "ngoài lịch" DẪN RA từ `PHU_TOI` (trước đó
+    # gõ 2027-03-01, nay nằm TRONG lịch và `kiem_duoc` là 2, không phải 0).
+    het = datetime.date.fromisoformat(lich.PHU_TOI)
+    sau = het + datetime.timedelta(days=1)
+    while sau.weekday() >= 5:
+        sau += datetime.timedelta(days=1)
+    gia = pd.DataFrame({"A": [1.0, 1.0]}, index=[sau.isoformat(),
+                                                  (sau + datetime.timedelta(days=1)).isoformat()])
     r = cx.kiem_lich(gia)
     assert r == {"kiem_duoc": 0, "ngoai_lich": 2}
-    assert cx.kiem_lich(dung(W=70, M=5)[1]["gia"])["ngoai_lich"] > 0     # bảng vắt sang 2027
+    # bảng VẮT QUA biên: hai ngày cuối của lịch kiểm được, phần còn lại chưa kiểm được
+    vat = pd.DataFrame({"A": [1.0] * 4},
+                       index=[(het - datetime.timedelta(days=1)).isoformat(), het.isoformat(),
+                              sau.isoformat(), (sau + datetime.timedelta(days=1)).isoformat()])
+    r = cx.kiem_lich(vat)
+    tong = (sau + datetime.timedelta(days=1) - (het - datetime.timedelta(days=1))).days + 1
+    assert r == {"kiem_duoc": 2, "ngoai_lich": tong - 2}, r
+    assert r["ngoai_lich"] > 0
 
 
 # ── 2. phủ giá cho nhãn ──────────────────────────────────────────────────

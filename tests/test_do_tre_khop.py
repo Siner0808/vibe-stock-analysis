@@ -68,11 +68,15 @@ def test_nam_trang_thai(ten, tin, khop, cho_doi, so_cho_doi):
 def test_NGOAI_LICH_khong_duoc_gop_vao_DUNG_HAN():
     """Lịch hết hạn mà báo "đúng hạn" thì tệ hơn không có dụng cụ.
 
-    `lich_giao_dich` chỉ phủ 2026. Sang 2027 mà chưa ai cập nhật bảng thì
-    MỌI lệnh rơi vào nhánh này — nếu nó trả `DUNG_HAN` thì cả năm sau im
-    lặng, và im lặng ấy trông y hệt "mọi thứ đều ổn".
+    `lich_giao_dich` chỉ phủ tới `PHU_TOI` (31/12/2027 từ BƯỚC 327; trước đó
+    2026). Sang năm kế mà chưa ai cập nhật bảng thì MỌI lệnh rơi vào nhánh
+    này — nếu nó trả `DUNG_HAN` thì cả năm sau im lặng, và im lặng ấy trông y
+    hệt "mọi thứ đều ổn". Ngày thử DẪN RA từ `PHU_TOI`, không gõ.
     """
-    tt, n = dtk.trang_thai_khop("2027-03-01", "2027-03-02")
+    import datetime as _d
+    import lich_giao_dich as _lg
+    sau = _d.date.fromisoformat(_lg.PHU_TOI) + _d.timedelta(days=60)
+    tt, n = dtk.trang_thai_khop(sau.isoformat(), (sau + _d.timedelta(days=1)).isoformat())
     assert tt == dtk.NGOAI_LICH
     assert tt != dtk.DUNG_HAN
     assert n is None, "không đếm được thì phải trả None, không được trả 0"
