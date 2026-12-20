@@ -8818,6 +8818,118 @@
     "BƯỚC 333": {
       "ngay": "2026-12-20",
       "khong_bat_buoc_vi": "Chỉ đổi lớp hiển thị của tab Sân đấu, không đổi luật hay kết luận đo, không đổi điểm, ngưỡng, sổ lệnh hay số nào của bảng: `san_dau.py` (thêm `TEN_PHAN_QUYET_HIEN` và dùng nó khi ghép ghi chú kế hoạch B6 trong `bang_cho_tab`), `app.py` (một câu chờ: `mất vài chục giây` thành `mất khoảng 1–2 phút`, theo phép đo 81–84 giây), `tests/test_san_dau_tab.py` (một test sửa chữ, ba test mới), `docs/moc_so_test.json` (6974 = 6968 + 3 + 3 gác lỗi 214 của dụng cụ BƯỚC 330) và ghi sổ `docs/STATE.md` · `docs/HANDOFF.md`. `tools/san_dau.py` không đổi. Không file nào trong `FILE_LUAT` (`CLAUDE.md` · `NGUYEN-TAC-DO-LUONG.md` · `MO-XE-KIEN-TRUC.md` · `SKILL.md` · `docs/TIEU-CHI-DOC-TRUOC.md` · `docs/LO-TRINH.md`) bị chạm bởi các commit của BƯỚC này; `tools/buoc_cham_luat.py 333` xác nhận khi mục này nằm trong một commit. Không có kết luận đo mới (phép đo thời gian chờ là một con số vận hành của nút, ghi ở STATE, không phải kết luận về lợi thế hay luật), không mở ĐO, không mở lỗi. Câu hỏi người dùng đã trả lời ngày 20/12/2026 (*Duyệt theo đề xuất của bạn*)."
+    },
+    "BƯỚC 332": {
+      "ngay": "2026-12-20",
+      "nguon": [
+        "CLAUDE.md @a16a01b",
+        "HANDOFF.md @a16a01b",
+        "lich-su/CLAUDE-md-2026-09-30.md @13c32a0",
+        "lich-su/CLAUDE-md-2026-11-05.md @aac135f",
+        "lich-su/SKILL-md-2026-09-30.md @13c32a0",
+        "LO-TRINH.md @a16a01b",
+        "MO-XE-KIEN-TRUC.md @e99c2e1",
+        "NGUYEN-TAC-DO-LUONG.md @ed9a9ab",
+        "QUYET-DINH-CHO.md @86d43d1",
+        "README.md @e99c2e1",
+        "references/bay.md @13c32a0",
+        "references/cong-thuc-chay.md @e99c2e1",
+        "references/loi-da-mac.md @eef5040",
+        "references/soat-cheo-notebooklm.md @f27bc50",
+        "SKILL.md @014da50",
+        "STATE.md @2cd47f2 phan5/6 (BUOC 212-250)",
+        "STATE.md @3ceb248 phan3/8 (BUOC 117-168)",
+        "STATE.md @61221db phan1/5 (BUOC 2-40)",
+        "STATE.md @61221db phan2/5 (BUOC 41-116)",
+        "STATE.md @61221db phan4/5 (BUOC 169-211)",
+        "STATE.md @a16a01b phan9/9 (BUOC 319-325)",
+        "STATE.md @c1e67f6 phan7/9 (BUOC 275-297)",
+        "STATE.md @c1e67f6 phan8/9 (BUOC 298-318)",
+        "STATE.md @f0b995a phan6/7 (BUOC 251-274)",
+        "thiet-ke-c1-san-dau.md @3d87a20",
+        "thiet-ke-c4-thi-truong-gia.md @58aa394",
+        "TIEU-CHI-DOC-TRUOC.md @eef5040"
+      ],
+      "_do_tuoi": "ĐO BẰNG NHÃN, không hỏi mô hình (`tools/so_tay.py do-tuoi`, so với ef510d0 ef510d0): 27 nguồn, 21 tươi; không tươi: HANDOFF.md @a16a01b = CU; NGUYEN-TAC-DO-LUONG.md @ed9a9ab = CU; references/loi-da-mac.md @eef5040 = CU; STATE.md @a16a01b phan9/9 (BUOC 319-325) = CU; thiet-ke-c4-thi-truong-gia.md @58aa394 = CU; TIEU-CHI-DOC-TRUOC.md @eef5040 = CU — kết luận CU.",
+      "cau_hoi": "I am about to write BƯỚC 332 into docs/STATE.md: On 20/12/2026 two dated corrections are made in CLAUDE.md, both approved by the user on 20/12/2026 (verbatim \"Duyệt theo đề xuất của bạn\"), plus one verbatim move of old text: (a) in the section 'Quét tự động — Actions là nơi duy nhất', the note about the Windows scheduled task VibeStock_BamQuet_1540 (which PRESSES quet-so-lenh.yml at 15:40 Monday to Friday) changes its last sentence from 'Máy tắt lúc 15:40 thì chỉ còn cron.' to 'Máy tắt lúc 15:40 thì chỉ còn cron cho tới khi máy bật lại (tác vụ chạy bù).', because the task setting StartWhenAvailable is True, so Windows runs a missed 15:40 start once the machine is turned back on; (b) in the section 'Chi phí thực thi', the phrase 'san_giao_dich.py (bảng chụp 71 mã, tra sàn theo MÃ)' becomes 'san_giao_dich.py (bảng chụp 71 mã, tra sàn theo MÃ và NGÀY: HUT · MBS · PVS · SHS sang HOSE từ 28/12/2026, BƯỚC 326)', because from 28/12/2026 the symbols HUT, MBS, PVS and SHS trade on HOSE instead of HNX (the last HNX session is 23/12/2026, no trading on 24 and 25/12/2026), so the exchange is looked up by symbol AND date; the rest of that sentence (HNX and UPCoM tick size is 100 dong at every price level) is unchanged; (c) to make room under the 26,000 character cap, one 135-character history clause about the removed in-session ::warning:: step (BƯỚC 256) is moved word for word to docs/lich-su/CLAUDE-md-2026-12-20.md, and the live rule 'warnings never travel by exit code' stays in CLAUDE.md. Separately, the user also decided on 20/12/2026 to keep the weekly read rhythm of measurement ĐO 27 (not a rule change). Is there ANY place in your sources that CONTRADICTS these conclusions or would become FALSE once they are written? For example: a sentence saying HUT, MBS, PVS or SHS stay on HNX after 28/12/2026, or move to HOSE on another date, or that the exchange of a symbol is looked up by symbol only and never changes over time, a sentence saying the 15:40 Windows task does NOT run later when the machine was off at 15:40, or that it has no catch-up, or that the scan then depends only on the GitHub cron with nothing else able to press it, a sentence saying the in-session ::warning:: step still exists or is still a live rule, or that warnings DO travel by exit code, a sentence saying the 135-character clause is not history but a rule that must stay in CLAUDE.md, or that CLAUDE.md may exceed 26,000 characters. Quote each such sentence exactly and name the file and heading. A dated record that already carries a later marker such as a red circle or 'HẾT ĐÚNG' is not a contradiction. If you find nothing in the sources that contradicts it, say exactly that and do not invent one. Answer in Vietnamese.",
+      "o_thoat": "If you find nothing in the sources that contradicts it, say exactly that and do not invent one.",
+      "tra_loi": {
+        "sha256": "ec50b46d1d26ad4db1d8c3d9b0d57795cb68433dcaa3ef1872e5434c3c2f8ae4",
+        "dai16": 2911,
+        "trich_dan": [
+          {
+            "n": 1,
+            "nguon": "CLAUDE.md @a16a01b"
+          },
+          {
+            "n": 2,
+            "nguon": "CLAUDE.md @a16a01b"
+          },
+          {
+            "n": 2,
+            "nguon": "CLAUDE.md @a16a01b"
+          },
+          {
+            "n": 3,
+            "nguon": "STATE.md @a16a01b phan9/9 (BUOC 319-325)"
+          },
+          {
+            "n": 4,
+            "nguon": "STATE.md @a16a01b phan9/9 (BUOC 319-325)"
+          },
+          {
+            "n": 5,
+            "nguon": "LO-TRINH.md @a16a01b"
+          },
+          {
+            "n": 1,
+            "nguon": "CLAUDE.md @a16a01b"
+          },
+          {
+            "n": 6,
+            "nguon": "STATE.md @3ceb248 phan3/8 (BUOC 117-168)"
+          },
+          {
+            "n": 7,
+            "nguon": "STATE.md @61221db phan4/5 (BUOC 169-211)"
+          },
+          {
+            "n": 6,
+            "nguon": "STATE.md @3ceb248 phan3/8 (BUOC 117-168)"
+          },
+          {
+            "n": 10,
+            "nguon": "CLAUDE.md @a16a01b"
+          },
+          {
+            "n": 10,
+            "nguon": "CLAUDE.md @a16a01b"
+          },
+          {
+            "n": 11,
+            "nguon": "CLAUDE.md @a16a01b"
+          },
+          {
+            "n": 11,
+            "nguon": "CLAUDE.md @a16a01b"
+          },
+          {
+            "n": 14,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eef5040"
+          },
+          {
+            "n": 15,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eef5040"
+          },
+          {
+            "n": 3,
+            "nguon": "STATE.md @a16a01b phan9/9 (BUOC 319-325)"
+          }
+        ]
+      },
+      "khong_tim_thay_gi": true,
+      "phat_hien": [],
+      "_tu_kiem_cau_am": "Hỏi thật MỘT lượt (20/12/2026 15:31, leader chạy bằng JS của `tools/so_tay.py hoi --js`), câu hỏi 2.724 đơn vị UTF-16 gửi MỘT lần, nhật ký chat xoá về 0 trước đó, trả lời ÂM (lối thoát): sổ tay nói không có câu nào trong nguồn mâu thuẫn với hai sửa chữ ở `CLAUDE.md` (ghi chú tác vụ 15:40 chạy bù; sàn tra theo MÃ và NGÀY), mệnh đề lịch sử chuyển ra `docs/lich-su/`, hay nhịp đọc ĐO 27 hằng tuần. Tự kiểm bằng lệnh, chạy 20/12/2026 trên cây 5d3baab (gốc nhánh, TRƯỚC khi sửa `CLAUDE.md`; `../vibe_logs_332/kiem_332.py` → `kiem_332.out`, mục 1 đến 7): (1) cụm cũ *chỉ còn cron* ở tài liệu sống chỉ có ở `CLAUDE.md` :271 (chính câu được sửa) và hai chỗ chép lại câu ấy (khối HANDOFF của BƯỚC 328, có ngày); ở `docs/STATE.md` ba dòng, đều khối có ngày (BƯỚC 325 và BƯỚC 328), đúng lúc viết; (2) cụm *tra sàn theo MÃ* ở tài liệu sống: `CLAUDE.md` :183 (câu được sửa); `docs/TIEU-CHI-DOC-TRUOC.md` :3546 (thiết kế ĐO 22, 29/09/2026, sử liệu) và **:4280 (ĐO 28, ký 20/10/2026: *\"sàn tra theo MÃ bằng `san_giao_dich.san_cua`\"*) — câu này HẾT ĐÚNG từ BƯỚC 326 (`san_cua` nhận ngày) và sổ tay KHÔNG nêu nó; đặc tả ký có ngày ở file luật, KHÔNG sửa ở BƯỚC này, ghi ở STATE; ở `docs/STATE.md` năm dòng (:19746 :21972 :23536 :30748 :31044), đều thuộc khối có ngày, đúng lúc viết; (3) HNX cùng dòng với HUT · MBS · PVS · SHS ở tài liệu sống: `docs/HANDOFF.md` :345 (BƯỚC 326, chính là chữ mới), :421 (BƯỚC 298, 25/11/2026, *\"4/71 mã của bảng chụp thuộc HNX … không có nến 24 và 25/12\"*, đúng lúc viết và khớp BƯỚC 326), :471 (BƯỚC 277, 14/11/2026, đo gói tin); hai tệp đo có ngày 11/2026 (`docs/do-toc-do-app-280/golden_gia_C.md`, `docs/do-toc-do-app-288/thiet_ke_truoc_khi_cai.md`) ghi sàn lúc đo; không câu sống nào nói sàn của mã không đổi theo thời gian hay HUT · MBS · PVS · SHS ở HNX sau 28/12/2026; (4) `StartWhenAvailable` chỉ có ở `docs/STATE.md` (ba dòng của BƯỚC 325 và BƯỚC 328, đúng lúc viết); đọc trực tiếp ngày 19/12/2026 ở BƯỚC 328: `Settings.StartWhenAvailable` True, `LastRunTime` 18/12 15:40, `LastTaskResult` 0; (5) *::warning::* nội phiên: mệnh đề cũ chỉ có ở `CLAUDE.md` :293 (phần chuyển ra) và hai dòng STATE có ngày; các chỗ `::warning::` khác (`.claude/skills/quy-trinh-lam-viec/SKILL.md` :330 phần máy của soát tuần, `CLAUDE.md` :312 tab phụ `ke_hoach`, `docs/HANDOFF.md` :236 :237 :502 bản tin Telegram và `soat-tuan.yml`, `docs/LO-TRINH.md` :345, `docs/thiet-ke-b1-hau-kiem-loi.md`) là cơ chế KHÁC, không phải bước nội phiên đã bỏ ở BƯỚC 256; (6) trần 26.000 ký tự: `tests/test_do_token_phien.py` `TRAN_CLAUDE_MD` 26.000, `CLAUDE.md` hiện 25.996, đề xuất 25.967; chỉ `docs/HANDOFF.md` :351 (BƯỚC 325) nhắc cùng con số, đúng lúc viết; (7) nhịp đọc ĐO 27: `docs/TIEU-CHI-DOC-TRUOC.md` :4228 mục *Nhịp đọc* và :4249 khối *SỬA ĐO 27* (BƯỚC 303) quy định mỗi lượt đọc kéo sổ MỘT lần, chỉ ghi băm khi băm không đổi; không câu nào cấm đọc hằng tuần. KHÔNG kiểm được: các số trích dẫn 8 · 9 · 12 · 13 không được chụp (17 dấu trên số 1–15); sổ tay chỉ có tài liệu ở nhãn `@a16a01b` hoặc cũ hơn (không có STATE của BƯỚC 326 · 327 · 328 · 329 · 331) và sáu nguồn còn CŨ so với `ef510d0` (`_do_tuoi`: `HANDOFF.md @a16a01b`, `NGUYEN-TAC-DO-LUONG.md @ed9a9ab`, `references/loi-da-mac.md @eef5040`, `STATE.md @a16a01b phan9/9 (BUOC 319-325)`, `thiet-ke-c4-thi-truong-gia.md @58aa394`, `TIEU-CHI-DOC-TRUOC.md @eef5040`), nên *\"không thấy mâu thuẫn\"* chỉ nói về tài liệu NẰM TRONG sổ tay; câu ÂM không tái lập được bằng lệnh (chỉ quét mẫu câu như trên, mà mẫu câu chỉ bắt được cách diễn đạt đã nghĩ tới)."
     }
   },
   "_gioi_han_NGUON_LA_BAN_CHUP": "NGUON CUA SO TAY LA MOT BAN CHUP, khong phai file dang song trong repo — va mot bản chụp thi cu di trong im lang. Đo 14/09/2026: sổ tay đang đọc một `STATE.md` dừng ở BƯỚC 41 (08/09/2026). Lúc ấy repo đã có 72 mục, cao nhất là BƯỚC 73 — tức 32 mục và 147.821/497.902 ký tự (30%) NẰM NGOÀI tầm nhìn của nó, suốt sáu ngày, và không lượt soát nào ghi điều đó. Ba lượt ĐO 5, ĐO 6, ĐO 8 đều chạy trên bản thiếu ấy; chúng không sai, vì câu trả lời của chúng trỏ vào BƯỚC 8 và BƯỚC 25 — nằm trong phần thấy được — nhưng chúng KHÔNG THỂ phát hiện một phép đo trùng với BƯỚC 42-69. ĐÃ SỬA cùng ngày: nguồn chuyển sang URL thô của nhánh `main` (`https://raw.githubusercontent.com/Siner0808/vibe-stock-analysis/main/...`), nên mỗi lượt nạp lại lấy bản đã merge. LUẬT TỪ NAY: trước khi tin một lượt soát, HỎI sổ tay mục BƯỚC lớn nhất nó đọc được và đối chiếu với `grep -c '^## BƯỚC' docs/STATE.md`. — ĐO LẠI 16/09/2026: sổ tay thấy tới BƯỚC 73, repo ở BƯỚC 85, lệch 12 BƯỚC. Và phép BỎ CHỌN nguồn không sống qua phiên: 15/09 để lại 5 nguồn, 16/09 cả 9 được tích lại. Nên độ tươi phải ĐO LẠI mỗi lượt soát, không được nhớ từ lượt trước. — CÁCH SỬA tìm ra 16/09/2026 (BƯỚC 88): không có nút làm mới, phải XOÁ rồi THÊM LẠI; hộp thêm nguồn nhận nhiều URL ngăn cách bằng dấu cách. Sau lượt ấy sổ tay đi từ BƯỚC 73 lên 87, đúng bằng repo. Nhưng nguồn URL vẫn là ảnh chụp, nên nó sẽ cũ lại từ BƯỚC kế tiếp — đo độ tươi vẫn là việc bắt buộc mỗi lượt soát. — LÀM TƯƠI LẠI 21/09/2026 (BƯỚC 110): 15 nguồn / 5 cặp trùng / chụp ở BƯỚC 106 → 10 nguồn / 0 trùng / cả 10 lấy về hôm nay, sổ tay khai đúng BƯỚC 109. Năm cặp trùng GỌI ĐƯỢC TÊN bằng `aria-label` của từng hàng, không cần nhìn nhãn cắt cụt. Và `git diff --name-only <commit nạp nguồn> HEAD` cho biết tài liệu nào thật sự cũ — bảy trên mười giống hệt từng byte nên xoá bản nào cũng như nhau; chỉ ba file phải xoá hết rồi dán lại.",

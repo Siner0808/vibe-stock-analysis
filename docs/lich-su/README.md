@@ -9,6 +9,7 @@ Tạo ở BƯỚC 145 (30/09/2026). Hai file bên cạnh là bản chép **từn
 | `CLAUDE-md-2026-09-30.md` | `CLAUDE.md` — chỉ luật hiện hành |
 | `SKILL-md-2026-09-30.md` | `.claude/skills/quy-trinh-lam-viec/SKILL.md` |
 | `CLAUDE-md-2026-12-11.md` | `CLAUDE.md` — ba đoạn chuyển ra ở BƯỚC 325 (11/12/2026; hai đoạn HẾT ĐÚNG và một lời chỉ đường trùng README này), chép nguyên văn |
+| `CLAUDE-md-2026-12-20.md` | `CLAUDE.md` — một mệnh đề lịch sử chuyển ra ở BƯỚC 332 (20/12/2026; bước `::warning::` nội phiên đã bỏ ở BƯỚC 256), chép nguyên văn |
 
 **Vì sao tách:** `CLAUDE.md` và `SKILL.md` được nạp vào ngữ cảnh — `CLAUDE.md`
 mỗi khi phiên đọc một file trong repo/worktree (và gắn lại khi file đổi trên
