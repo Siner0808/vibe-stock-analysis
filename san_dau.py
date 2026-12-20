@@ -1451,6 +1451,13 @@ TEN_RO = "Rổ đều"
 #: Tên hiện của bốn nhãn dữ liệu (cột "Nhãn dữ liệu (lệnh)"); khoá là hằng số `NHAN_*` ở đầu file.
 TEN_NHAN_HIEN = {NHAN_MO_PHONG: "mô phỏng", NHAN_DA_NHIN: "đã nhìn", NHAN_CHUA_NHIN: "chưa nhìn",
                  NHAN_TIEN_VE_TRUOC: "tiến về trước"}
+#: Tên HIỆN của bảy phán quyết B6 trong ghi chú "kế hoạch B6" (BƯỚC 333; trước đó ghi chú in mã thô như `BO_QUA`). Khoá là
+#: chuỗi mã. Năm khoá đầu là phán quyết của `ke_hoach_vao_lenh` — file này KHÔNG được nhập nó (`tests/test_ke_hoach_vao_lenh.py::
+#: CHO_PHEP_NHAP`) nên chữ nằm ở đây thành văn bản thuần; `tests/test_san_dau_tab.py` buộc nó bằng `HIEN_THI` (chữ thường)
+#: để hai bên không trôi. Hai khoá cuối (`THIEU_KE_HOACH`, `LECH_THANG_GIA`) là phán quyết riêng của bộ phát lại, ở trên.
+TEN_PHAN_QUYET_HIEN = {"KHONG_XET": "theo dõi", "MUA_NGAY": "mua ngay", "CHO_VUNG": "chờ vùng", "BO_QUA": "bỏ qua",
+                       "CHUA_LAP_DUOC": "chưa lập được", THIEU_KE_HOACH: "không có dòng kế hoạch",
+                       LECH_THANG_GIA: "kế hoạch lệch thang giá (không khớp)"}
 #: Hai đường vốn cộng dồn coi là TRÙNG khi mọi ngày phương án có số, đường thật có cùng số trong sai số này
 #: (điểm % vốn); 1e-9 chỉ chừa bụi float của phép cộng dồn.
 SAI_SO_TRUNG = 1e-9
@@ -1522,7 +1529,7 @@ def bang_cho_tab(b: dict) -> dict:
         if "b6" in h:
             c = h["b6"]
             cv = c["cho_vung"]
-            dat = ", ".join(f"{k}: {v}" for k, v in sorted(c["dat"].items())) or "chưa có"
+            dat = ", ".join(f"{TEN_PHAN_QUYET_HIEN.get(k, k)}: {v}" for k, v in sorted(c["dat"].items())) or "chưa có"
             ghi_chu.append(
                 f"{h['id']} — kế hoạch B6 (tín hiệu từ {c['tu']}): {c['ke_hoach_dong']} dòng kế hoạch; phán quyết áp lên "
                 f"lệnh đã qua các cổng khác: {dat}; lệnh giới hạn chờ vùng: khớp {cv['khop']}, hết hạn "
