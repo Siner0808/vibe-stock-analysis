@@ -41,6 +41,7 @@ CÁCH DÙNG
     dot_bien("paper_metrics.py", "Z_BIEN_HAI = 2.30", "Z_BIEN_HAI = 1.00",
              ["-m", "pytest", "tests/test_dieu_kien_dung_alpha.py", "-q"])
 """
+import os
 import pathlib
 import subprocess
 import sys
@@ -94,10 +95,16 @@ SO_DONG_DUOI_NEN_DO = 20
 
 
 def _chay(lenh: list[str]):
-    """Chạy `python <lenh>` ở gốc repo. Một chỗ cho `dot_bien` và nền của bộ."""
+    """Chạy `python <lenh>` ở gốc repo. Một chỗ cho `dot_bien` và nền của bộ.
+
+    `PYTHONDONTWRITEBYTECODE=1` (lỗi 214, 20/12/2026): Python khớp một `.pyc` theo (mtime của nguồn tính
+    bằng GIÂY NGUYÊN, kích thước). Hai lượt chạy liền nhau trong cùng một giây, nguồn cùng kích thước
+    (`1` -> `2`), thì lượt sau chạy `.pyc` của lượt trước: đột biến bị giết báo SỐNG, và file đã hoàn trả có thể
+    chạy bằng `.pyc` của đột biến."""
     return subprocess.run([PY_HIEN_TAI] + lenh, cwd=str(GOC),
                           capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace",
+                          env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
 
 
 def _quy_uoc(b: bytes) -> str:
