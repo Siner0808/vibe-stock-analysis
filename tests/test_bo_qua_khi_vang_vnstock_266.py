@@ -198,19 +198,58 @@ def _dong_hieu_luc_yml() -> list[str]:
             if d.strip() and not d.strip().startswith("#")]
 
 
+def _dong_theo_job() -> dict[str, list[str]]:
+    """{id job: các dòng hiệu lực (bỏ chú thích) của job} — BƯỚC 331 tách `kiem-dinh.yml` thành
+    nhiều job, mỗi job dài là một runner sạch tự cài lấy. Job là khoá thụt lề đúng 2 dưới `jobs:`."""
+    ra: dict[str, list[str]] = {}
+    trong, hien = False, None
+    for d in _YML.read_text(encoding="utf-8").splitlines():
+        if not d.strip() or d.strip().startswith("#"):
+            continue
+        if re.match(r"^jobs:\s*$", d):
+            trong = True
+            continue
+        if not trong:
+            continue
+        if re.match(r"^\S", d):
+            break
+        m = re.match(r"^  ([\w-]+):\s*$", d)
+        if m:
+            hien = m.group(1)
+            ra[hien] = []
+        elif hien is not None:
+            ra[hien].append(d.strip())
+    return ra
+
+
+def _job_cai_thu_vien() -> dict[str, list[str]]:
+    """Job có lệnh `pip install` — phải mang bộ lọc. Job tổng hợp không cài gì thì không vào đây."""
+    return {j: ds for j, ds in _dong_theo_job().items()
+            if any(d.startswith("pip install") for d in ds)}
+
+
 def _bo_loc() -> tuple[str, str]:
-    kq = [_LOC.search(d) for d in _dong_hieu_luc_yml()]
-    kq = [k for k in kq if k]
-    assert len(kq) == 1, f"kiem-dinh.yml phải có ĐÚNG MỘT dòng lọc requirements.txt, thấy {len(kq)}"
-    return kq[0].group(1), kq[0].group(2)
+    """(mẫu, đích) của bộ lọc — MỖI job cài phải có ĐÚNG MỘT dòng lọc và các job phải DÙNG CHUNG
+    một bộ lọc (một job lọc khác đi là một runner cài khác đi)."""
+    cai = _job_cai_thu_vien()
+    assert cai, "kiem-dinh.yml không còn job nào cài thư viện — bộ đọc YAML hỏng?"
+    cap = set()
+    for job, ds in cai.items():
+        kq = [m for d in ds if (m := _LOC.search(d))]
+        assert len(kq) == 1, (
+            f"job {job} của kiem-dinh.yml phải có ĐÚNG MỘT dòng lọc requirements.txt, thấy {len(kq)}")
+        cap.add((kq[0].group(1), kq[0].group(2)))
+    assert len(cap) == 1, f"các job cài dùng bộ lọc KHÁC nhau: {sorted(cap)}"
+    return cap.pop()
 
 
 def test_kiem_dinh_yml_cai_BAN_LOC_chu_khong_cai_thang_requirements_txt():
     mau, dich = _bo_loc()
-    cai = [d for d in _dong_hieu_luc_yml() if d.startswith("pip install")]
-    assert "pip install -r " + dich in cai, f"không có lệnh cài từ bản lọc `{dich}`: {cai}"
-    assert not [d for d in cai if re.search(r"-r\s+requirements\.txt\b", d)], (
-        f"kiem-dinh.yml còn cài thẳng requirements.txt (gồm vnstock): {cai}")
+    for job, ds in _job_cai_thu_vien().items():
+        cai = [d for d in ds if d.startswith("pip install")]
+        assert "pip install -r " + dich in cai, f"job {job}: không có lệnh cài từ bản lọc `{dich}`: {cai}"
+        assert not [d for d in cai if re.search(r"-r\s+requirements\.txt\b", d)], (
+            f"job {job} của kiem-dinh.yml còn cài thẳng requirements.txt (gồm vnstock): {cai}")
 
 
 def test_BO_LOC_giu_het_dong_khac_va_bo_DUNG_dong_vnstock_vnai_kho_hang():
