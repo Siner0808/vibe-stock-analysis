@@ -31085,3 +31085,52 @@ BƯỚC KHÔNG chạm file luật nên KHÔNG hỏi thật: mục `BƯỚC 328` 
 **Đánh số:** BƯỚC 328; **không mở ĐO**; **không mở lỗi mới** (lỗi lớn nhất `loi-da-mac.md` = 212; lỗi kế **213**). Mốc số test (cổng 5): không đổi (`docs/moc_so_test.json` 6938; BƯỚC này không thêm test).
 
 **Năm cổng:** chưa chạy (leader chưa báo máy rỗi và BƯỚC 327 chưa vào `main`); sẽ chạy ở commit cuối, SAU khi `origin/main` đã nằm trong nhánh, bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_328/nam_cong`, cùng `tools/buoc_cham_luat.py 328`; kết quả ở mô tả PR.
+
+## BƯỚC 332 — HAI SỬA CHỮ Ở `CLAUDE.md` ĐÃ ĐƯỢC NGƯỜI DÙNG DUYỆT (GHI CHÚ TÁC VỤ 15:40 CHẠY BÙ; SÀN TRA THEO MÃ VÀ NGÀY) + MỘT MỆNH ĐỀ LỊCH SỬ CHUYỂN RA `docs/lich-su/` + NHỊP ĐỌC ĐO 27 GIỮ HẰNG TUẦN (20/12/2026)
+
+**Mốc:** quy-trinh — áp hai bản nháp `CLAUDE.md` của BƯỚC 328 sau khi người dùng duyệt, và ghi quyết định nhịp đọc ĐO 27
+
+Phiên con của leader. Nhánh `luat/claude-md-332` tạo từ nhánh BƯỚC 328 (`5d3baab`, đã chứa 329 · 326 · 331 · 327 và các ghi sổ của lượt soát 22), worktree ngoài repo `vibe_wt_332`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_332/`. **Chạm một file luật (`CLAUDE.md`)** nên HỎI THẬT sổ tay. Thứ tự hợp nhất do leader chọn: 327 → 328 cùng BƯỚC 330 (một PR) → BƯỚC 333 (nhãn tab Sân đấu) → **332**; khi đó nhánh hợp nhất lại `origin/main` TRƯỚC khi mở PR.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG** (20/12/2026, nguyên văn, leader chuyển): *"Duyệt theo đề xuất của bạn"* — trả lời năm câu của leader, trong đó hai câu của BƯỚC này: *"Duyệt hai sửa chữ trong CLAUDE.md không? Một câu ghi tác vụ 15:40 chạy bù khi máy bật lại, một câu ghi sàn tra theo mã và ngày. Tôi đề xuất duyệt."* và *"Giữ nhịp đọc ĐO 27 hằng tuần không? Tôi đề xuất giữ."* Cũng người dùng (nguyên văn): *"xóa luôn đii"* cho câu *"Cho xóa bốn nguồn cũ bị trùng trong sổ tay không? Tôi mới bỏ tích, chưa xóa."*
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026): áp ĐÚNG `../vibe_logs_328/cho_nguoi_dung/01_02_CLAUDE_md_hop_nhat.diff` (hai sửa chữ cùng một mệnh đề lịch sử 135 ký tự chuyển ra để giữ dưới trần); nhịp ĐO 27 ghi ở HANDOFF (nơi nhịp hằng tuần đã được viết), KHÔNG ở `docs/TIEU-CHI-DOC-TRUOC.md`; MỘT câu hỏi thật cho sổ tay (leader chạy bằng JS của `tools/so_tay.py hoi --js`); bốn nguồn cũ bị trùng ở sổ tay do leader xoá, mỗi tên đọc trên hộp thoại riêng: `CLAUDE.md @86d43d1`, `HANDOFF.md @c1e67f6`, `LO-TRINH.md @c1e67f6`, `STATE.md @c1e67f6 phan9/9 (BUOC 319-324)`; còn 27 nguồn, bản thay thế `@a16a01b` có đủ.
+- **PHIÊN CON (BƯỚC này):** áp bản nháp bằng `tools/va_an_toan.py`, tự kiểm câu ÂM của sổ tay bằng lệnh, ghi sổ bằng `tools/so_tay.py ghi`; KHÔNG sửa mã, ngưỡng, `docs/TIEU-CHI-DOC-TRUOC.md`, `docs/LO-TRINH.md`, `NGUYEN-TAC-DO-LUONG.md`, `MO-XE-KIEN-TRUC.md`, `SKILL.md`; không ghi Sheets, không `run_daily`, không `gh workflow run`.
+
+### Ba sửa ở `CLAUDE.md` (và một ở HANDOFF)
+
+1. **Mục *Quét tự động — Actions là nơi duy nhất*, ô ⚠️ 11/12/2026 (BƯỚC 325):** *"Máy tắt lúc 15:40 thì chỉ còn cron."* → *"Máy tắt lúc 15:40 thì chỉ còn cron cho tới khi máy bật lại (tác vụ chạy bù)."* (+41 ký tự). Cơ sở đo ở BƯỚC 325 (đọc 11/12/2026) và BƯỚC 328 (đọc 19/12/2026): `Settings.StartWhenAvailable` = True, `LastRunTime` 18/12/2026 15:40, `LastTaskResult` 0, `NextRunTime` 21/12/2026 15:40.
+2. **Mục *Chi phí thực thi*:** *"`san_giao_dich.py` (bảng chụp 71 mã, tra sàn theo MÃ),"* → *"`san_giao_dich.py` (bảng chụp 71 mã, tra sàn theo MÃ và NGÀY: HUT · MBS · PVS · SHS sang HOSE từ 28/12/2026, BƯỚC 326),"* (+65 ký tự). Phần còn lại của câu (HNX/UPCoM 100đ ở mọi mức) giữ nguyên. Cơ sở: BƯỚC 326 (`san_giao_dich.CHUYEN_SAN`; `tra_san` và `san_cua` nhận ngày bắt buộc; phiên đầu ở HOSE 28/12/2026).
+3. **Mệnh đề chuyển ra (−135 ký tự), NGUYÊN VĂN:** *"Bước `::warning::` nội phiên đã **bỏ** (BƯỚC 256; `run_daily` tự đóng lệnh thủng SL/TP, `canh_bao_noi_phien` còn cho app). Luật còn: "* sang `docs/lich-su/CLAUDE-md-2026-12-20.md` (kèm một hàng ở `docs/lich-su/README.md`). Câu LUẬT ở lại: *"- Cảnh báo KHÔNG đi bằng mã thoát (làm đỏ job quét → báo động giả cho chuông). Thứ tự bước **bắt buộc**: …"*.
+4. **`docs/HANDOFF.md` (không phải file luật):** dòng `Lượt 23: 26/12 …` thêm ✅ *Nhịp đọc hằng tuần GIỮ (người dùng 20/12/2026, BƯỚC 332)*; một khối 🧭 BƯỚC 332 và một ô ⚠️ đóng các mục *Chờ người dùng* của khối 🧭 BƯỚC 328.
+
+`CLAUDE.md` 25.996 → **25.967** ký tự (trần 26.000 của `tests/test_do_token_phien.py`, còn 33). **Chứng minh:** `CLAUDE.md` sau khi áp BẰNG `../vibe_logs_328/cho_nguoi_dung/CLAUDE_md.de_xuat` từng ký tự (`../vibe_logs_328/dung_ban_nhap_2.py`); đảo ba thay đổi → bằng bản trước (`../vibe_logs_328/dung_ban_nhap_2.out`).
+
+### Sổ tay NotebookLM (HỎI THẬT một lượt)
+
+Mục `BƯỚC 332` của `docs/soat-notebooklm.json`, ghi bằng `tools/so_tay.py ghi` (bắt tay sha256 KHỚP). **Câu hỏi** (tiếng Anh, 2.724 đơn vị UTF-16 ≤ 3.800, dựng bằng `tools/so_tay.py hoi --buoc "BƯỚC 332" … --js` qua `../vibe_logs_332/dung_cau_332.py`; nguyên văn `../vibe_logs_332/cau_hoi_332.txt` và ô `cau_hoi` của sổ): nêu hai sửa chữ, mệnh đề chuyển và quyết định giữ nhịp ĐO 27, kèm bốn ví dụ câu nghi ngờ, lối thoát *"If you find nothing in the sources that contradicts it, say exactly that and do not invent one."* và `Answer in Vietnamese.` Gửi MỘT lần lúc 15:31 ngày 20/12/2026, nhật ký chat xoá về 0 trước đó. **Câu trả lời** (`../vibe_logs_332/tra_loi_332.txt`; trích dẫn `trich_dan_332.txt`: 17 dấu trên số 1–15, số 8 · 9 · 12 · 13 không được chụp): sha256 `ec50b46d1d26ad4db1d8c3d9b0d57795cb68433dcaa3ef1872e5434c3c2f8ae4`. **Phán quyết: ÂM** (`khong_tim_thay_gi: true`): không câu nào trong nguồn mâu thuẫn với các kết luận hoặc sẽ thành sai sau khi ghi, ngoài chính hai cụm chữ cũ mà BƯỚC này sửa.
+
+**Độ tươi nguồn (máy đo, `do-tuoi` so với `ef510d0`):** 27 nguồn, 21 tươi, **6 CŨ**: `HANDOFF.md @a16a01b`, `NGUYEN-TAC-DO-LUONG.md @ed9a9ab`, `references/loi-da-mac.md @eef5040`, `STATE.md @a16a01b phan9/9 (BUOC 319-325)`, `thiet-ke-c4-thi-truong-gia.md @58aa394`, `TIEU-CHI-DOC-TRUOC.md @eef5040`. Sổ tay không có STATE của BƯỚC 326 · 327 · 328 · 329 · 331, nên *"không thấy mâu thuẫn"* chỉ nói về tài liệu NẰM TRONG sổ tay.
+
+**Tự kiểm câu ÂM bằng lệnh** (`../vibe_logs_332/kiem_332.py` → `kiem_332.out`, chạy 20/12/2026 trên cây `5d3baab` trước khi sửa; chi tiết ở ô `_tu_kiem_cau_am` của sổ): sáu quét mẫu câu — *chỉ còn cron* · *tra sàn theo MÃ* · HNX cùng dòng với HUT/MBS/PVS/SHS · `StartWhenAvailable` · `::warning::` · *26.000* · *hằng tuần*. Kết quả: mọi câu SỐNG chứa cụm cũ là chính hai câu được sửa (`CLAUDE.md` :271 và :183) hoặc khối có ngày đúng lúc viết (HANDOFF BƯỚC 298 :421, 277 :471, 325 :351, 326 :345; STATE; hai tệp đo 11/2026 ở `docs/do-toc-do-app-280` · `-288`); các `::warning::` khác là cơ chế KHÁC. **Một câu mà sổ tay KHÔNG nêu và quét mẫu câu tìm ra:** `docs/TIEU-CHI-DOC-TRUOC.md` :4280 (ĐO 28, ký 20/10/2026) — *"sàn tra theo MÃ bằng `san_giao_dich.san_cua`"* — **hết đúng từ BƯỚC 326** (`san_cua` nhận ngày). Là đặc tả ký có ngày ở file luật, KHÔNG sửa ở BƯỚC này (chữ cũ giữ nguyên; muốn đánh dấu thì một ô ⚠️ có ngày ở BƯỚC riêng chạm file luật và hỏi thật sổ tay); ghi tại đây để lượt soát 23 và người dùng biết. (Cùng loại: :3546, thiết kế ĐO 22 ngày 29/09/2026, sử liệu.)
+
+### Phép kiểm đã chạy (KHÔNG phải năm cổng)
+
+- Mọi file test nhắc `CLAUDE.md` · `STATE.md` · `HANDOFF.md` · `soat-notebooklm` · `lich-su` (lệnh: `git grep -l "CLAUDE.md\|STATE.md\|HANDOFF.md\|soat-notebooklm\|lich-su" -- tests`), chạy SAU khi mọi ghi sổ đã nằm trên đĩa: `1 failed, 2389 passed, 2 skipped` (`../vibe_logs_332/test_332.txt`). Một ca đỏ duy nhất: `tests/test_soat_notebooklm.py::test_O_KHONG_BAT_BUOC_chi_hop_le_khi_MAY_xac_nhan_BUOC_khong_cham_luat` — máy báo `BƯỚC 328: BUOC nay CHAM file luat ['CLAUDE.md']`, vì nhánh này xếp chồng trên nhánh BƯỚC 328 và máy đọc ĐIỂM TÁCH là `origin/main` lúc này, nên coi sửa `CLAUDE.md` của chính BƯỚC 332 là của BƯỚC 328 (mục `BƯỚC 328` khai `khong_bat_buoc_vi`). Hết đỏ khi BƯỚC 328 vào `main` và nhánh hợp nhất lại `origin/main` (mục `BƯỚC 332` là mục hỏi thật nên không bị phép kiểm này đòi gì).
+
+### Chưa làm · chưa đo
+
+- Năm cổng chưa chạy (leader: chỉ chạy sau khi BƯỚC 333 vào `main` và nhánh hợp nhất lại `origin/main`); `tools/buoc_cham_luat.py 332` sẽ báo CHAM LUAT `CLAUDE.md` — đúng và mong đợi (BƯỚC có mục hỏi thật, không có ô `khong_bat_buoc_vi`).
+- Chưa đo ảnh hưởng của hai câu mới tới hành vi mô hình ở phiên sau (không đo được bằng lệnh).
+- Không phán lại `docs/TIEU-CHI-DOC-TRUOC.md` :4280 và :3546 (xem trên).
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Giả thuyết bị bác:** *"sổ tay đã thấy mọi câu cũ liên quan"* — không: câu :4280 của TIEU-CHI nằm trong nguồn `TIEU-CHI-DOC-TRUOC.md @eef5040` mà sổ tay không nêu.
+- **Ước lượng sai của chính phiên này:** chưa có.
+- **KHÔNG nói:** *"hai sửa chữ đã đúng với mọi tài liệu"* (còn :4280); *"nhịp đọc ĐO 27 hằng tuần là kết luận đo"* (là quyết định của người dùng); *"đã chạy năm cổng"*.
+
+**Đánh số:** BƯỚC 332; **không mở ĐO**; **không mở lỗi mới** (lỗi lớn nhất `loi-da-mac.md` = 212; lỗi kế **213**). Mốc số test (cổng 5): không đổi (`docs/moc_so_test.json`; BƯỚC này không thêm test).
+
+**Năm cổng:** chưa chạy; sẽ chạy bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_332/nam_cong` khi leader báo, kết quả ở mô tả PR (`../vibe_logs_332/pr_body.md`).
