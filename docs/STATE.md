@@ -31151,3 +31151,57 @@ BƯỚC KHÔNG chạm file luật nào (danh sách ở đầu): mã đổi là `
 **Đánh số:** BƯỚC 330; **không mở ĐO**; **mở lỗi 213** (lỗi kế **214**). Mốc số test (cổng 5): `docs/moc_so_test.json` 6938 → 6956 bằng `tools/kiem_so_test_khong_giam.py --cap-nhat` (+18 = 6 + 2 + 10; đếm bằng thu thập, không cần chạy cổng 1); SAU khi hợp nhất `soat/soat-22-328` `5d3baab` (đã có BƯỚC 331, mốc 6950) và đếm lại bằng cùng lệnh: **6968** (= 6950 + 18). Câu *"mốc 6938"* ở khối BƯỚC 328 ngay trên là đúng cho cây của nó lúc viết, hết đúng sau BƯỚC 331 (ghi chú theo thời gian; câu cũ giữ nguyên).
 
 **Năm cổng:** chưa chạy (xem *Sổ tay* ở trên và bước hợp nhất); sẽ chạy ở commit cuối, SAU khi `origin/main` đã nằm trong nhánh, bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_330/nam_cong`, cùng `tools/buoc_cham_luat.py 330`; kết quả ở mô tả PR.
+
+## BƯỚC 333 — TAB "🏟️ SÂN ĐẤU" HIỆN NHÃN TIẾNG VIỆT CỦA BẢY PHÁN QUYẾT THAY MÃ THÔ (`BO_QUA`…) VÀ CÂU CHỜ SỬA THEO PHÉP ĐO 81–84 GIÂY (20/12/2026)
+
+**Mốc:** C1
+
+Phiên con của leader. Nhánh `app/nhan-san-dau-333` từ nhánh cục bộ `quy-trinh/ba-loi-dung-cu-330` (chứa 326–331), sau đó hợp nhất lại nhánh ấy ở `3927713` (đã thêm 328 và 330). Worktree ngoài repo `vibe_wt_333`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_333/`; đề bài `../vibe_logs_333/de_bai_333.md`. **Không đổi điểm, ngưỡng, sổ lệnh, số nào của bảng hay kết luận đo; không sửa file luật** (`CLAUDE.md` · `NGUYEN-TAC-DO-LUONG.md` · `MO-XE-KIEN-TRUC.md` · `SKILL.md` · `docs/TIEU-CHI-DOC-TRUOC.md` · `docs/LO-TRINH.md`).
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG**, 20/12/2026. Câu hỏi: *"Cho tab Sân đấu hiện nhãn tiếng Việt thay mã thô như `BO_QUA` không? Tôi đề xuất duyệt."* Trả lời: *"Duyệt theo đề xuất của bạn"*. Đề xuất: `../vibe_logs_leader/de-xuat-nhan-san-dau-2026-12-19.md`.
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026), câu chờ ở `app.py` :991: *"81–84 s không phải 'vài chục giây'"* nên chỉ đổi phần trong ngoặc thành *"(mất khoảng 1–2 phút: tải giá của các mã có quyết định)"*; không thêm test mới cho câu ấy (không có test nào đang ghim chữ cũ: `grep -rn "mất vài chục giây: tải giá" tests tools docs` ra rỗng).
+- **PHIÊN CON (BƯỚC này):** đặt tên và đột biến.
+
+### A — nhãn của bảy phán quyết trong ghi chú "kế hoạch B6" của tab
+
+**Trước:** ghi chú của tab in `phán quyết áp lên lệnh đã qua các cổng khác: MUA_NGAY: 11;` — mã thô của `ke_hoach_vao_lenh` (`bang_cho_tab`, `san_dau.py`).
+**Sau:** `san_dau.TEN_PHAN_QUYET_HIEN` (một dict, đặt kề `TEN_NHAN_HIEN`, tra bằng `.get(k, k)` cùng dạng) → `mua ngay: 11;`. Thứ tự giữ theo MÃ (`sorted`), số giữ nguyên.
+
+| mã | nhãn hiện |
+|---|---|
+| `KHONG_XET` | theo dõi |
+| `MUA_NGAY` | mua ngay |
+| `CHO_VUNG` | chờ vùng |
+| `BO_QUA` | bỏ qua |
+| `CHUA_LAP_DUOC` | chưa lập được |
+| `THIEU_KE_HOACH` | không có dòng kế hoạch |
+| `LECH_THANG_GIA` | kế hoạch lệch thang giá (không khớp) |
+
+`san_dau.py` KHÔNG được nhập `ke_hoach_vao_lenh` (`tests/test_ke_hoach_vao_lenh.py::CHO_PHEP_NHAP`) nên dict là văn bản thuần; năm khoá đầu buộc vào `ke_hoach_vao_lenh.HIEN_THI` bằng test (dưới). `tools/san_dau.py` KHÔNG đổi, và `bang` KHÔNG gọi `bang_cho_tab` (`grep -rn bang_cho_tab --include=*.py .` chỉ ra `app.py`, `san_dau.py` và tests) nên đầu ra `bang` — bảng chuẩn để tái lập — không đổi theo thiết kế. **Không chạy `bang` để so từng byte:** lệnh ấy kéo sổ thật từ Sheets về DB tạm; lập luận trên là bằng chứng, không phải một lần so.
+
+**Gác** (`tests/test_san_dau_tab.py`; test cũ `…ghi_chu_B6_khong_in_nguyen_dict_Python` sửa chữ mong đợi thành `mua ngay: 11;`; ba test mới):
+- `…ghi_chu_B6_hien_nhan_Viet_cua_du_bay_phan_quyet_va_khong_con_ma_tho` — một bảng giả có `dat` đủ BẢY mã (số thật chỉ có `MUA_NGAY`), mỗi mã một số riêng: câu hiện đủ bảy nhãn gõ tay trong test và không còn mã nào.
+- `…ghi_chu_B6_giu_nguyen_moi_con_so_chi_doi_chu_cua_nhan` — dựng lại CẢ câu từ các trường của `b6` (số dòng kế hoạch, bốn số chờ vùng, số khớp dưới cắt lỗ), nhãn gõ tay; và `mua ngay: <số thật>` trên bảng thật.
+- `test_ten_phan_quyet_hien_khop_HIEN_THI_cua_ke_hoach_vao_lenh_va_phu_du_bay_ma` — tập khoá bằng `HIEN_THI` ∪ {`THIEU_KE_HOACH`, `LECH_THANG_GIA`} và bằng bảy mã; mỗi nhãn bằng nhãn `HIEN_THI` viết thường; dict bằng bảng gõ tay.
+- **Đột biến: 13/13 ĐỎ**, nền xanh trước khi đục (`va_an_toan.dot_bien_bo`; kịch bản `../vibe_logs_333/dot_bien_333a.py` và `…333b.py`, nhật ký `dot.log` · `dot2.log`). Mười phát trên `san_dau.py`: bỏ dấu một nhãn · đổi chỗ hai nhãn · hiện mã thô (bỏ `.get`) · thiếu khoá `THIEU_KE_HOACH` · số `+1` · bỏ `sorted` · khoá thừa · bỏ ngoặc ở nhãn `LECH_THANG_GIA` · viết hoa một nhãn · sai một nhãn. Ba phát trên `ke_hoach_vao_lenh.py::HIEN_THI`: đổi chữ `THEO DÕI` · đổi chữ `BỎ QUA` · thêm khoá (hai bên trôi nhau). **Lần chạy đầu của kịch bản dừng ở phát thứ 8 vì NEO của tôi gõ sai (`NeoMoHo`, không phải sống sót; file hoàn trả);** ba phát còn lại chạy ở kịch bản thứ hai.
+- **Tại máy:** `tests/test_san_dau_tab.py` 32 passed trước khi thêm đột biến; bảy file liên quan (`test_san_dau_tab` · `test_san_dau` · `test_san_dau_b6` · `test_ke_hoach_vao_lenh` · hai `test_tai_lieu_khop_*` · `test_no_fabricated_data`) 242 passed, 1 skipped (`../vibe_logs_333/muc_tieu.log`); `chan_bia_so_lieu.py --quet-thay-doi` 0 chặn · 0 cảnh báo.
+
+### B — "mất vài chục giây" ở `app.py` :991: ĐO một lần
+
+Lệnh (CHỈ ĐỌC; từ gốc `vibe_preview`; kịch bản `../vibe_logs_333/do_gio.py`, chạy hai lần): đường của nút — `backend_doc_chung` + `load_so_ban_tin_from_google_sheets` + `load_quyet_dinh_san_dau_from_google_sheets` + `load_ke_hoach_from_google_sheets`, rồi `tools/san_dau.py::bang_cho_app` (tải giá thẳng, không ghi cache) — NGOÀI Streamlit. Trước và sau: `git status --short` ở `vibe_preview` không đổi (ghi vào `gs_truoc.txt`, so bằng `diff`); `python -B`; không `run_daily`, không ghi Sheets.
+
+| lần | đọc Sheets | `bang_cho_app` (tải giá 71/71 mã + phát lại) | tổng |
+|---|---|---|---|
+| 1 | 8,0 s | 75,5 s | **83,6 s** |
+| 2 | 6,2 s | 74,5 s | **80,7 s** |
+
+Đầu vào lúc đo (20/12/2026): 133 lệnh · 24.169 quyết định · 185 dòng kế hoạch; nến cuối 18/12/2026; `ma_thieu_gia` = 0. **Phán: "vài chục giây" KHÔNG đúng** (≈ 1,3–1,4 phút); `app.py` :991 nay nói *"mất khoảng 1–2 phút"*. **Giới hạn nói thẳng:** (1) **Streamlit Cloud CHƯA ĐO** — số trên là máy của người dùng, mạng của máy ấy; Cloud có thể chậm hơn hoặc nhanh hơn. (2) Hai lần, một ngày, một giờ (ƯỚC LƯỢNG về độ dao động: 3 s giữa hai lần, không đủ để nói về đuôi). (3) Có bộ đệm 30 phút (`@st.cache_data(ttl=1800)`) nên chỉ lần bấm đầu chậm; lần đo là lần "lạnh" ở phía Sheets (kết nối mới), không phải lần "lạnh" của mọi bộ đệm của Streamlit. (4) Hai câu khác cũng nói *"mất vài chục giây"* — `app.py` :759 và :849 (tab khác) — KHÔNG đo, KHÔNG đổi ở BƯỚC này.
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Bị bác:** *"mất vài chục giây"* (viết ở BƯỚC 257, lúc chưa có phép đo) — đo 81–84 s. Giữ làm lịch sử: câu ấy đúng với số mã ít hơn và sổ ngắn hơn lúc dựng; không biết đúng từ bao giờ hết đúng vì không có phép đo cũ.
+- **Không nói:** *"đầu ra `tools/san_dau.py bang` không đổi từng byte"* như một kết quả so sánh (chỉ lập luận từ mã, ở trên); *"đo trên Streamlit Cloud"*.
+
+**Đánh số:** BƯỚC 333; **không mở ĐO; không mở lỗi mới** (lỗi kế vẫn **214**). Mốc số test (cổng 5): `docs/moc_so_test.json` 6968 → 6971 bằng `tools/kiem_so_test_khong_giam.py --cap-nhat` (+3 test mới của phần A; số đếm bằng thu thập). **Năm cổng:** chưa chạy (chờ leader báo `328 + 330 đã vào main`, rồi hợp nhất `origin/main` và đẩy PR trước); kết quả ở mô tả PR.
