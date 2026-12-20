@@ -988,7 +988,7 @@ def _khoi_san_dau():
     if st.button("📥 Tải giá và phát lại sân đấu", key="san_dau_chay"):
         st.session_state["san_dau_da_bam"] = True
     if not st.session_state.get("san_dau_da_bam"):
-        st.info("Chưa phát lại. Bấm nút trên (mất vài chục giây: tải giá của các mã có quyết định).")
+        st.info("Chưa phát lại. Bấm nút trên (mất khoảng 1–2 phút: tải giá của các mã có quyết định).")
         return
     try:
         with st.spinner("Phát lại các tài khoản…"):

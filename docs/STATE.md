@@ -31086,11 +31086,131 @@ BƯỚC KHÔNG chạm file luật nên KHÔNG hỏi thật: mục `BƯỚC 328` 
 
 **Năm cổng:** chưa chạy (leader chưa báo máy rỗi và BƯỚC 327 chưa vào `main`); sẽ chạy ở commit cuối, SAU khi `origin/main` đã nằm trong nhánh, bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_328/nam_cong`, cùng `tools/buoc_cham_luat.py 328`; kết quả ở mô tả PR.
 
+## BƯỚC 330 — BA LỖI TRONG DỤNG CỤ TEST CỦA CHÍNH DỰ ÁN: `va_an_toan.dot_bien_bo` BÁO "n/n ĐỎ" TRÊN NỀN ĐỎ (LỖI 205 ĐÓNG) · TEST ĐỤC CHẠY TRÊN GỐC REPO THẬT · VÒNG TRÒN NHẬP BẢY TÊN CÓ Ở CẢ GỐC LẪN `tools/` (LỖI 213) (19/12/2026)
+
+**Mốc:** quy-trinh — sửa ba lỗi của dụng cụ test (đục thử, canh rác, thứ tự thu thập); không phục vụ mốc sản phẩm nào của `docs/LO-TRINH.md`
+
+Phiên con của leader. Nhánh `quy-trinh/ba-loi-dung-cu-330` từ `origin/main` `a16a01b`, sau đó hợp nhất nhánh cục bộ `soat/soat-22-328` (`b709986`, đã chứa BƯỚC 329 · 326 · 327). Worktree ngoài repo `vibe_wt_330`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_330/`; đề bài `../vibe_logs_330/de_bai_330.md`. **Không đổi hành vi sản phẩm, điểm, ngưỡng, sổ lệnh hay kết luận đo; không sửa file luật** (`CLAUDE.md` · `NGUYEN-TAC-DO-LUONG.md` · `MO-XE-KIEN-TRUC.md` · `SKILL.md` · `docs/TIEU-CHI-DOC-TRUOC.md` · `docs/LO-TRINH.md`).
+
+### Quyết định (ghi rõ AI quyết)
+
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026; người dùng vắng 19/12/2026: *"làm cho đến khi hết quota và đừng hỏi lại tôi"*), vòng grilling đầu lượt: (1) `dot_bien_bo` nổ `NenDoKhongXanh` trước phát đầu, thông báo ngắn (lệnh, mã thoát, 20 dòng cuối); `dot_bien` đơn KHÔNG đổi; (2) B: mọi test của `tests/test_bo_dot_bien.py` gọi `dot_bien*` chạy trên gốc giả, trừ `test_MUC_GOC_REPO…` ở lại gốc thật; (3) C: liệt kê MỌI cặp trùng tên trước; sản xuất không dính thì sửa ở phía test bằng MỘT chỗ cho cả lớp, không chạm file sản xuất, nạp-theo-đường-dẫn-có-bí-danh là lựa chọn cuối; sản xuất dính thì báo ngay; (4) tối đa MỘT dòng lỗi mới, cho C nếu nó là một lớp có gác máy; B chỉ ghi ở STATE nếu không có dòng cũ để thêm ngày; (5) ghi sổ chung SAU khi BƯỚC 328 vào `main`.
+- **QUYẾT ĐỊNH CỦA LEADER, chọn ngày làm:** quy tắc T7 (*"Việc quy trình chiếm tối đa 1/3 số BƯỚC mỗi tuần"*, `docs/LO-TRINH.md`) **đã trượt ở tuần 51 từ trước BƯỚC này**; lô BƯỚC 330 được làm NGAY TRONG tuần này có chủ đích, không phải sơ suất. Nói thẳng ở đây để T7 không đọc nhầm là đạt.
+- **PHIÊN CON (BƯỚC này):** mọi thứ còn lại; không `gh workflow run`, không ghi Sheets, không `run_daily`, không chạm `vibe_wt_326` · `vibe_wt_327` · `vibe_wt_328`.
+
+### A — lỗi 205: `dot_bien_bo` chạy lệnh MỘT lần trên nền chưa đục
+
+Ca thật: BƯỚC 289 (20/11/2026) — một bộ đục chạy trên baseline đỏ in `37/37 do` và `SONG: []`, vì `dot_bien` chỉ hỏi *"lệnh có thất bại không"*.
+
+**Sửa (`tools/va_an_toan.py`):** trước phát đầu tiên, `dot_bien_bo` chạy `lenh` MỘT lần trên file nguyên trạng; mã thoát khác 0 thì nổ `NenDoKhongXanh` với *lệnh*, `exit <mã>` và 20 dòng cuối của stdout + stderr (`SO_DONG_DUOI_NEN_DO = 20`), không đục phát nào, không in gì, file không bị động tới. Nền xanh: giá trị trả và các dòng in GIỮ NGUYÊN. Hàm trợ `_chay(lenh)` dùng chung với `dot_bien` (cùng `cwd=GOC`, đọc lúc chạy).
+- **Giá:** thêm đúng MỘT lượt chạy lệnh mỗi lần gọi `dot_bien_bo`; bộ rỗng KHÔNG chạy nền (không có gì để canh). Với một bộ 37 phát (như BƯỚC 289) đó là 38 lượt thay vì 37, tức ≈ +2,7% (ước lượng số lượt chạy, không phải thời gian đo).
+- **`dot_bien` (đơn) KHÔNG cần:** kết quả của nó là một `bool` người gọi tự đọc, và `mong_doi` đã cho phép thử ca nền xanh (mọi giá trị khác `"DO"` đảo chiều: trả `True` khi lệnh KHÔNG thất bại). Phán: không đổi.
+- **Người gọi** (`grep -rn dot_bien_bo --include=*.py`): `tests/test_bo_dot_bien.py` (gác), `docs/do-307/dot_bien_307.py` · `docs/do-308/dot_bien_308.py` · `docs/do-309/dot_bien_309.py` (kịch bản đo đã chạy, KHÔNG chạy lại ở BƯỚC này); `tests/test_cau_truc_gia_lat2.py` và `tests/test_lenh_trong_tai_lieu.py` chỉ NHẮC tên trong docstring. Nếu một kịch bản cũ chạy lại trên nền đỏ, nay nổ thay vì in `n/n`.
+- **Gác:** `tests/test_bo_dot_bien.py`, 6 test mới (`test_NEN_DO_thi_NO_va_KHONG_duc_phat_nao` — đếm số lần lệnh chạy bằng một file đếm: đúng 1; `…_khong_IN_gi_ra_tay`; `test_LOI_chi_giu_20_dong_CUOI…`; `test_LOI_co_ca_STDERR…`; `test_NEN_XANH_chay_them_DUNG_mot_lan_va_ket_qua_nhu_cu` — 3 lần chạy cho 2 phát, đúng chữ các dòng in; `test_BO_RONG_khong_chay_nen`). **Đỏ trước khi sửa:** ở lần chạy đầu (5 test mới) 4 đỏ / 9 xanh (`../vibe_logs_330/a_do_truoc.log`; `test_BO_RONG_khong_chay_nen` xanh vì hành vi cũ cũng không chạy nền: nó giữ hành vi KHÔNG đổi); `test_LOI_co_ca_STDERR…` thêm SAU lần đục đầu nên không có lượt đỏ riêng. **Xanh sau:** 50 passed cùng `tests/test_cua_quy_trinh.py` (`a_xanh_sau.log`).
+- **Đột biến: 16/16 ĐỎ** (`va_an_toan.dot_bien_bo`, kịch bản `../vibe_logs_330/dot_bien_a.py`, nhật ký `dot_bien_a.log`; nền xanh trước khi đục — chính phép kiểm của lỗi 205): bỏ nền · nền chạy luôn · không nổ · đảo chiều `!= 0` → `== 0` · không cắt 20 dòng cuối · hằng số 20 → 5 và → 40 · thiếu mã thoát · thiếu lệnh · chỉ stdout · chỉ stderr · lấy 20 dòng ĐẦU · `dot_bien` đảo chiều · nền chạy sau vòng · nền chạy lệnh khác · ngoại lệ khác kiểu. **Lần đục đầu 14/16: hai phát sống sót là lỗi của GÁC, không của mã** — (1) thông báo lỗi chứa đường file nên điều kiện *"nêu lệnh"* xanh bằng chữ `muc_tieu` của chính đường; (2) test stderr in chuỗi `NOI_DUNG_STDERR` nằm sẵn trong LỆNH (thông báo nêu lệnh nên xanh dù mất stderr). Sửa: tìm chữ `python -c import sys` (chỉ có ở phần lệnh), và chuỗi stderr ghép lúc chạy. Chạy lại: 16/16.
+
+### B — `test_HOAN_TRA_nguyen_trang_sau_ca_bo` đỏ lần chạy đầu ở worktree MỚI (thấy ở PR #337)
+
+**Giả thuyết của leader (suy từ mã, chưa chạy): ĐÚNG VỀ CƠ CHẾ.** Các test không-rác của `tests/test_bo_dot_bien.py` dùng gốc repo THẬT (`va_an_toan.GOC`) nên `kiem_khong_de_rac` thấy mục mới mà TIẾN TRÌNH KHÁC tạo ra ở gốc thật trong lúc lượt đục chạy. Hai test rác đã dùng gốc giả (`_goc_gia`, BƯỚC 211), các test kia thì chưa.
+- **Tái hiện xác định** (`../vibe_logs_330/repro_b.py` → `repro_b.log`): một lệnh tạo mục `.tam_test_repro_330` ở gốc thật trong lúc `dot_bien` chạy → `RacSauDotBien … ['.tam_test_repro_330']`.
+- **Bên tạo:** `.tam_test/` do `tests/test_chan_bia_so_lieu.py::test_quet_repo_bat_duoc_mau_chan` tạo (`tools/duyet_repo.THU_MUC_TAM_TEST`); nó CHƯA CÓ ở worktree mới (gitignore) nên chạy cổng 1 song song (`pytest -n auto`) lần đầu thấy nó mọc đúng lúc; lần sau nó đã có sẵn nên xanh — khớp *"đỏ lần đầu, xanh khi chạy lại"*.
+- **Tái hiện đồng thời THẬT: KHÔNG ra** — ba lượt chạy song song (`test_chan_bia_so_lieu.py` cùng `test_bo_dot_bien.py`, xoá `.tam_test/` trước mỗi lượt) đều xanh; lỗi phụ thuộc thời điểm (cửa sổ mỗi lượt đục ~0,1–0,2 s trong 2 s). Lượt thử đồng thời dày hơn (8 vòng) bị cửa an toàn chặn vì có `rm -rf` trong `bash -c`, và tôi không lách; nên cơ chế được chứng minh bằng tái hiện xác định, KHÔNG bằng tái hiện ngẫu nhiên.
+- **Sửa (`tests/test_bo_dot_bien.py`):** fixture `autouse` `_goc_gia_mac_dinh` trỏ `vat.GOC` sang gốc giả trong `tmp_path` cho MỌI test của file, trừ tập `_DUNG_GOC_THAT` = `{test_MUC_GOC_REPO_doc_duoc_va_KHONG_rong}` (test ấy kiểm chính phép đọc gốc thật); `_goc_gia` thành idempotent (`mkdir(exist_ok=True)`). Không đổi `kiem_khong_de_rac`, không đổi file `tools/`.
+- **Gác:** `test_MOI_test_dot_bien_chay_tren_GOC_GIA` (đỏ khi fixture hỏng: `../vibe_logs_330/b_do_truoc.log`, 1 đỏ / 15 xanh vì hai test rác tự gọi `_goc_gia`) và `test_CHI_test_khong_goi_dot_bien_moi_duoc_dung_goc_THAT` (AST: miễn trừ không giao với test có gọi `vat.dot_bien*`, và test được miễn có thật). **Đột biến 9/9 ĐỎ** (`dot_bien_b.py`, `dot_bien_b.log`): fixture không làm gì (= trạng thái trước khi sửa) · miễn cả file · miễn theo tên khác · thêm một test gọi `dot_bien` vào tập miễn · tên miễn không tồn tại · bỏ miễn (test gốc thật chạy trên gốc giả) · gốc giả trỏ `tmp_path` · bỏ `monkeypatch` · bỏ `exist_ok`.
+- **Dòng lỗi:** KHÔNG có dòng cũ để thêm ngày cho ca này (`loi-da-mac.md` có lỗi 76 cho rác sau đục và không nhắc `_goc_gia`; BƯỚC 211 ở đây chỉ có đoạn trong STATE, không dòng bảng) → chỉ ghi ở STATE, theo QUYẾT ĐỊNH 4.
+
+### C — vòng tròn nhập `hau_kiem_loi` khi thu thập `tests/test_chuong_bai_hoc.py` cùng một số file khác (lỗi 213)
+
+**Vòng.** `tests/test_chuong_bai_hoc.py:30` → `sheets_store.py:55 import hau_kiem_loi` ra `tools/hau_kiem_loi.py` (khi `tools/` đứng trước gốc trên `sys.path`) → `tools/hau_kiem_loi.py:45 import hau_kiem_loi as hk` là CHÍNH NÓ, mới nạp nửa chừng → `:63 CHUOI_MODEL = (hk.MODEL, hk.MODEL_DU_PHONG)` nổ `AttributeError: partially initialized module 'hau_kiem_loi' … has no attribute 'MODEL' (most likely due to a circular import)`. Ba file làm `tools/` đứng đầu và lộ lỗi khi đứng TRƯỚC `test_chuong_bai_hoc.py` (đo từng đôi trên `a16a01b`): `test_chuong_bao_quet.py` · `test_do_roi_nhip.py` · `test_script_chay_duoc_tren_windows.py` (đôi với `test_lich_cron_chuong.py` · `test_suc_khoe.py` · `test_cua_so_du_lieu_quet.py` thì không nổ). Lệnh tái lập: `./.venv/Scripts/python.exe -m pytest --co -q -p no:cacheprovider tests/test_chuong_bao_quet.py tests/test_chuong_bai_hoc.py` → mã thoát 2, `1 error` (`../vibe_logs_330/co_truoc.log`).
+
+**Không một mình `hau_kiem_loi`: BẢY tên có ở cả gốc lẫn `tools/`** (tính từ đĩa: `ban_tin` · `cham_xac_nhan` · `hau_kiem_loi` · `keo_bang_gia` · `san_dau` · `soan_ung_vien` · `suc_khoe`; gốc ∩ `backtest/` và `tools/` ∩ `backtest/` đều rỗng). Cả bảy `tools/<tên>.py` đều có đúng một `import <tên>` tự trỏ về module gốc; nhập ngược: gốc có `ban_tin.py` · `sheets_store.py` (→ `hau_kiem_loi`), `keo_bang_gia.py` · `soan_ung_vien.py` · `vong_hoc_gia.py` (→ `cham_xac_nhan`), `thi_truong_gia.py` (→ `san_dau`). **91 file test** trên `a16a01b` có `sys.path.insert(0, …tools…)` ở mức module (`git grep -l "sys.path.insert(0, .*tools" a16a01b -- tests | wc -l`; 95 trên cây hợp nhất): lớp nằm ở THỨ TỰ thu thập, không ở một file.
+
+**Sản xuất KHÔNG dính — đo tĩnh, không suy.** `../vibe_logs_330/mo_phong_sys_path.py` mô phỏng `sys.path` của một script chạy `python <file>` từ gốc repo (path đầu = thư mục script; theo thứ tự nguồn áp từng `sys.path.insert/append`; mỗi `import` giải ra file thật; đệ quy vào module gốc và `tools/` được nhập) và gắn cờ mọi lần một tên cặp giải ra `tools/`. **Máy đo tự kiểm trên một repo giả** (`kiem_mo_phong.py`): script đặt gốc trước `tools/` → không cờ, chạy thật exit 0; script đặt `tools/` sau cùng → cờ, chạy thật exit 1 (`AttributeError … 'xx' has no attribute 'A'`). Chạy trên 99 `tools/*.py` + `run_daily.py` + `app.py` (`mo_phong_tat_ca.log`): **0 lần một tên cặp giải ra `tools/`**; ba dòng *"không hiểu đường"* chỉ là `DUONG_CONG_CU` (`chay_chinh_thuc_thi_truong_gia.py` · `hieu_chuan_sua_c4.py` · `oracle_tang2_thi_truong_gia.py`, dụng cụ đo ngoài sản xuất, chỉ `append`). Không file gốc nào chèn `tools/` vào `sys.path` (`grep -n "sys.path" backtest/engine.py backtest/run.py experiment_khoi_ngoai*.py fetch_khoi_ngoai.py` — chỉ chèn GỐC). Điểm vào của hai workflow đề bài: `tools/hau_kiem_loi.py` đặt `GOC / "tools"` rồi `GOC` (gốc ở trên cùng, dòng 34–37) và `tools/chuong_bai_hoc.py` không bị cờ; `app.py:948` chạy `tools/san_dau.py` như tiến trình con và nó đặt gốc trước. **Giới hạn:** nhập LƯỜI trong thân hàm (app có `import san_dau`, `hau_kiem_loi`, `ban_tin`, `cham_xac_nhan`, `suc_khoe` ở thân hàm) không mô phỏng — nhưng ở app `sys.path` không bao giờ có `tools/` (không file gốc chèn nó); và đây là phép đo MỘT lần, chưa là gác.
+
+**Sửa ở phía test, MỘT chỗ cho cả lớp (`tests/conftest.py`):** `dua_goc_len_truoc_tools()` (bỏ mọi bản gốc cũ trong `sys.path`, chèn gốc ở chỉ số 0) và `pytest_collectstart(collector)` gọi nó TRƯỚC mỗi lần thu thập — kể cả khi nhập một file test. Một file test vẫn tự đặt `tools/` lên đầu cho CHÍNH nó như cũ; chỉ phần thừa hưởng từ file thu thập trước bị bỏ. Không chạm file sản xuất, không nạp module theo đường dẫn.
+- **Gác:** `tests/test_thu_tu_sys_path_cap_trung_ten.py` (file mới, 10 test): cặp tính từ đĩa (không gõ tay); ca thật hai file đúng thứ tự thu thập; mỗi cặp (7) giải ra BẢN GỐC sau khi hàm chạy — kịch bản con tự kiểm trạng thái xấu có thật xấu trước khi gọi hàm, gốc đứng đầu đúng một lần; AST: `pytest_collectstart` gọi `dua_goc_len_truoc_tools` và hàm ấy dùng `sys.path.insert(0, …)` không `append`. **Đỏ trước khi sửa:** 9 đỏ / 1 xanh, ca thật hiện đúng `partially initialized module 'hau_kiem_loi' … 'MODEL'` (`c_do_truoc.log`). **Xanh sau:** 10 passed (`c_xanh_sau.log`). **Máy đo tự bắt lỗi của chính nó hai lần khi viết:** kịch bản con ban đầu cho `find_spec` ra bản GỐC ngay cả ở "trạng thái xấu" vì cwd của `-c` là gốc repo và vì đầu file `conftest` tự chèn gốc lúc nhập; thêm khẳng định *"trạng thái xấu phải ra `tools/`"* mới lộ ra, sửa rồi mới tin.
+- **Đột biến: 9/9 ĐỎ** (`dot_bien_c.py`, `dot_bien_c.log`; nền xanh): hook không làm gì · hook đổi tên · `append` thay `insert(0)` · `insert(1)` · bỏ vòng gỡ bản cũ (`sys.path` phình mỗi lần thu thập — bắt bằng khẳng định "đúng một lần") · gốc tính sai (thư mục `tests`) · chỉ làm ở `Session` · chèn `tools/` thay gốc · chỉ chèn khi chưa có.
+- **Kiểm không-vỡ:** `pytest tests/ --co -q`: 6774 → 6792 test, 0 lỗi thu thập (`c_co_tat_ca_truoc.log` trên `vibe_preview` sạch, `c_co_tat_ca_sau.log`); +18 là đúng số test mới của ba phần (6 + 2 + 10). 327 test của các file chạm tới và lân cận xanh (`muc_tieu_1.log`).
+- **Lần thấy thứ hai (BƯỚC 326):** `tests/test_san_giao_dich_theo_ngay.py::test_cac_duong_tai_gia_truyen_san_theo_NGAY_CUOI_cua_cua_so` nạp `keo_bang_gia` · `tools/hau_kiem_loi.py` · `cham_xac_nhan` theo ĐƯỜNG DẪN (`importlib.util.spec_from_file_location`, `monkeypatch.syspath_prepend`) vì BƯỚC 326 đã đụng đúng lỗi này ở cổng 4. **Để nguyên theo QUYẾT ĐỊNH của leader** (không sai; chỉ là cách tự vệ cục bộ cho một lớp mà nay có gác chung). Câu *"thứ tự `sys.path` do file test khác quyết định"* trong comment của nó chính là lỗi 213.
+
+### Lỗi 213 và lớp còn hở
+
+Dòng 213 ở `.claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md` (lớp `gac-hong`, 63 ngày kể từ `befd79b` BƯỚC 204, 17/10/2026, nguồn `git` ở `docs/loi-phan-lop.json`; `tools/doc_bang_loi.py` → `192 lỗi · phân lớp đầy đủ`, máy chặn `107/192`, dòng tự khai ở `loi-da-mac.md` sửa theo). Lớp còn hở, nói thẳng: (1) gác chỉ phủ THU THẬP, không phủ nhập lười lúc chạy test; (2) phép đo "sản xuất không dính" là MỘT lần, chưa là gác — một script mới của `tools/` đặt `tools/` lên đầu rồi nhập tên cặp sẽ không bị máy nào bắt; (3) `tests/test_san_giao_dich_theo_ngay.py` vẫn có đường tự vệ riêng. Lỗi 205 đóng bằng một đoạn có ngày ngay ở cuối dòng của nó (`**ĐÓNG 19/12/2026 (BƯỚC 330)**`), bảng đếm dòng 205 vẫn mang `⚠️ một phần` vì dụng cụ đục ngoài repo của BƯỚC 289 và ba kịch bản `docs/do-307..309` chưa được chạy lại.
+
+### Sổ tay NotebookLM
+
+BƯỚC KHÔNG chạm file luật nào (danh sách ở đầu): mã đổi là `tools/va_an_toan.py`, `tests/conftest.py`, ba file test, ba file ghi sổ (`docs/STATE.md` · `docs/HANDOFF.md` · `docs/soat-notebooklm.json`), `docs/moc_so_test.json`, `docs/loi-phan-lop.json`, và hai chỗ ở `.claude/skills/quy-trinh-lam-viec/references/loi-da-mac.md` (đoạn đóng dòng 205 và dòng 213 — không phải `SKILL.md`). Khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json` mục `BƯỚC 330`; máy xác nhận bằng `tools/buoc_cham_luat.py 330` SAU khi mục này nằm trong một commit. **Trên cây xếp chồng, `tests/test_soat_notebooklm.py::test_O_KHONG_BAT_BUOC_chi_hop_le_khi_MAY_xac_nhan_BUOC_khong_cham_luat` ĐỎ có chủ đích** (đã nói trước): nó đổ lỗi cho các BƯỚC miễn vì BƯỚC 327 sửa `docs/LO-TRINH.md` chưa vào `main`; nó xanh khi BƯỚC 327 và 328 đã nằm trong `main` — KHÔNG phải lỗi của BƯỚC này.
+
+### Giả thuyết bị bác · ước lượng đã sai · không nói
+
+- **Giả thuyết đúng một nửa:** *"B là chạy lại thì xanh vì `.tam_test/` đã tồn tại"* — đúng về cơ chế (tái hiện xác định), KHÔNG chứng minh được về thời điểm (tái hiện song song thật 3/3 xanh).
+- **Giả thuyết của đề bài C:** *"`hau_kiem_loi` có thể không đứng một mình"* — ĐÚNG, bảy tên. *"Sản xuất có thể dính"* — đo tĩnh: không (với giới hạn nhập lười ở trên).
+- **Sai của chính phiên này (bắt được):** (1) hai test của A xanh giả ở lần viết đầu (xem phần A); (2) kịch bản con của C ở lần viết đầu không dựng được trạng thái xấu (xem phần C); (3) tôi tạo worktree nhầm chỗ (bên trong `vibe_preview`), gỡ và dựng lại đúng `vibe_wt_330` trước khi sửa file nào.
+- **KHÔNG nói:** *"đã giải quyết MỌI lỗi thứ tự `sys.path`"* (chỉ thu thập); *"sản xuất không bao giờ dính"* (đo tĩnh một lần, mô phỏng không phủ nhập lười); *"B đã tái hiện được ở máy"* (chỉ tái hiện xác định); *"năm cổng xanh"* (chưa chạy: leader chưa báo máy rỗi và BƯỚC 327 · 328 chưa vào `main`).
+
+**Đánh số:** BƯỚC 330; **không mở ĐO**; **mở lỗi 213** (lỗi kế **214**). Mốc số test (cổng 5): `docs/moc_so_test.json` 6938 → 6956 bằng `tools/kiem_so_test_khong_giam.py --cap-nhat` (+18 = 6 + 2 + 10; đếm bằng thu thập, không cần chạy cổng 1); SAU khi hợp nhất `soat/soat-22-328` `5d3baab` (đã có BƯỚC 331, mốc 6950) và đếm lại bằng cùng lệnh: **6968** (= 6950 + 18). Câu *"mốc 6938"* ở khối BƯỚC 328 ngay trên là đúng cho cây của nó lúc viết, hết đúng sau BƯỚC 331 (ghi chú theo thời gian; câu cũ giữ nguyên).
+
+**Năm cổng:** chưa chạy (xem *Sổ tay* ở trên và bước hợp nhất); sẽ chạy ở commit cuối, SAU khi `origin/main` đã nằm trong nhánh, bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_330/nam_cong`, cùng `tools/buoc_cham_luat.py 330`; kết quả ở mô tả PR.
+
+## BƯỚC 333 — TAB "🏟️ SÂN ĐẤU" HIỆN NHÃN TIẾNG VIỆT CỦA BẢY PHÁN QUYẾT THAY MÃ THÔ (`BO_QUA`…) VÀ CÂU CHỜ SỬA THEO PHÉP ĐO 81–84 GIÂY (20/12/2026)
+
+**Mốc:** C1
+
+Phiên con của leader. Nhánh `app/nhan-san-dau-333` từ nhánh cục bộ `quy-trinh/ba-loi-dung-cu-330` (chứa 326–331), sau đó hợp nhất lại nhánh ấy ở `3927713` (đã thêm 328 và 330). Worktree ngoài repo `vibe_wt_333`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_333/`; đề bài `../vibe_logs_333/de_bai_333.md`. **Không đổi điểm, ngưỡng, sổ lệnh, số nào của bảng hay kết luận đo; không sửa file luật** (`CLAUDE.md` · `NGUYEN-TAC-DO-LUONG.md` · `MO-XE-KIEN-TRUC.md` · `SKILL.md` · `docs/TIEU-CHI-DOC-TRUOC.md` · `docs/LO-TRINH.md`).
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG**, 20/12/2026. Câu hỏi: *"Cho tab Sân đấu hiện nhãn tiếng Việt thay mã thô như `BO_QUA` không? Tôi đề xuất duyệt."* Trả lời: *"Duyệt theo đề xuất của bạn"*. Đề xuất: `../vibe_logs_leader/de-xuat-nhan-san-dau-2026-12-19.md`.
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026), câu chờ ở `app.py` :991: *"81–84 s không phải 'vài chục giây'"* nên chỉ đổi phần trong ngoặc thành *"(mất khoảng 1–2 phút: tải giá của các mã có quyết định)"*; không thêm test mới cho câu ấy (không có test nào đang ghim chữ cũ: `grep -rn "mất vài chục giây: tải giá" tests tools docs` ra rỗng).
+- **PHIÊN CON (BƯỚC này):** đặt tên và đột biến.
+
+### A — nhãn của bảy phán quyết trong ghi chú "kế hoạch B6" của tab
+
+**Trước:** ghi chú của tab in `phán quyết áp lên lệnh đã qua các cổng khác: MUA_NGAY: 11;` — mã thô của `ke_hoach_vao_lenh` (`bang_cho_tab`, `san_dau.py`).
+**Sau:** `san_dau.TEN_PHAN_QUYET_HIEN` (một dict, đặt kề `TEN_NHAN_HIEN`, tra bằng `.get(k, k)` cùng dạng) → `mua ngay: 11;`. Thứ tự giữ theo MÃ (`sorted`), số giữ nguyên.
+
+| mã | nhãn hiện |
+|---|---|
+| `KHONG_XET` | theo dõi |
+| `MUA_NGAY` | mua ngay |
+| `CHO_VUNG` | chờ vùng |
+| `BO_QUA` | bỏ qua |
+| `CHUA_LAP_DUOC` | chưa lập được |
+| `THIEU_KE_HOACH` | không có dòng kế hoạch |
+| `LECH_THANG_GIA` | kế hoạch lệch thang giá (không khớp) |
+
+`san_dau.py` KHÔNG được nhập `ke_hoach_vao_lenh` (`tests/test_ke_hoach_vao_lenh.py::CHO_PHEP_NHAP`) nên dict là văn bản thuần; năm khoá đầu buộc vào `ke_hoach_vao_lenh.HIEN_THI` bằng test (dưới). `tools/san_dau.py` KHÔNG đổi, và `bang` KHÔNG gọi `bang_cho_tab` (`grep -rn bang_cho_tab --include=*.py .` chỉ ra `app.py`, `san_dau.py` và tests) nên đầu ra `bang` — bảng chuẩn để tái lập — không đổi theo thiết kế. **Không chạy `bang` để so từng byte:** lệnh ấy kéo sổ thật từ Sheets về DB tạm; lập luận trên là bằng chứng, không phải một lần so.
+
+**Gác** (`tests/test_san_dau_tab.py`; test cũ `…ghi_chu_B6_khong_in_nguyen_dict_Python` sửa chữ mong đợi thành `mua ngay: 11;`; ba test mới):
+- `…ghi_chu_B6_hien_nhan_Viet_cua_du_bay_phan_quyet_va_khong_con_ma_tho` — một bảng giả có `dat` đủ BẢY mã (số thật chỉ có `MUA_NGAY`), mỗi mã một số riêng: câu hiện đủ bảy nhãn gõ tay trong test và không còn mã nào.
+- `…ghi_chu_B6_giu_nguyen_moi_con_so_chi_doi_chu_cua_nhan` — dựng lại CẢ câu từ các trường của `b6` (số dòng kế hoạch, bốn số chờ vùng, số khớp dưới cắt lỗ), nhãn gõ tay; và `mua ngay: <số thật>` trên bảng thật.
+- `test_ten_phan_quyet_hien_khop_HIEN_THI_cua_ke_hoach_vao_lenh_va_phu_du_bay_ma` — tập khoá bằng `HIEN_THI` ∪ {`THIEU_KE_HOACH`, `LECH_THANG_GIA`} và bằng bảy mã; mỗi nhãn bằng nhãn `HIEN_THI` viết thường; dict bằng bảng gõ tay.
+- **Đột biến: 13/13 ĐỎ**, nền xanh trước khi đục (`va_an_toan.dot_bien_bo`; kịch bản `../vibe_logs_333/dot_bien_333a.py` và `…333b.py`, nhật ký `dot.log` · `dot2.log`). Mười phát trên `san_dau.py`: bỏ dấu một nhãn · đổi chỗ hai nhãn · hiện mã thô (bỏ `.get`) · thiếu khoá `THIEU_KE_HOACH` · số `+1` · bỏ `sorted` · khoá thừa · bỏ ngoặc ở nhãn `LECH_THANG_GIA` · viết hoa một nhãn · sai một nhãn. Ba phát trên `ke_hoach_vao_lenh.py::HIEN_THI`: đổi chữ `THEO DÕI` · đổi chữ `BỎ QUA` · thêm khoá (hai bên trôi nhau). **Lần chạy đầu của kịch bản dừng ở phát thứ 8 vì NEO của tôi gõ sai (`NeoMoHo`, không phải sống sót; file hoàn trả);** ba phát còn lại chạy ở kịch bản thứ hai.
+- **Tại máy:** `tests/test_san_dau_tab.py` 32 passed trước khi thêm đột biến; bảy file liên quan (`test_san_dau_tab` · `test_san_dau` · `test_san_dau_b6` · `test_ke_hoach_vao_lenh` · hai `test_tai_lieu_khop_*` · `test_no_fabricated_data`) 242 passed, 1 skipped (`../vibe_logs_333/muc_tieu.log`); `chan_bia_so_lieu.py --quet-thay-doi` 0 chặn · 0 cảnh báo.
+
+### B — "mất vài chục giây" ở `app.py` :991: ĐO một lần
+
+Lệnh (CHỈ ĐỌC; từ gốc `vibe_preview`; kịch bản `../vibe_logs_333/do_gio.py`, chạy hai lần): đường của nút — `backend_doc_chung` + `load_so_ban_tin_from_google_sheets` + `load_quyet_dinh_san_dau_from_google_sheets` + `load_ke_hoach_from_google_sheets`, rồi `tools/san_dau.py::bang_cho_app` (tải giá thẳng, không ghi cache) — NGOÀI Streamlit. Trước và sau: `git status --short` ở `vibe_preview` không đổi (ghi vào `gs_truoc.txt`, so bằng `diff`); `python -B`; không `run_daily`, không ghi Sheets.
+
+| lần | đọc Sheets | `bang_cho_app` (tải giá 71/71 mã + phát lại) | tổng |
+|---|---|---|---|
+| 1 | 8,0 s | 75,5 s | **83,6 s** |
+| 2 | 6,2 s | 74,5 s | **80,7 s** |
+
+Đầu vào lúc đo (20/12/2026): 133 lệnh · 24.169 quyết định · 185 dòng kế hoạch; nến cuối 18/12/2026; `ma_thieu_gia` = 0. **Phán: "vài chục giây" KHÔNG đúng** (≈ 1,3–1,4 phút); `app.py` :991 nay nói *"mất khoảng 1–2 phút"*. **Giới hạn nói thẳng:** (1) **Streamlit Cloud CHƯA ĐO** — số trên là máy của người dùng, mạng của máy ấy; Cloud có thể chậm hơn hoặc nhanh hơn. (2) Hai lần, một ngày, một giờ (ƯỚC LƯỢNG về độ dao động: 3 s giữa hai lần, không đủ để nói về đuôi). (3) Có bộ đệm 30 phút (`@st.cache_data(ttl=1800)`) nên chỉ lần bấm đầu chậm; lần đo là lần "lạnh" ở phía Sheets (kết nối mới), không phải lần "lạnh" của mọi bộ đệm của Streamlit. (4) Hai câu khác cũng nói *"mất vài chục giây"* — `app.py` :759 và :849 (tab khác) — KHÔNG đo, KHÔNG đổi ở BƯỚC này.
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Bị bác:** *"mất vài chục giây"* (viết ở BƯỚC 257, lúc chưa có phép đo) — đo 81–84 s. Giữ làm lịch sử: câu ấy đúng với số mã ít hơn và sổ ngắn hơn lúc dựng; không biết đúng từ bao giờ hết đúng vì không có phép đo cũ.
+- **Không nói:** *"đầu ra `tools/san_dau.py bang` không đổi từng byte"* như một kết quả so sánh (chỉ lập luận từ mã, ở trên); *"đo trên Streamlit Cloud"*.
+
+**Đánh số:** BƯỚC 333; **không mở ĐO; không mở lỗi mới** (lỗi kế vẫn **214**). Mốc số test (cổng 5): `docs/moc_so_test.json` 6968 → 6971 bằng `tools/kiem_so_test_khong_giam.py --cap-nhat` (+3 test mới của phần A; số đếm bằng thu thập). **MỘT PR cho ba BƯỚC (QUYẾT ĐỊNH CỦA LEADER, 20/12/2026, tiết kiệm một vòng cổng + CI):** nhánh `app/nhan-san-dau-333` mang BƯỚC 328 + 330 + 333; mô tả PR ở `../vibe_logs_333/pr_body_gop.md`. BƯỚC 327 đã vào `main` (`b7eb85f`) trước khi đẩy; hợp nhất `origin/main` không đổi cây (`git diff 60d0437 HEAD --stat` rỗng). Sau hợp nhất `tools/buoc_cham_luat.py 328`, `330`, `333` đều ra *"khong cham luat"* và `tests/test_soat_notebooklm.py` 50 passed (`../vibe_logs_333/soat_sau_merge.log`). ⚠️ Các câu *"chưa chạy năm cổng"*, *"chờ `328 + 330` vào `main`"* và *"`test_O_KHONG_BAT_BUOC_…` đỏ trên cây xếp chồng"* ở khối BƯỚC 328, 330 và ở khối 🧭 BƯỚC 330 của `docs/HANDOFF.md` hết đúng từ 20/12/2026: năm cổng chạy MỘT lần trên cây gộp (`tools/nam_cong.py --thu-muc-log ../vibe_logs_333/nam_cong`), kết quả ở mô tả PR; câu cũ giữ nguyên làm lịch sử.
+
 ## BƯỚC 332 — HAI SỬA CHỮ Ở `CLAUDE.md` ĐÃ ĐƯỢC NGƯỜI DÙNG DUYỆT (GHI CHÚ TÁC VỤ 15:40 CHẠY BÙ; SÀN TRA THEO MÃ VÀ NGÀY) + MỘT MỆNH ĐỀ LỊCH SỬ CHUYỂN RA `docs/lich-su/` + NHỊP ĐỌC ĐO 27 GIỮ HẰNG TUẦN (20/12/2026)
 
 **Mốc:** quy-trinh — áp hai bản nháp `CLAUDE.md` của BƯỚC 328 sau khi người dùng duyệt, và ghi quyết định nhịp đọc ĐO 27
 
-Phiên con của leader. Nhánh `luat/claude-md-332` tạo từ nhánh BƯỚC 328 (`5d3baab`, đã chứa 329 · 326 · 331 · 327 và các ghi sổ của lượt soát 22), worktree ngoài repo `vibe_wt_332`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_332/`. **Chạm một file luật (`CLAUDE.md`)** nên HỎI THẬT sổ tay. Thứ tự hợp nhất do leader chọn: 327 → 328 cùng BƯỚC 330 (một PR) → BƯỚC 333 (nhãn tab Sân đấu) → **332**; khi đó nhánh hợp nhất lại `origin/main` TRƯỚC khi mở PR.
+Phiên con của leader. Nhánh `luat/claude-md-332` tạo từ nhánh BƯỚC 328 (`5d3baab`, đã chứa 329 · 326 · 331 · 327 và các ghi sổ của lượt soát 22), worktree ngoài repo `vibe_wt_332`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_332/`. **Chạm một file luật (`CLAUDE.md`)** nên HỎI THẬT sổ tay. Thứ tự hợp nhất thật: 327 (PR #374) → 328 + 330 + 333 (một PR, #375; 333 là nhãn tab Sân đấu) → **332**; khi đó nhánh hợp nhất lại `origin/main` TRƯỚC khi mở PR.
 
 ### Quyết định (ghi rõ AI quyết)
 
@@ -31131,6 +31251,6 @@ Mục `BƯỚC 332` của `docs/soat-notebooklm.json`, ghi bằng `tools/so_tay.
 - **Ước lượng sai của chính phiên này:** chưa có.
 - **KHÔNG nói:** *"hai sửa chữ đã đúng với mọi tài liệu"* (còn :4280); *"nhịp đọc ĐO 27 hằng tuần là kết luận đo"* (là quyết định của người dùng); *"đã chạy năm cổng"*.
 
-**Đánh số:** BƯỚC 332; **không mở ĐO**; **không mở lỗi mới** (lỗi lớn nhất `loi-da-mac.md` = 212; lỗi kế **213**). Mốc số test (cổng 5): không đổi (`docs/moc_so_test.json`; BƯỚC này không thêm test).
+**Đánh số:** BƯỚC 332; **không mở ĐO**; **không mở lỗi mới** (lỗi lớn nhất `loi-da-mac.md` = 213, của BƯỚC 330; lỗi kế **214**). Mốc số test (cổng 5): không đổi (`docs/moc_so_test.json`; BƯỚC này không thêm test; 6971 là mốc của BƯỚC 333).
 
 **Năm cổng:** chưa chạy; sẽ chạy bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_332/nam_cong` khi leader báo, kết quả ở mô tả PR (`../vibe_logs_332/pr_body.md`).
