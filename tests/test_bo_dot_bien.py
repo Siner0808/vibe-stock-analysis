@@ -312,3 +312,41 @@ def test_BO_RONG_khong_chay_nen(tmp_path):
     muc_tieu, lenh, dem = _bai_dem_lan_chay(tmp_path, xanh=False)
     assert vat.dot_bien_bo(muc_tieu, [], lenh, in_ra=False) == []
     assert _so_lan_chay(dem) == 0
+
+
+# ── LỖI 214 (CI 20/12/2026): `.pyc` cũ khớp theo (mtime nguồn tính bằng GIÂY NGUYÊN, kích thước) ──────────────
+# Hai lượt chạy liền nhau trong cùng một giây trên cùng một file cùng kích thước (`GIA_TRI = 1` -> `= 2`) thì lượt
+# sau chạy `.pyc` của lượt trước: đột biến BỊ GIẾT báo SỐNG (nền của BƯỚC 330 thêm đúng một lượt chạy liền trước phát
+# đầu, trên runner nhanh nó rơi vào cùng giây). Gác ở đây KHÔNG dùng đồng hồ: nó đọc `sys.dont_write_bytecode` BÊN TRONG
+# tiến trình con, nên xanh hay đỏ không phụ thuộc máy nhanh hay chậm.
+LENH_PHAI_KHONG_GHI_BYTECODE = ["-c", "import sys; sys.exit(0 if sys.dont_write_bytecode else 1)"]
+
+
+def _bai_khong_ghi_bytecode(tmp_path: Path, monkeypatch) -> Path:
+    monkeypatch.delenv("PYTHONDONTWRITEBYTECODE", raising=False)   # máy phát triển/CI không đặt sẵn biến này
+    muc_tieu = tmp_path / "muc_tieu.py"
+    muc_tieu.write_text("GIA_TRI = 1\n", encoding="utf-8")
+    return muc_tieu
+
+
+def test_BO_chay_lenh_voi_PYTHONDONTWRITEBYTECODE_nen_va_phat_deu_xanh(tmp_path, monkeypatch):
+    """Lệnh chỉ xanh khi tiến trình con KHÔNG ghi bytecode. Nền đỏ nếu bộ quên đặt biến (NenDoKhongXanh)."""
+    muc_tieu = _bai_khong_ghi_bytecode(tmp_path, monkeypatch)
+    song = vat.dot_bien_bo(muc_tieu, [("chi them chu thich", "GIA_TRI = 1", "GIA_TRI = 1  # khong doi")],
+                           LENH_PHAI_KHONG_GHI_BYTECODE, in_ra=False)
+    assert song == ["chi them chu thich"]
+
+
+def test_DOT_BIEN_don_cung_chay_voi_PYTHONDONTWRITEBYTECODE(tmp_path, monkeypatch):
+    """`dot_bien` (đơn) đi qua cùng `_chay`: với `mong_doi` khác "DO", True nghĩa là lệnh XANH dưới đột biến."""
+    muc_tieu = _bai_khong_ghi_bytecode(tmp_path, monkeypatch)
+    assert vat.dot_bien(muc_tieu, "GIA_TRI = 1", "GIA_TRI = 2", LENH_PHAI_KHONG_GHI_BYTECODE, mong_doi="XANH") is True
+    assert muc_tieu.read_text(encoding="utf-8") == "GIA_TRI = 1\n"
+
+
+def test_MOI_TRUONG_cua_tien_trinh_goi_van_den_tay_tien_trinh_con(tmp_path, monkeypatch):
+    """`env=` mà quên gộp `os.environ` làm mất PATH, SYSTEMROOT, biến của người dùng: biến khác vẫn phải qua."""
+    muc_tieu = _bai_khong_ghi_bytecode(tmp_path, monkeypatch)
+    monkeypatch.setenv("VIBE_BIEN_THU_214", "co")
+    lenh = ["-c", "import os, sys; sys.exit(0 if os.environ.get('VIBE_BIEN_THU_214') == 'co' else 1)"]
+    assert vat.dot_bien(muc_tieu, "GIA_TRI = 1", "GIA_TRI = 2", lenh, mong_doi="XANH") is True
