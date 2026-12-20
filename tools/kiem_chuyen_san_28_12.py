@@ -38,6 +38,8 @@ NGAY_CHOT_HNX = "2026-12-23"      # phiên HNX cuối cùng (Thông tư 139/2025
 NGAY_CHUYEN = "2026-12-28"        # phiên HOSE đầu tiên
 #: Độ lệch tương đối tối đa còn coi là "không đổi" (sai số làm tròn của nguồn), cả đóng cửa lẫn khối lượng.
 DUNG_SAI = 1e-9
+#: Số ngày lịch mỗi lượt đọc tải về (cửa sổ của `run_daily`). `so_sanh` dùng CÙNG số này để biết nến nào tự rơi ra.
+CUA_SO_NGAY = 1095
 
 
 def chup_mot_ma(df, nguon: str) -> dict:
@@ -65,7 +67,10 @@ def so_sanh(truoc: dict, sau: dict, hom_nay: str) -> list[str]:
     if truoc.get("nguon") != sau.get("nguon"):
         ly.append(f"nguồn đổi: {truoc.get('nguon')} → {sau.get('nguon')}")
     cu, moi = truoc["tu_ngay"], sau["tu_ngay"]
-    mat = sorted(set(cu) - set(moi))
+    # Cửa sổ trượt theo ngày: nến trước `dau` không được tải nữa nên vắng mặt là ĐÚNG (lỗi 215). Không lấy ngày đầu
+    # của bản mới làm mốc: nguồn chỉ còn trả nến từ 28/12 sẽ thành ĐẠT.
+    dau = (date.fromisoformat(hom_nay) - timedelta(days=CUA_SO_NGAY)).isoformat()
+    mat = sorted(d for d in set(cu) - set(moi) if d >= dau)
     if mat:
         ly.append(f"mất {len(mat)} nến cũ (đầu {mat[0]}, cuối {mat[-1]})")
     chung = sorted(set(cu) & set(moi))
@@ -84,7 +89,7 @@ def so_sanh(truoc: dict, sau: dict, hom_nay: str) -> list[str]:
 
 def doc_mot_ma(ma: str, hom_nay: date) -> dict:
     import nguon_gia_cong_khai as ng
-    ket = ng.lay_ohlcv(ma, hom_nay - timedelta(days=1095), hom_nay)
+    ket = ng.lay_ohlcv(ma, hom_nay - timedelta(days=CUA_SO_NGAY), hom_nay)
     return chup_mot_ma(ket.df, ket.nguon)
 
 
