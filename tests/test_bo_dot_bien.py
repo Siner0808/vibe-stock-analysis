@@ -88,6 +88,24 @@ def test_HOAN_TRA_nguyen_trang_sau_ca_bo(tmp_path):
 import pytest  # noqa: E402
 
 
+#: Test DUY NHẤT của file này cần gốc repo THẬT: nó kiểm chính phép đọc gốc thật.
+_DUNG_GOC_THAT = frozenset({"test_MUC_GOC_REPO_doc_duoc_va_KHONG_rong"})
+
+
+@pytest.fixture(autouse=True)
+def _goc_gia_mac_dinh(request, tmp_path, monkeypatch):
+    """MỌI test của file này chạy `dot_bien*` trên gốc GIẢ, trừ `_DUNG_GOC_THAT`.
+
+    Lỗi (BƯỚC 330, thấy ở PR #337): `dot_bien` canh `GOC` — gốc repo thật — xem có mục
+    MỚI không. Dưới `pytest -n auto` một worker khác tạo `.tam_test/` (nó chỉ mọc ở
+    worktree MỚI, mà `test_chan_bia_so_lieu.py::test_quet_repo_bat_duoc_mau_chan` tạo) đúng
+    lúc một lượt đục của test này đang chạy, và `RacSauDotBien` nổ oan; chạy lại thì xanh vì
+    `.tam_test/` đã có sẵn. Cùng cơ chế BƯỚC 211 đã xử cho hai test rác — nay áp cho cả file."""
+    if request.node.name in _DUNG_GOC_THAT:
+        return
+    _goc_gia(tmp_path, monkeypatch)
+
+
 def _goc_gia(tmp_path: Path, monkeypatch) -> Path:
     """`vat.GOC` trỏ sang một gốc GIẢ trong `tmp_path` cho riêng test này.
 
@@ -98,7 +116,7 @@ def _goc_gia(tmp_path: Path, monkeypatch) -> Path:
     đỏ 2/72 với `vibe-rac-thu-nghiem-2.tmp`. Cơ chế được thử y nguyên — `dot_bien`
     đọc `GOC` lúc chạy cho cả `cwd` lẫn `_muc_goc_repo()`."""
     goc = tmp_path / "goc_gia"
-    goc.mkdir()
+    goc.mkdir(exist_ok=True)        # fixture mặc định đã tạo; test rác gọi lại cho rõ nghĩa
     monkeypatch.setattr(vat, "GOC", goc)
     return goc
 
@@ -166,8 +184,169 @@ def test_LUOT_DUC_THU_SACH_thi_KHONG_no(tmp_path):
     assert da_giet is True
 
 
+def test_MOI_test_dot_bien_chay_tren_GOC_GIA(tmp_path):
+    """Ca thật của B: trước khi có fixture mặc định, `vat.GOC` là gốc repo THẬT."""
+    assert vat.GOC != GOC, "test dot_bien chay tren goc repo THAT"
+    assert tmp_path in vat.GOC.parents, f"goc gia nam ngoai tmp_path: {vat.GOC}"
+
+
+def test_CHI_test_khong_goi_dot_bien_moi_duoc_dung_goc_THAT():
+    """Miễn trừ `_DUNG_GOC_THAT` không được che một test GỌI `dot_bien*` (AST, không `in`)."""
+    import ast
+
+    cay = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    goi = set()
+    for f in ast.walk(cay):
+        if isinstance(f, ast.FunctionDef) and f.name.startswith("test_"):
+            for n in ast.walk(f):
+                if (isinstance(n, ast.Attribute) and n.attr in ("dot_bien", "dot_bien_bo")
+                        and isinstance(n.value, ast.Name) and n.value.id == "vat"):
+                    goi.add(f.name)
+    assert goi, "AST khong thay test nao goi dot_bien — may do cam"
+    # Hai vế: miễn trừ không giao với test gọi; và test được miễn trừ có thật trong file.
+    assert not (goi & _DUNG_GOC_THAT), sorted(goi & _DUNG_GOC_THAT)
+    ten_test = {f.name for f in ast.walk(cay) if isinstance(f, ast.FunctionDef)}
+    assert _DUNG_GOC_THAT <= ten_test, sorted(_DUNG_GOC_THAT - ten_test)
+
+
 def test_MUC_GOC_REPO_doc_duoc_va_KHONG_rong():
     """Một `_muc_goc_repo()` trả rỗng làm phép trừ luôn rỗng — gác câm."""
     muc = vat._muc_goc_repo()
     assert len(muc) > 20, f"goc repo chi thay {len(muc)} muc — doc hong?"
     assert "tools" in muc and "tests" in muc
+
+
+# ══ Nền đo phải XANH — lỗi 205 ═════════════════════════════════════════
+# BƯỚC 289 (20/11/2026): một bộ đột biến chạy trên baseline ĐỎ in "37/37 do"
+# và `SONG: []` — vì `dot_bien` chỉ hỏi "lệnh có thất bại không". BƯỚC 330 cho
+# `dot_bien_bo` chạy lệnh MỘT lần trên file chưa đục; đỏ thì nổ, không đục gì.
+
+
+def _bai_dem_lan_chay(tmp_path: Path, *, xanh: bool, so_dong_in: int = 0):
+    """File đích + lệnh GHI THÊM một dòng vào `dem.txt` mỗi lần chạy.
+
+    Số dòng của `dem.txt` là số lần lệnh đã chạy — thứ duy nhất phân biệt
+    được "không đục gì" với "đục rồi mới thấy". `xanh=False` làm baseline đỏ
+    (GIA_TRI = 2, lệnh đòi 1)."""
+    muc_tieu = tmp_path / "muc_tieu.py"
+    muc_tieu.write_text(f"GIA_TRI = {1 if xanh else 2}\n", encoding="utf-8")
+    dem = tmp_path / "dem.txt"
+    lenh = ["-c",
+            f"import sys; sys.path.insert(0, {str(tmp_path)!r}); "
+            f"open({str(dem)!r}, 'a').write('x\\n'); "
+            f"[print('dong', i) for i in range({so_dong_in})]; "
+            "import muc_tieu; "
+            "sys.exit(0 if muc_tieu.GIA_TRI == 1 else 1)"]
+    return muc_tieu, lenh, dem
+
+
+def _so_lan_chay(dem: Path) -> int:
+    return len(dem.read_text().splitlines()) if dem.exists() else 0
+
+
+def test_NEN_DO_thi_NO_va_KHONG_duc_phat_nao(tmp_path):
+    """Ca thật của lỗi 205: nền đỏ + bộ đột biến -> nổ, và lệnh chạy ĐÚNG 1 lần."""
+    muc_tieu, lenh, dem = _bai_dem_lan_chay(tmp_path, xanh=False)
+    goc = muc_tieu.read_bytes()
+    with pytest.raises(vat.NenDoKhongXanh) as e:
+        vat.dot_bien_bo(
+            muc_tieu,
+            [("chet", "GIA_TRI = 2", "GIA_TRI = 99"),
+             ("vo hai", "GIA_TRI = 2", "GIA_TRI = 2  # vo hai")],
+            lenh, in_ra=False)
+    assert _so_lan_chay(dem) == 1, (
+        f"lenh chay {_so_lan_chay(dem)} lan: nen do ma van duc phat")
+    assert muc_tieu.read_bytes() == goc, "nen do ma file bi dong vao"
+    assert "exit 1" in str(e.value), "loi khong neu ma thoat"
+    # `duong` cũng chứa "muc_tieu" nên phải tìm phần CHỈ lệnh mới có.
+    assert "python -c import sys" in str(e.value), "loi khong neu LENH da chay"
+
+
+def test_LOI_co_ca_STDERR_vi_mot_traceback_nam_o_do(tmp_path):
+    """Nền đỏ vì mã nổ (ImportError…) in ra stderr — đó là thứ người đọc cần nhất."""
+    muc_tieu = tmp_path / "muc_tieu.py"
+    muc_tieu.write_text("GIA_TRI = 1\n", encoding="utf-8")
+    # Chuỗi ghép lúc chạy: nếu viết liền thì chính LỆNH (có trong thông báo) đã chứa nó.
+    lenh = ["-c", "import sys; print('NOI_DUNG_' + 'STDERR', file=sys.stderr); "
+                  "sys.exit(3)"]
+    with pytest.raises(vat.NenDoKhongXanh) as e:
+        vat.dot_bien_bo(muc_tieu, [("a", "GIA_TRI = 1", "GIA_TRI = 2")],
+                        lenh, in_ra=False)
+    assert "NOI_DUNG_STDERR" in str(e.value) and "exit 3" in str(e.value)
+
+
+def test_NEN_DO_khong_IN_gi_ra_tay(tmp_path, capsys):
+    """Nổ thì không được in dòng "0/n do" hay "n/n do" nào — chính thứ gây lỗi."""
+    muc_tieu, lenh, _ = _bai_dem_lan_chay(tmp_path, xanh=False)
+    with pytest.raises(vat.NenDoKhongXanh):
+        vat.dot_bien_bo(muc_tieu, [("a", "GIA_TRI = 2", "GIA_TRI = 3")], lenh)
+    assert capsys.readouterr().out == ""
+
+
+def test_LOI_chi_giu_20_dong_CUOI_cua_dau_ra(tmp_path):
+    muc_tieu, lenh, _ = _bai_dem_lan_chay(tmp_path, xanh=False, so_dong_in=50)
+    with pytest.raises(vat.NenDoKhongXanh) as e:
+        vat.dot_bien_bo(muc_tieu, [("a", "GIA_TRI = 2", "GIA_TRI = 3")],
+                        lenh, in_ra=False)
+    thong_bao = str(e.value)
+    assert "dong 49" in thong_bao and "dong 30" in thong_bao
+    assert "dong 29" not in thong_bao, "giu nhieu hon 20 dong cuoi"
+
+
+def test_NEN_XANH_chay_them_DUNG_mot_lan_va_ket_qua_nhu_cu(tmp_path, capsys):
+    """Vế còn lại của cặp: nền xanh đi qua êm; giá phải trả là ĐÚNG 1 lần chạy."""
+    muc_tieu, lenh, dem = _bai_dem_lan_chay(tmp_path, xanh=True)
+    song = vat.dot_bien_bo(
+        muc_tieu,
+        [("chet", "GIA_TRI = 1", "GIA_TRI = 99"),
+         ("song", "GIA_TRI = 1", "GIA_TRI = 1  # vo hai")],
+        lenh)
+    assert song == ["song"]
+    assert _so_lan_chay(dem) == 3, "nen xanh: 1 (nen) + 2 (phat)"
+    assert capsys.readouterr().out == (
+        "  DO    chet\n  SONG  song\n\n1/2 do\nSONG SOT: song\n")
+
+
+def test_BO_RONG_khong_chay_nen(tmp_path):
+    """Không có phát nào thì không có gì để canh — khỏi trả một lượt chạy."""
+    muc_tieu, lenh, dem = _bai_dem_lan_chay(tmp_path, xanh=False)
+    assert vat.dot_bien_bo(muc_tieu, [], lenh, in_ra=False) == []
+    assert _so_lan_chay(dem) == 0
+
+
+# ── LỖI 214 (CI 20/12/2026): `.pyc` cũ khớp theo (mtime nguồn tính bằng GIÂY NGUYÊN, kích thước) ──────────────
+# Hai lượt chạy liền nhau trong cùng một giây trên cùng một file cùng kích thước (`GIA_TRI = 1` -> `= 2`) thì lượt
+# sau chạy `.pyc` của lượt trước: đột biến BỊ GIẾT báo SỐNG (nền của BƯỚC 330 thêm đúng một lượt chạy liền trước phát
+# đầu, trên runner nhanh nó rơi vào cùng giây). Gác ở đây KHÔNG dùng đồng hồ: nó đọc `sys.dont_write_bytecode` BÊN TRONG
+# tiến trình con, nên xanh hay đỏ không phụ thuộc máy nhanh hay chậm.
+LENH_PHAI_KHONG_GHI_BYTECODE = ["-c", "import sys; sys.exit(0 if sys.dont_write_bytecode else 1)"]
+
+
+def _bai_khong_ghi_bytecode(tmp_path: Path, monkeypatch) -> Path:
+    monkeypatch.delenv("PYTHONDONTWRITEBYTECODE", raising=False)   # máy phát triển/CI không đặt sẵn biến này
+    muc_tieu = tmp_path / "muc_tieu.py"
+    muc_tieu.write_text("GIA_TRI = 1\n", encoding="utf-8")
+    return muc_tieu
+
+
+def test_BO_chay_lenh_voi_PYTHONDONTWRITEBYTECODE_nen_va_phat_deu_xanh(tmp_path, monkeypatch):
+    """Lệnh chỉ xanh khi tiến trình con KHÔNG ghi bytecode. Nền đỏ nếu bộ quên đặt biến (NenDoKhongXanh)."""
+    muc_tieu = _bai_khong_ghi_bytecode(tmp_path, monkeypatch)
+    song = vat.dot_bien_bo(muc_tieu, [("chi them chu thich", "GIA_TRI = 1", "GIA_TRI = 1  # khong doi")],
+                           LENH_PHAI_KHONG_GHI_BYTECODE, in_ra=False)
+    assert song == ["chi them chu thich"]
+
+
+def test_DOT_BIEN_don_cung_chay_voi_PYTHONDONTWRITEBYTECODE(tmp_path, monkeypatch):
+    """`dot_bien` (đơn) đi qua cùng `_chay`: với `mong_doi` khác "DO", True nghĩa là lệnh XANH dưới đột biến."""
+    muc_tieu = _bai_khong_ghi_bytecode(tmp_path, monkeypatch)
+    assert vat.dot_bien(muc_tieu, "GIA_TRI = 1", "GIA_TRI = 2", LENH_PHAI_KHONG_GHI_BYTECODE, mong_doi="XANH") is True
+    assert muc_tieu.read_text(encoding="utf-8") == "GIA_TRI = 1\n"
+
+
+def test_MOI_TRUONG_cua_tien_trinh_goi_van_den_tay_tien_trinh_con(tmp_path, monkeypatch):
+    """`env=` mà quên gộp `os.environ` làm mất PATH, SYSTEMROOT, biến của người dùng: biến khác vẫn phải qua."""
+    muc_tieu = _bai_khong_ghi_bytecode(tmp_path, monkeypatch)
+    monkeypatch.setenv("VIBE_BIEN_THU_214", "co")
+    lenh = ["-c", "import os, sys; sys.exit(0 if os.environ.get('VIBE_BIEN_THU_214') == 'co' else 1)"]
+    assert vat.dot_bien(muc_tieu, "GIA_TRI = 1", "GIA_TRI = 2", lenh, mong_doi="XANH") is True

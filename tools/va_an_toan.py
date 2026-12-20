@@ -41,6 +41,7 @@ CÁCH DÙNG
     dot_bien("paper_metrics.py", "Z_BIEN_HAI = 2.30", "Z_BIEN_HAI = 1.00",
              ["-m", "pytest", "tests/test_dieu_kien_dung_alpha.py", "-q"])
 """
+import os
 import pathlib
 import subprocess
 import sys
@@ -76,6 +77,34 @@ class RacSauDotBien(Exception):
     `pytest tests/ -q` đầy đủ không thêm và không mất mục nào ở gốc
     (112 mục trước và sau), nên phép so này không có báo động giả.
     """
+
+
+class NenDoKhongXanh(Exception):
+    """Lệnh đo ĐỎ trên file CHƯA đục — mọi con số "n/n đỏ" sau đó là vô nghĩa.
+
+    VÌ SAO CÓ NGOẠI LỆ NÀY (lỗi 205, BƯỚC 289 20/11/2026 → BƯỚC 330). `dot_bien`
+    chỉ hỏi *"lệnh có thất bại không"*, nên trên một nền đỏ MỌI phát đều "chết",
+    kể cả phát vô hại: một bộ gác vừa đỏ vừa vô dụng báo cáo thành `37/37 do`.
+    `dot_bien_bo` nay chạy lệnh MỘT lần trên file nguyên trạng trước phát đầu
+    tiên; đỏ thì nổ ở đây, không đục gì, không in gì.
+    """
+
+
+#: Số dòng CUỐI của đầu ra lệnh nền đỏ đưa vào thông báo lỗi.
+SO_DONG_DUOI_NEN_DO = 20
+
+
+def _chay(lenh: list[str]):
+    """Chạy `python <lenh>` ở gốc repo. Một chỗ cho `dot_bien` và nền của bộ.
+
+    `PYTHONDONTWRITEBYTECODE=1` (lỗi 214, 20/12/2026): Python khớp một `.pyc` theo (mtime của nguồn tính
+    bằng GIÂY NGUYÊN, kích thước). Hai lượt chạy liền nhau trong cùng một giây, nguồn cùng kích thước
+    (`1` -> `2`), thì lượt sau chạy `.pyc` của lượt trước: đột biến bị giết báo SỐNG, và file đã hoàn trả có thể
+    chạy bằng `.pyc` của đột biến."""
+    return subprocess.run([PY_HIEN_TAI] + lenh, cwd=str(GOC),
+                          capture_output=True, text=True,
+                          encoding="utf-8", errors="replace",
+                          env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
 
 
 def _quy_uoc(b: bytes) -> str:
@@ -157,10 +186,7 @@ def dot_bien(duong, cu: str, moi: str, lenh: list[str],
     truoc = _muc_goc_repo()
     try:
         ghi(duong, s.replace(cu, moi, 1))
-        kq = subprocess.run([PY_HIEN_TAI] + lenh, cwd=str(GOC),
-                            capture_output=True, text=True,
-                            encoding="utf-8", errors="replace")
-        that_bai = kq.returncode != 0
+        that_bai = _chay(lenh).returncode != 0
     finally:
         p.write_bytes(goc)
         kiem_hoan_tra(p, goc)
@@ -185,7 +211,21 @@ def dot_bien_bo(duong, phat: list[tuple[str, str, str]],
     việc phải làm. Đọc ngược một danh sách khó hơn đọc ngược một `bool`.
 
     `phat` là các bộ ba `(tên, neo_cũ, neo_mới)`.
+
+    Trước phát đầu tiên, `lenh` chạy MỘT lần trên file chưa đục (thêm đúng một
+    lượt chạy mỗi lần gọi); đỏ thì nổ `NenDoKhongXanh` (lỗi 205). Bộ rỗng thì
+    không có gì để canh nên không chạy nền. Kết quả trả và các dòng in khi nền
+    xanh giữ nguyên.
     """
+    if phat:
+        nen = _chay(lenh)
+        if nen.returncode != 0:
+            dau_ra = (nen.stdout + nen.stderr).splitlines()
+            raise NenDoKhongXanh(
+                f"{duong}: lệnh đo ĐỎ trên file chưa đục — không chạy phát nào.\n"
+                f"  lệnh: python {' '.join(lenh)}\n"
+                f"  exit {nen.returncode}; {SO_DONG_DUOI_NEN_DO} dòng cuối:\n"
+                + "\n".join(dau_ra[-SO_DONG_DUOI_NEN_DO:]))
     song: list[str] = []
     for ten, cu, moi in phat:
         da_giet = dot_bien(duong, cu, moi, lenh, mo_ta=ten)

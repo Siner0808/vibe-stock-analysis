@@ -261,6 +261,7 @@ trước có một cửa sổ sổ rỗng, và bản trùng gỡ được còn s
      *"Văn bản được dán"* (setter gốc + sự kiện `input`; ô nhận tối đa ĐÚNG
      500.000 ký tự, quá là nút **Chèn** khoá) → **Chèn** → đổi tên đúng nhãn
      lệnh in ra (`STATE.md @<băm> phanK/N (BUOC a-b)`).
+   - **Ghi 11/12/2026 (BƯỚC 328, từ báo cáo dọn ngữ cảnh 19/12/2026):** (1) mục *"Văn bản đã sao chép"* của menu Thêm nguồn nay mang tên *"ghi chú"* — đọc nhãn THẬT hiện trên trang, đừng tìm theo chữ cũ; (2) sau mỗi lần dán + **Chèn**, trang nhảy sang tab Studio — bấm lại tab Sources trước khi thêm khúc kế; (3) mỗi hộp xác nhận hiện HAI lần trong DOM — lọc theo độ hiện như ở bước 3, đừng bấm bản đầu tiên tìm thấy.
    - Làm tươi: dán ĐỦ các khúc của commit mới, đo từng khúc (bước 5), rồi mới
      xoá MỌI khúc cũ — nhãn mang băm nên không lẫn hai đời.
 3. **Xoá bản cũ** — chỉ những bản vừa có bản thay ở bước 2 (không phải hỏi;

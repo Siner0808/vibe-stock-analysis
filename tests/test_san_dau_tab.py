@@ -391,8 +391,64 @@ def test_bang_cho_tab_ghi_chu_B6_khong_in_nguyen_dict_Python(bang):
     _, b, *_ = bang
     ghi = sd.bang_cho_tab(b)["ghi_chu"]
     b6 = next(g for g in ghi if g.startswith("PB-003 — kế hoạch B6"))
-    assert "phán quyết áp lên lệnh đã qua các cổng khác: MUA_NGAY: 11;" in b6
+    assert "phán quyết áp lên lệnh đã qua các cổng khác: mua ngay: 11;" in b6
     assert not any("{" in g or "}" in g for g in ghi)
+
+
+# BƯỚC 333: ghi chú B6 hiện NHÃN tiếng Việt của bảy phán quyết, không in mã thô (`BO_QUA`, ...).
+BAY_MA_PHAN_QUYET = ("KHONG_XET", "MUA_NGAY", "CHO_VUNG", "BO_QUA", "CHUA_LAP_DUOC", "THIEU_KE_HOACH", "LECH_THANG_GIA")
+#: Chữ NGƯỜI DÙNG thấy, gõ tay ở đây có chủ ý: gác này canh chữ, không canh việc tra bảng.
+BAY_NHAN_PHAN_QUYET = {"KHONG_XET": "theo dõi", "MUA_NGAY": "mua ngay", "CHO_VUNG": "chờ vùng", "BO_QUA": "bỏ qua",
+                       "CHUA_LAP_DUOC": "chưa lập được", "THIEU_KE_HOACH": "không có dòng kế hoạch",
+                       "LECH_THANG_GIA": "kế hoạch lệch thang giá (không khớp)"}
+
+
+def _bang_du_bay_phan_quyet(b):
+    """Bản sao nông của bảng với ô `dat` của PB-003 chứa đủ BẢY mã, mỗi mã một số riêng (số thật chỉ có MUA_NGAY)."""
+    dat = {ma: i + 3 for i, ma in enumerate(BAY_MA_PHAN_QUYET)}
+    pa = [dict(h, b6=dict(h["b6"], dat=dat)) if h["id"] == "PB-003" else h for h in b["phuong_an"]]
+    return dict(b, phuong_an=pa), dat
+
+
+def test_bang_cho_tab_ghi_chu_B6_hien_nhan_Viet_cua_du_bay_phan_quyet_va_khong_con_ma_tho(bang):
+    _, b, *_ = bang
+    b2, dat = _bang_du_bay_phan_quyet(b)
+    ghi = next(g for g in sd.bang_cho_tab(b2)["ghi_chu"] if g.startswith("PB-003 — kế hoạch B6"))
+    mong = ", ".join(f"{BAY_NHAN_PHAN_QUYET[ma]}: {dat[ma]}" for ma in sorted(dat))   # thứ tự theo MÃ, như trước
+    assert f"phán quyết áp lên lệnh đã qua các cổng khác: {mong}; lệnh giới hạn chờ vùng:" in ghi
+    for ma in BAY_MA_PHAN_QUYET:
+        assert ma not in ghi, ma
+    for nhan in BAY_NHAN_PHAN_QUYET.values():
+        assert nhan in ghi, nhan
+
+
+def test_bang_cho_tab_ghi_chu_B6_giu_nguyen_moi_con_so_chi_doi_chu_cua_nhan(bang):
+    """Đổi mã thành nhãn không được đổi số nào: dựng lại CẢ câu từ các trường của `b6`, với bảng nhãn gõ tay."""
+    _, b, *_ = bang
+    b2, dat = _bang_du_bay_phan_quyet(b)
+    h = next(h for h in b2["phuong_an"] if h["id"] == "PB-003")
+    c, cv = h["b6"], h["b6"]["cho_vung"]
+    mong = (f"PB-003 — kế hoạch B6 (tín hiệu từ {c['tu']}): {c['ke_hoach_dong']} dòng kế hoạch; phán quyết áp lên "
+            f"lệnh đã qua các cổng khác: "
+            + ", ".join(f"{BAY_NHAN_PHAN_QUYET[ma]}: {dat[ma]}" for ma in sorted(dat))
+            + f"; lệnh giới hạn chờ vùng: khớp {cv['khop']}, hết hạn {cv['het_han']}, còn chờ {cv['cho']}, "
+              f"huỷ {cv['huy']}; khớp ở giá không cao hơn cắt lỗ ban đầu: {c['khop_duoi_cat_lo']}.")
+    assert next(g for g in sd.bang_cho_tab(b2)["ghi_chu"] if g.startswith("PB-003 — kế hoạch B6")) == mong
+    # bảng thật (chỉ MUA_NGAY) cũng giữ số: 11 lệnh vẫn là 11
+    that = next(g for g in sd.bang_cho_tab(b)["ghi_chu"] if g.startswith("PB-003 — kế hoạch B6"))
+    assert f"mua ngay: {b['phuong_an'][2]['b6']['dat']['MUA_NGAY']};" in that
+
+
+def test_ten_phan_quyet_hien_khop_HIEN_THI_cua_ke_hoach_vao_lenh_va_phu_du_bay_ma():
+    """`san_dau` không được nhập `ke_hoach_vao_lenh` nên bảng nhãn là văn bản thuần; gác này buộc hai bên không trôi:
+    năm nhãn của kế hoạch (chữ thường) phải bằng nhãn ở đây, và bảng ở đây có ĐÚNG năm khoá ấy cộng hai phán quyết
+    riêng của bộ phát lại."""
+    import ke_hoach_vao_lenh as kh
+    assert set(sd.TEN_PHAN_QUYET_HIEN) == set(kh.HIEN_THI) | {sd.THIEU_KE_HOACH, sd.LECH_THANG_GIA}
+    assert set(sd.TEN_PHAN_QUYET_HIEN) == set(BAY_MA_PHAN_QUYET)
+    for ma, (nhan, _lop) in kh.HIEN_THI.items():
+        assert sd.TEN_PHAN_QUYET_HIEN[ma] == nhan.lower(), ma
+    assert dict(sd.TEN_PHAN_QUYET_HIEN) == BAY_NHAN_PHAN_QUYET
 
 
 def test_bang_cho_tab_ghi_chu_phien_bi_loai_liet_ke_ngay_cach_nhau_dau_phay_khong_in_list_Python(bang):
