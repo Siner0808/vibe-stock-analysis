@@ -74,10 +74,11 @@ Cách đọc nhanh: `./.venv/Scripts/python.exe tools/quyet_dinh_cho.py`.
 
 **Trả lời nguyên văn (22/12/2026):** *"Chốt luật bằng chữ trước (Recommended)"*. Mô tả của lựa chọn ấy, nguyên văn: *"Ghi luật: chưa có bản trước thì đóng cổng như hiện nay; máy báo, bạn duyệt mới lùi; chỉ áp cho điều kiện dừng thứ ba; chưa tính phần chấm điểm. Chưa viết mã tới khi có bản thứ hai."*
 
-**Người dùng quyết thêm (22/12/2026), ba câu về phép đo:**
+**Người dùng quyết thêm (22/12/2026), bốn câu về phép đo:**
 - Hỏi: *"Giả sử agent đang chạy bản 2, thua kéo dài, và bạn duyệt cho lùi về bản 1. Khi đánh giá lại bản 1, có tính các lệnh bản 1 đã làm trước đây không?"* Trả lời: *"Tính cả lệnh cũ (Recommended)"*. Mô tả đã thấy: *"Cộng mọi lệnh sinh ra trong các quãng bản 1 chạy. Đủ mẫu sớm hơn, nên nếu bản 1 cũng kém thì cổng đóng sớm hơn."*
 - Hỏi: *"Khi agent lên bản mới, số lệnh dùng để xét điều kiện dừng tính thế nào?"* Trả lời: *"Gộp tới lần lùi đầu (Recommended)"*. Mô tả đã thấy: *"Điều kiện 1 và 2 luôn tính trên toàn bộ lệnh như hôm nay. Điều kiện 3 cũng vậy, chỉ tách riêng từng bản sau lần lùi đầu tiên. Lên bản mới không làm bộ đếm về 0."*
 - Hỏi: *"Một bản đã từng bị lùi khỏi vì thua kéo dài, sau này có được chọn làm bản để lùi về nữa không?"* Trả lời: *"Không bao giờ (Recommended)"*. Mô tả đã thấy: *"Tránh lùi qua lùi lại giữa hai bản kém. Không còn bản nào hợp lệ thì đóng cổng và báo bạn."*
+- Hỏi: *"Còn một trường hợp trong luật lùi bản: agent đã lùi một lần về bản 1, rồi sau đó lên bản 3. Điều kiện dừng thứ ba (cần 451 lệnh) đếm cho bản 3 từ đâu?"* Trả lời: *"Nối tiếp bản nó thay (Recommended)"*. Mô tả đã thấy: *"Tính lệnh của bản 1 cộng lệnh của bản 3, nên bộ đếm không về 0. Đúng ý bạn vừa chọn: lên bản mới không làm hoãn điều kiện dừng."*
 
 **Leader quyết (22/12/2026, ủy quyền 22/11/2026):** "phiên bản" không gồm công tắc cổng `cho_phep_mo_lenh_moi`; lượt 2 phải vào `main` trước hoặc cùng PR đổi bộ cờ đầu tiên của đường thật; sửa ước lượng ở H2 và dòng *Mốc giữa kỳ* của `docs/LO-TRINH.md`.
 
