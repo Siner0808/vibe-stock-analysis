@@ -329,11 +329,13 @@ class DevilsAdvocateAgent:
             )
             impact -= 0.5
 
-        # Thách thức về thông tin bất cân xứng
+        # Thách thức về thông tin bất cân xứng. Số 0 ra từ ba đường (lượt không thu tin, mọi nguồn hỏng, nguồn
+        # trả lời mà không có bài) nên câu chỉ nói không có tin nào được đọc, không nói lượng tin ít (BƯỚC 341).
         total_news = news.get("total_articles", 0)
         if total_news < 10:
+            ve_tin = "Lượt này không có tin nào được đọc." if total_news == 0 else "Số lượng tin tức quá ít."
             challenges.append(
-                "❓ Thách thức về dữ liệu tin tức: Số lượng tin tức quá ít. "
+                f"❓ Thách thức về dữ liệu tin tức: {ve_tin} "
                 "Liệu có thông tin nội bộ hay sự kiện sắp diễn ra mà chúng ta chưa nắm được không?"
             )
             impact -= 0.3
