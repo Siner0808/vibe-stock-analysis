@@ -31264,3 +31264,120 @@ Mục `BƯỚC 332` của `docs/soat-notebooklm.json`, ghi bằng `tools/so_tay.
 **Đánh số:** BƯỚC 332; **không mở ĐO**; **không mở lỗi mới** (lỗi lớn nhất `loi-da-mac.md` = 214, của BƯỚC 330; lỗi kế **215**). Mốc số test (cổng 5): không đổi (`docs/moc_so_test.json`; BƯỚC này không thêm test; 6974 là mốc của BƯỚC 330 + 333).
 
 **Năm cổng:** chưa chạy; sẽ chạy bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_332/nam_cong` khi leader báo, kết quả ở mô tả PR (`../vibe_logs_332/pr_body.md`).
+
+## BƯỚC 335 — `kiem_chuyen_san_28_12.py --so` BÁO "MẤT NẾN CŨ" OAN VÌ CỬA SỔ GIÁ TRƯỢT (LỖI 215); SỬA TRƯỚC LƯỢT DÙNG MỘT LẦN 28/12/2026 (22/12/2026)
+
+**Mốc:** quy-trinh — sửa phép kiểm chỉ-đọc của ngày chuyển sàn (BƯỚC 326); không mã mốc nào của `docs/LO-TRINH.md` nói về sàn (cùng lý do BƯỚC 326, tiền lệ BƯỚC 143)
+
+Nhánh `sua/chuyen-san-cua-so-335` từ `origin/main` `1aabb5d`, worktree ngoài repo `vibe_wt_335`, đã hợp nhất `origin/main` `912970d` (PR #376); python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_335/`; đề bài `../vibe_logs_335/de_bai_335.md`. Mã và test do leader viết ngày 20/12/2026 (`d317bc0`); phiên con làm phần sửa chữ, sổ, cổng và PR ngày 22/12/2026. **Không đổi điểm, ngưỡng mua, cổng lệnh, kết quả đo, sổ Sheets, và không chạm file luật nào.**
+
+### Cách phát hiện — diễn tập, tám ngày trước lượt dùng thật
+
+Công cụ này chạy MỘT lần ngoài đời (28–29/12/2026). Ngày 20/12 leader diễn tập: so bản chụp 19/12 với giá 20/12 (cuối tuần, giá không đổi) → **LỆCH 4/4 mã**, *"mất 1 nến cũ (đầu 2023-12-20, cuối 2023-12-20)"*, mã thoát 1 (`../vibe_logs_leader/chuyen_san/so_dien_tap.log`). Nguyên nhân: `doc_mot_ma` tải 1095 ngày tính từ HÔM NAY nên mỗi ngày trôi qua nến cũ nhất rơi ra, còn `so_sanh` đọc đó là "mất nến cũ".
+
+**Vì sao test cũ không bắt được:** bản chụp và bản đọc sau đều dựng từ CÙNG một danh sách ngày (ba ngày tháng 12/2026), nên không ngày nào rơi khỏi cửa sổ. Mười một test và mười một đột biến của BƯỚC 326 (`9dc97f6`) đều đứng trên giả định ấy.
+
+### Sửa
+
+`so_sanh` chỉ tính mất với ngày `>= hom_nay − CUA_SO_NGAY`; hằng số 1095 ấy dùng chung với `doc_mot_ma`. KHÔNG lấy ngày đầu của bản mới làm mốc: nguồn chỉ còn trả nến từ 28/12 thì cách ấy cho ĐẠT, đúng ca dụng cụ sinh ra để bắt. `lay_ohlcv` cắt vào [từ, đến] tính cả hai đầu (`nguon_gia_cong_khai.dung_khung`), nên biên `>=` khớp với lượt tải.
+
+Bốn test mới ở `tests/test_kiem_chuyen_san_28_12.py` dựng hai bên KHÁC cửa sổ (15 passed). Đột biến 8/8 đỏ, chạy lại 22/12 sau khi sửa chữ (`../vibe_logs_335/dot_bien_335.py` → `dot_bien_2212.log`).
+
+### Phát lại trên giá thật (22/12/2026)
+
+Lệnh: `../vibe_preview/.venv/Scripts/python.exe -X utf8 ../vibe_logs_335/dien_tap_335.py "$(pwd -W)" ../vibe_logs_335` → `dien_tap_335.log` (so mã ở `origin/main` với mã đã sửa, bản chụp 19/12, giá đọc 22/12; bốn mã HUT · MBS · PVS · SHS cho cùng kết quả):
+
+| ca | mã cũ | mã đã sửa |
+|---|---|---|
+| hôm nay 22/12, giá thật | mất 3 nến cũ (2023-12-20 → 2023-12-22) | rỗng |
+| giả lập 28/12 (bỏ nến trước 2023-12-29) | mất 7 nến cũ (2023-12-20 → 2023-12-28) | rỗng |
+| giả lập 28/12, bỏ thêm 5 nến thật giữa chuỗi | — | mất 5 nến cũ (2024-05-31 → 2024-06-06) |
+
+`tools/kiem_chuyen_san_28_12.py --so ../vibe_logs_leader/chuyen_san/truoc_chuyen_san_2026-12-19.json` ngày 22/12: **ĐẠT 4/4**, mã thoát 0 (nến cuối 2026-12-21; chưa có đóng cửa 23/12). Chưa đo được điều dụng cụ sinh ra để đo (chuyện xảy ra ở ngày chuyển).
+
+### Sai trong `d317bc0` và trong chữ của BƯỚC 326 (sửa ở `88be00d`, không amend)
+
+Chú thích của `CUA_SO_NGAY` (`d317bc0`) viết *"(cửa sổ của `run_daily`)"* và docstring đầu file (BƯỚC 326) viết *"đúng đường của `run_daily`: cửa sổ ~784 phiên"*. **Cả hai SAI.** Đo 22/12/2026, cùng ngày cuối:
+
+- công cụ: **743 nến**, từ 2023-12-25 (`./.venv/Scripts/python.exe tools/kiem_chuyen_san_28_12.py --chup <tệp tạm>` in số nến; ngày 20/12 là 744);
+- `run_daily`: **783 nến**, từ 2023-10-30 — `data_collectors.py`, `VNStockCollectorAgent.collect`, xin rộng hơn bằng `nguon_gia_cong_khai.cua_so_vci_cu` rồi giữ `n_giu` nến cuối.
+
+**Giới hạn đã biết:** 40 nến cũ nhất mà `run_daily` chấm điểm KHÔNG được công cụ này kiểm; nguồn mất riêng khúc ấy sau ngày chuyển thì công cụ không báo. Chưa đo chuyện ấy có xảy ra không. Chỉ sửa chữ, cửa sổ công cụ giữ 1095 ngày.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026): sửa lỗi của một dụng cụ đã duyệt, không hỏi người dùng (đề bài 20/12). Vòng grilling 22/12, hai câu đều "yes": (1) sửa chữ, không đổi hành vi, ghi giới hạn ở đây; (2) lịch chụp: bất kỳ lúc nào sau giờ đóng cửa 23/12 và trước 28/12, tiện nhất 26/12 cùng soát 23, ghi vào `../vibe_logs_leader/chuyen_san/truoc_chuyen_san_<ngày chụp>.json`; bản 19/12 làm đường lui.
+
+### Sổ tay
+
+BƯỚC KHÔNG chạm file luật (chỉ `tools/`, `tests/`, sổ, `docs/moc_so_test.json`, `docs/loi-phan-lop.json` và một dòng ở `references/loi-da-mac.md` — không phải `SKILL.md`), nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 335`.
+
+### Đánh số và cổng
+
+**Đánh số:** BƯỚC 335; **không mở ĐO**; **mở lỗi 215** (lỗi 216 dành cho BƯỚC 334; lỗi kế sau đó 217). BƯỚC 334 (câu chữ khung tranh luận) và 336 (luật C6 bằng chữ) chạy song song ở nhánh riêng. Mốc số test (cổng 5): 6974 → 6978 (+4).
+
+**Năm cổng:** lượt 20/12 trên `d317bc0` ra cổng 1 `6975 passed, 2 skipped, 1 failed`, cổng 4 và 5 đỏ — một nguyên nhân chung là `docs/moc_so_test.json` chưa cập nhật (`../vibe_logs_335/nam_cong/`). Lượt sau khi ghi sổ chạy bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_335/nam_cong_2`; kết quả ở mô tả PR.
+
+## BƯỚC 334 — CÂU TRANH LUẬN TRÊN APP KHÔNG CÒN NÓI NGƯỢC CON SỐ CỦA CHÍNH NÓ (LỖI 216); CHỈ ĐỔI CHỮ (22/12/2026)
+
+**Mốc:** quy-trinh — sửa chữ hiển thị sai ở khung tranh luận; không mã mốc nào của `docs/LO-TRINH.md` nói về khung ấy
+
+Nhánh `app/cau-tranh-luan-334` từ `origin/main` `912970d`, đã hợp nhất `origin/main` `fc1de0d` (PR #377, BƯỚC 335); worktree ngoài repo `vibe_wt_334`; python = `../vibe_preview/.venv/Scripts/python.exe`; đề bài, kịch bản và nhật ký ngoài repo ở `../vibe_logs_334/`. **Không đổi điểm, `score_impact`, nhánh tranh luận, trọng số, số vòng, `SafetyHarness`, cách app vẽ khung, sổ Sheets; không chạm file luật nào.**
+
+### Thấy gì (app thật, 20/12/2026, mã ACB)
+
+Vòng 2 phe mua viết *"Sharpe Ratio = -0.63 … hiệu suất sinh lời ổn định"*; kết luận viết *"xác nhận từ nhiều chỉ báo kỹ thuật, lập trường MUA là hợp lý"* giữa xu hướng DOWNTREND MẠNH. Đếm trên 962 hàng mốc (83 mã đủ 784 phiên, mỗi mã tới 20 thời điểm, băm cache `027d142e8fd4`): *"sinh lời ổn định"* khi Sharpe ≤ 0 ở **170/962**; *"MUA là hợp lý"* khi phe mua không có lý do nào ở **298/962**. Trên 124 mã (784 phiên cuối): 50 và 39. Các câu ấy có từ commit đầu tiên `440f65f` (03/08/2026).
+
+### Đổi ở `debate_agents.py` — sáu chỗ của đề bài
+
+| chỗ | nay |
+|---|---|
+| Sharpe > 0 | *"Sharpe Ratio = x. … hiệu suất sinh lời dương so với lãi suất phi rủi ro."* (rẽ theo `round(sharpe, 2)`, tức đúng con số được in) |
+| Sharpe ≤ 0 | *"Sharpe Ratio = x: lịch sử KHÔNG ủng hộ phe mua; phe mua chỉ còn dựa vào khả năng hồi phục."* |
+| kết luận BULL, 0 lý do | *"Phe mua không có chỉ báo nào xác nhận; lập trường mua lúc này không có cơ sở từ số liệu."* |
+| thiếu Sharpe · Max Drawdown · S1 · biến động · hai số Black Swan | *"chưa có số liệu"*, không in số mặc định nào (trước in 0.00 · -0.0% · 0.00 VNĐ · 0.0% · 30.0 và 15.0) |
+
+### Đổi NGOÀI sáu chỗ (QUYẾT ĐỊNH CỦA LEADER, cùng lớp lỗi, chỉ đổi chữ) — đếm trên 962 hàng
+
+1. **Kết luận BULL có ≥ 1 lý do** nay nêu số lý do, rồi *"Mua lúc này là mua ngược xu hướng."* (xu hướng DOWN) · *"Phe mua giữ lập trường MUA."* (≥ 2 lý do) · *"Cơ sở còn mỏng."* (1 lý do). Trước: *"nhiều chỉ báo"* dù đúng 1 lý do ở 507/962, *"MUA là hợp lý"* trong DOWNTREND ở 207/962.
+2. **`sức mạnh`** chỉ in khi có ADX; không có thì *"chưa có số liệu"*. *"YẾU"* là giá trị khởi tạo của `TrendAnalysisAgent`, không phải số đo: đường cache có ADX = `None` ở **962/962** hàng, 433/962 từng đọc là *"… MẠNH (sức mạnh: YẾU)"*.
+3. **S1** bỏ đơn vị *"VNĐ"*: số là giá thô của bảng (nghìn đồng), 524/962 hàng từng in *"Mức S1 = 20.27 VNĐ"*.
+4. **Kết luận BEAR** nêu số lý do, câu riêng khi 0 lý do. Trước: *"nhiều yếu tố rủi ro"* khi phe bán có 0 lý do (28/962) hoặc 1 (276/962).
+5. **Câu khối lượng** không còn khẳng định *"xác nhận xu hướng tăng … dòng tiền đang vào"*: trước hiện cả khi xu hướng DOWN (84/252 lần) hoặc OBV giảm (27/252).
+6. **Câu động lượng** bỏ *"Tất cả"*: 17/90 lần có một chỉ báo ngược.
+7. **Câu dự phòng phe bán** bỏ *"trạng thái không rõ ràng"*: cả 28/28 lần hiện đều trong UPTREND.
+
+Cấu trúc: lý do vòng 1 của mỗi phe tách vào `_ly_do_vong_1`, vòng 3 đếm lại đúng danh sách ấy.
+
+### Bằng chứng điểm không đổi
+
+- Chỗ dễ hỏng nhất là **phép dò chuỗi giữa hai phe**: vòng 2 của mỗi phe đọc chữ vòng 1 của phe kia (*rủi ro · giảm · dòng tiền · hỗ trợ · mua*) để chọn nhánh. `tests/test_cau_tranh_luan_334.py` ghim tập chữ dò của từng câu vòng 1 theo câu cũ.
+- `../vibe_logs_334/bang_moc_diem_wt.py` (mã ở worktree, cache ở checkout chính) so với `moc_truoc.json`: **962/962 hàng trùng**, 0 khác.
+- `../vibe_logs_334/nhanh_334.py` chạy bản cũ và bản mới trên cùng `analyses`: **6.734 lời, 0 lệch** về `score_impact`, nhánh của từng câu (kể cả hai lời phản bác vòng 2) và các trường phán quyết; 0 hàng mà câu mới trái dữ liệu của hàng ấy.
+- Dữ liệu thật không đi qua ca thiếu Sharpe · Max Drawdown · S1 · biến động; các ca ấy chỉ có test đơn vị đứng sau.
+- `tests/test_cau_tranh_luan_334.py` 104 passed khi chạy một mình. Đột biến: 38 phát khác nhau, đều đỏ (`dot_bien_334.py` 31/31, `dot_bien_334b.py` 9/9, hai phát trùng). Lượt đầu của bộ thứ hai có MỘT phát sống (nhãn sức mạnh rỗng in chỗ trống) nên thêm hai ca test.
+- Bảng trước/sau của 5 mã thật (ACB · MSR · PNJ · MSN · BSR, chọn theo luật): `../vibe_logs_334/truoc_sau_334.out` và mô tả PR.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG** (22/12/2026): *"Sửa, chỉ đổi chữ (Recommended)"* — mô tả của lựa chọn: *"Câu chữ đi theo dấu của con số; thiếu số thì ghi "chưa có số liệu". Điểm số giữ nguyên, kiểm trên 962 hàng mốc đã dựng sẵn."*
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026): bảy chỗ ngoài sáu chỗ ở trên; chữ *"Phe mua giữ lập trường MUA."* (nêu lập trường, không nêu một sự thật chưa đo); thay *"đặt cược vào đảo chiều"* của đề bài vì sai khi đi ngang (181/298 hàng 0 lý do là SIDEWAYS); giữ nguyên dòng `master_agent`.
+
+### Việc theo sau (CHƯA sửa)
+
+1. **`master_agent.py:267`** vẫn in *"(Sức mạnh: YẾU)"* khi không có ADX. Dòng ấy đi vào `key_reasons`, được ghi vào cột `reasons` của sổ quyết định và được `san_dau.py` (dòng 277) và `thi_truong_gia_tang2.py` (dòng 201–221) đọc, nên không đổi ở đây. Theo leader: app lấy ADX từ TradingView nên ở app chỉ sai khi TradingView hỏng; đường quét không bao giờ có ADX nên sổ luôn ghi *"YẾU"*. Ô *Master Strategy* trong chính khung tranh luận hiện `key_reasons[0]`, tức dòng ấy.
+2. **S1 chưa quy ra VNĐ:** `levels` của `analysis_agents` không mang hệ số giá.
+3. **`key_opportunities`** còn câu *"được xác nhận bởi nhiều chỉ báo"* (chỉ vào lời nhắc của chatbot, không lên khung tranh luận).
+
+### Sổ tay
+
+BƯỚC KHÔNG chạm file luật (chỉ `debate_agents.py`, `tests/`, sổ, `docs/moc_so_test.json`, `docs/loi-phan-lop.json` và `references/loi-da-mac.md`), nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 334`.
+
+### Đánh số, cổng, điều chưa kiểm
+
+**Đánh số:** BƯỚC 334; **không mở ĐO**; **mở lỗi 216**; lỗi kế **217**. Mốc số test (cổng 5): 6978 → 7082 (+104), bằng `tools/kiem_so_test_khong_giam.py --cap-nhat`. **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_334/nam_cong`; kết quả ở mô tả PR. **Chưa kiểm:** chưa mở app xem lại ACB; chưa đo app thật có ADX bao nhiêu phần trăm thời gian.
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Bị bác:** *"kết luận phe mua chỉ sai khi không có lý do nào"* (đề bài). Đúng 1 lý do cũng sai chữ *"nhiều chỉ báo"* (507/962), và sửa theo đề bài thôi thì câu của ACB không đổi.
+- **Bị bác:** *"đặt cược vào đảo chiều"* là câu đúng cho mọi hàng 0 lý do — sai khi đi ngang.
