@@ -31264,3 +31264,56 @@ Mục `BƯỚC 332` của `docs/soat-notebooklm.json`, ghi bằng `tools/so_tay.
 **Đánh số:** BƯỚC 332; **không mở ĐO**; **không mở lỗi mới** (lỗi lớn nhất `loi-da-mac.md` = 214, của BƯỚC 330; lỗi kế **215**). Mốc số test (cổng 5): không đổi (`docs/moc_so_test.json`; BƯỚC này không thêm test; 6974 là mốc của BƯỚC 330 + 333).
 
 **Năm cổng:** chưa chạy; sẽ chạy bằng `tools/nam_cong.py --tuan-tu --thu-muc-log ../vibe_logs_332/nam_cong` khi leader báo, kết quả ở mô tả PR (`../vibe_logs_332/pr_body.md`).
+
+## BƯỚC 335 — `kiem_chuyen_san_28_12.py --so` BÁO "MẤT NẾN CŨ" OAN VÌ CỬA SỔ GIÁ TRƯỢT (LỖI 215); SỬA TRƯỚC LƯỢT DÙNG MỘT LẦN 28/12/2026 (22/12/2026)
+
+**Mốc:** quy-trinh — sửa phép kiểm chỉ-đọc của ngày chuyển sàn (BƯỚC 326); không mã mốc nào của `docs/LO-TRINH.md` nói về sàn (cùng lý do BƯỚC 326, tiền lệ BƯỚC 143)
+
+Nhánh `sua/chuyen-san-cua-so-335` từ `origin/main` `1aabb5d`, worktree ngoài repo `vibe_wt_335`, đã hợp nhất `origin/main` `912970d` (PR #376); python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_335/`; đề bài `../vibe_logs_335/de_bai_335.md`. Mã và test do leader viết ngày 20/12/2026 (`d317bc0`); phiên con làm phần sửa chữ, sổ, cổng và PR ngày 22/12/2026. **Không đổi điểm, ngưỡng mua, cổng lệnh, kết quả đo, sổ Sheets, và không chạm file luật nào.**
+
+### Cách phát hiện — diễn tập, tám ngày trước lượt dùng thật
+
+Công cụ này chạy MỘT lần ngoài đời (28–29/12/2026). Ngày 20/12 leader diễn tập: so bản chụp 19/12 với giá 20/12 (cuối tuần, giá không đổi) → **LỆCH 4/4 mã**, *"mất 1 nến cũ (đầu 2023-12-20, cuối 2023-12-20)"*, mã thoát 1 (`../vibe_logs_leader/chuyen_san/so_dien_tap.log`). Nguyên nhân: `doc_mot_ma` tải 1095 ngày tính từ HÔM NAY nên mỗi ngày trôi qua nến cũ nhất rơi ra, còn `so_sanh` đọc đó là "mất nến cũ".
+
+**Vì sao test cũ không bắt được:** bản chụp và bản đọc sau đều dựng từ CÙNG một danh sách ngày (ba ngày tháng 12/2026), nên không ngày nào rơi khỏi cửa sổ. Mười một test và mười một đột biến của BƯỚC 326 (`9dc97f6`) đều đứng trên giả định ấy.
+
+### Sửa
+
+`so_sanh` chỉ tính mất với ngày `>= hom_nay − CUA_SO_NGAY`; hằng số 1095 ấy dùng chung với `doc_mot_ma`. KHÔNG lấy ngày đầu của bản mới làm mốc: nguồn chỉ còn trả nến từ 28/12 thì cách ấy cho ĐẠT, đúng ca dụng cụ sinh ra để bắt. `lay_ohlcv` cắt vào [từ, đến] tính cả hai đầu (`nguon_gia_cong_khai.dung_khung`), nên biên `>=` khớp với lượt tải.
+
+Bốn test mới ở `tests/test_kiem_chuyen_san_28_12.py` dựng hai bên KHÁC cửa sổ (15 passed). Đột biến 8/8 đỏ, chạy lại 22/12 sau khi sửa chữ (`../vibe_logs_335/dot_bien_335.py` → `dot_bien_2212.log`).
+
+### Phát lại trên giá thật (22/12/2026)
+
+Lệnh: `../vibe_preview/.venv/Scripts/python.exe -X utf8 ../vibe_logs_335/dien_tap_335.py "$(pwd -W)" ../vibe_logs_335` → `dien_tap_335.log` (so mã ở `origin/main` với mã đã sửa, bản chụp 19/12, giá đọc 22/12; bốn mã HUT · MBS · PVS · SHS cho cùng kết quả):
+
+| ca | mã cũ | mã đã sửa |
+|---|---|---|
+| hôm nay 22/12, giá thật | mất 3 nến cũ (2023-12-20 → 2023-12-22) | rỗng |
+| giả lập 28/12 (bỏ nến trước 2023-12-29) | mất 7 nến cũ (2023-12-20 → 2023-12-28) | rỗng |
+| giả lập 28/12, bỏ thêm 5 nến thật giữa chuỗi | — | mất 5 nến cũ (2024-05-31 → 2024-06-06) |
+
+`tools/kiem_chuyen_san_28_12.py --so ../vibe_logs_leader/chuyen_san/truoc_chuyen_san_2026-12-19.json` ngày 22/12: **ĐẠT 4/4**, mã thoát 0 (nến cuối 2026-12-21; chưa có đóng cửa 23/12). Chưa đo được điều dụng cụ sinh ra để đo (chuyện xảy ra ở ngày chuyển).
+
+### Sai trong `d317bc0` và trong chữ của BƯỚC 326 (sửa ở `88be00d`, không amend)
+
+Chú thích của `CUA_SO_NGAY` (`d317bc0`) viết *"(cửa sổ của `run_daily`)"* và docstring đầu file (BƯỚC 326) viết *"đúng đường của `run_daily`: cửa sổ ~784 phiên"*. **Cả hai SAI.** Đo 22/12/2026, cùng ngày cuối:
+
+- công cụ: **743 nến**, từ 2023-12-25 (`./.venv/Scripts/python.exe tools/kiem_chuyen_san_28_12.py --chup <tệp tạm>` in số nến; ngày 20/12 là 744);
+- `run_daily`: **783 nến**, từ 2023-10-30 — `data_collectors.py`, `VNStockCollectorAgent.collect`, xin rộng hơn bằng `nguon_gia_cong_khai.cua_so_vci_cu` rồi giữ `n_giu` nến cuối.
+
+**Giới hạn đã biết:** 40 nến cũ nhất mà `run_daily` chấm điểm KHÔNG được công cụ này kiểm; nguồn mất riêng khúc ấy sau ngày chuyển thì công cụ không báo. Chưa đo chuyện ấy có xảy ra không. Chỉ sửa chữ, cửa sổ công cụ giữ 1095 ngày.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026): sửa lỗi của một dụng cụ đã duyệt, không hỏi người dùng (đề bài 20/12). Vòng grilling 22/12, hai câu đều "yes": (1) sửa chữ, không đổi hành vi, ghi giới hạn ở đây; (2) lịch chụp: bất kỳ lúc nào sau giờ đóng cửa 23/12 và trước 28/12, tiện nhất 26/12 cùng soát 23, ghi vào `../vibe_logs_leader/chuyen_san/truoc_chuyen_san_<ngày chụp>.json`; bản 19/12 làm đường lui.
+
+### Sổ tay
+
+BƯỚC KHÔNG chạm file luật (chỉ `tools/`, `tests/`, sổ, `docs/moc_so_test.json`, `docs/loi-phan-lop.json` và một dòng ở `references/loi-da-mac.md` — không phải `SKILL.md`), nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 335`.
+
+### Đánh số và cổng
+
+**Đánh số:** BƯỚC 335; **không mở ĐO**; **mở lỗi 215** (lỗi 216 dành cho BƯỚC 334; lỗi kế sau đó 217). BƯỚC 334 (câu chữ khung tranh luận) và 336 (luật C6 bằng chữ) chạy song song ở nhánh riêng. Mốc số test (cổng 5): 6974 → 6978 (+4).
+
+**Năm cổng:** lượt 20/12 trên `d317bc0` ra cổng 1 `6975 passed, 2 skipped, 1 failed`, cổng 4 và 5 đỏ — một nguyên nhân chung là `docs/moc_so_test.json` chưa cập nhật (`../vibe_logs_335/nam_cong/`). Lượt sau khi ghi sổ chạy bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_335/nam_cong_2`; kết quả ở mô tả PR.
