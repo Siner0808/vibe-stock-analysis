@@ -31381,3 +31381,177 @@ BƯỚC KHÔNG chạm file luật (chỉ `debate_agents.py`, `tests/`, sổ, `do
 
 - **Bị bác:** *"kết luận phe mua chỉ sai khi không có lý do nào"* (đề bài). Đúng 1 lý do cũng sai chữ *"nhiều chỉ báo"* (507/962), và sửa theo đề bài thôi thì câu của ACB không đổi.
 - **Bị bác:** *"đặt cược vào đảo chiều"* là câu đúng cho mọi hàng 0 lý do — sai khi đi ngang.
+
+## BƯỚC 336 — MỐC C6 LƯỢT 1: LUẬT "LÙI VỀ PHIÊN BẢN TRƯỚC" CHỐT BẰNG CHỮ; CHƯA CÓ MÃ, NGƯỠNG VÀ PHÉP ĐO KHÔNG ĐỔI (22/12/2026)
+
+**Mốc:** C6
+
+Phiên con của leader. Nhánh `luat/c6-lui-phien-ban-336` từ `origin/main` `912970d`, đã hợp nhất `origin/main` `cd23fb1` (PR #378, BƯỚC 334); worktree ngoài repo `vibe_wt_336`; python = `../vibe_preview/.venv/Scripts/python.exe`; đề bài, kịch bản và nhật ký ngoài repo ở `../vibe_logs_336/`. **Chỉ tài liệu: không sửa mã, ngưỡng, `CLAUDE.md`; hành vi hôm nay không đổi.** Chạm file luật `docs/LO-TRINH.md` nên HỎI THẬT sổ tay.
+
+### Đã ghi gì
+
+- `docs/LO-TRINH.md` mốc **C6**: tên ba vế theo đúng thứ tự `paper_metrics.dieu_kien_dong_lai` xét (vế 2 `hi < 0` đứng TRƯỚC vế 3, kể cả khi đã đủ `N_DAY_DU`); bốn điểm (1)–(4) của luật; bốn câu người dùng chốt thêm; lượt 2 còn chờ bản thứ hai. Hàng Q2, ước lượng H2 và dòng *Mốc giữa kỳ* của giai đoạn D.
+- `docs/QUYET-DINH-CHO.md` Q2: câu hỏi và trả lời nguyên văn ngày 22/12/2026; không xoá câu cũ.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG** (22/12/2026; câu hỏi và mô tả nguyên văn ở `docs/QUYET-DINH-CHO.md` Q2): *"Chốt luật bằng chữ trước (Recommended)"* · *"Tính cả lệnh cũ (Recommended)"* · *"Gộp tới lần lùi đầu (Recommended)"* · *"Không bao giờ (Recommended)"* · *"Nối tiếp bản nó thay (Recommended)"*.
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026): "phiên bản" không gồm công tắc cổng `cho_phep_mo_lenh_moi`; lượt 2 phải vào `main` trước hoặc cùng PR đổi bộ cờ đầu tiên của đường thật; sửa ước lượng H2 và dòng *Mốc giữa kỳ*; thêm mệnh đề ngoại lệ so với điểm (2); không làm tươi nguồn sổ tay ở lượt này (hẹn 26/12 cùng soát lượt 23).
+
+### Ước lượng H2 (sửa)
+
+Ước ngày 08/10/2026 (*quý 1/2027 tới quý 1/2028*) hết đúng. Đầu vào đọc 22/12/2026: 20 lệnh tiến-về-trước đã đóng (dòng đếm của `tools/doc_so_that.py`, chỉ đọc; không xem lãi/lỗ). Lệnh ở H2 in `2028-06-13 2028-01-21`: **ƯỚC LƯỢNG** tuyến tính, sổ chạm `paper_metrics.N_TOI_THIEU` khoảng 01/2028 – 06/2028.
+
+### Hệ quả đọc từ luật (KHÔNG phải quyết định mới; lượt 2 phải biết)
+
+- Vế 1 và vế 2 luôn đọc toàn bộ lệnh tiến-về-trước, nên sau khi lùi, vế 2 vẫn đóng được cổng nếu cận trên của mẫu gộp dưới 0, kể cả khi bản được lùi về tự nó không tệ.
+- Mã hôm nay chưa có chỗ nào tách mẫu theo bản (bảng `trades` không có cột phiên bản, `run_daily` không truyền `cau_hinh`), và cổng được đóng bền bằng cách sửa `paper_trading.CHO_PHEP_MO_LENH_MOI` trong mã: PR duyệt lùi phải tính cả việc mở lại nó. Việc của lượt 2.
+
+### Sổ tay NotebookLM (HỎI THẬT một lượt)
+
+Mục `BƯỚC 336` của `docs/soat-notebooklm.json`, ghi bằng `tools/so_tay.py ghi`. Câu hỏi tiếng Anh, 1.987 đơn vị UTF-16, dựng bằng `tools/so_tay.py hoi … --js` (`../vibe_logs_336/dung_cau_336.py`); leader gửi. Câu trả lời sha256 `0579f0ba5f5a2a5d9427706448bd5b804995828fdfb2821924641ba7eaeb25ea` (`kiem-tra-loi` KHỚP). **Kết quả:** một phát hiện (câu H2 cũ ở `LO-TRINH.md`, chưa mang dấu) — THẬT, commit của BƯỚC này đã đánh dấu; phần luật (1)–(4): không tìm thấy câu nào nói ngược. Câu âm được tự `grep` lại (ô `tu_kiem` của mục sổ). Mệnh đề ngoại lệ ở cuối dòng *Nối tiếp bản nó thay* thêm SAU lượt hỏi; nó không đổi luật đã hỏi. **Độ tươi:** 27 nguồn, 9 CŨ so `origin/main` `cd23fb1` (ô `_do_tuoi`).
+
+### Phép kiểm và đã kiểm mã
+
+- Mã khớp với câu viết ra (đọc trên `912970d`): `paper_metrics.py` :628 · :638 · :645 · :648; `run_daily.py` :236 · :240, chuỗi `cau_hinh` không xuất hiện; `tools/canh_cong_c5.py` :83–:86; `CauHinhVao` 13 trường ở `paper_trading.py` :513.
+- Bốn file test gác tài liệu (`test_moc_lo_trinh` · `test_quyet_dinh_cho` · `test_tai_lieu_khop_hang_so` · `test_tai_lieu_khop_ten_ma`): 103 passed, 1 skipped; `tools/soat_lenh_tai_lieu.py` OK (trước khi hợp nhất `cd23fb1`).
+
+### Chưa làm · chưa đo
+
+- Lượt 2 (sổ phiên bản khai trước bằng git, `run_daily` chạy theo bản, chuông, ĐO mô phỏng ký trước): chờ bản thứ hai; chưa đường nào lên lịch cho bản ấy (PB là thăm dò, UV-001 là chấm điểm, UV-002 chưa khai).
+- Chưa đo tỷ lệ lùi nhầm hay bỏ sót của luật; không có số nào về điều đó.
+- `CLAUDE.md` mục *Điều kiện dừng* vẫn mô tả đúng hành vi hôm nay và KHÔNG sửa (cần người dùng duyệt chữ).
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Bị bác:** *"bản thứ hai sớm nhất ≈ 11/2027"* (bản thảo 20/12): mốc ấy là UV-001, tức cách chấm điểm, mà "phiên bản" chưa gồm chấm điểm.
+- **Bị bác:** giả định của bản thảo *"sau khi lùi đếm lệnh từ 0"*: người dùng chọn tính cả lệnh cũ.
+- **Ước lượng đã sai:** *quý 1/2027 tới quý 1/2028* cho 113 lệnh.
+- **Sót của chính phiên này:** vòng hỏi đầu không thấy ca *bản mới lên sau lần lùi đầu tiên*; thấy khi viết câu trả lời của người dùng thành chữ, hỏi thêm một câu.
+
+**Đánh số:** BƯỚC 336; **không mở ĐO**; **không mở lỗi mới**; BƯỚC kế **337**, lỗi kế **217**, ĐO kế **41**. Mốc số test (cổng 5): không đổi (BƯỚC không thêm test).
+
+**Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_336/nam_cong`; kết quả ở mô tả PR.
+
+## BƯỚC 337 — BẢY CÂU CHỮ CÒN SÓT CÙNG LỚP LỖI 216: CÂU NÓI ĐIỀU SỐ LIỆU CỦA NÓ KHÔNG CHO THẤY; CHỈ ĐỔI CHỮ (22/12/2026)
+
+**Mốc:** quy-trinh — sửa câu chữ nói điều số liệu không cho thấy; không mã mốc nào của `docs/LO-TRINH.md` nói về các câu ấy
+
+Phiên con của leader. Nhánh `app/chu-con-sot-337` từ `origin/main` `cd23fb1`, đã hợp nhất `origin/main` `eb69e20` (PR #379, BƯỚC 336); worktree ngoài repo `vibe_wt_337`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_337/`. **Không đổi điểm, `score_impact`, nhánh tranh luận, trọng số, ngưỡng, cột sổ, dòng đã ghi trên Sheets; không chạm file luật nào.** Áp vào sổ từ lượt quét đầu sau khi vào `main`.
+
+### Bảy câu
+
+Số hàng đếm trên 962 hàng mốc (83 mã, cùng cách lấy mẫu BƯỚC 334, băm cache `027d142e8fd4`; `../vibe_logs_337/so_337.out`).
+
+| câu | trước | nay | hàng |
+|---|---|---|---|
+| dòng lý do, không có ADX | *"(Sức mạnh: YẾU)"* | *"(Sức mạnh: chưa có số liệu)"* | 962 |
+| phe bán vòng 2 | *"Phản bác Bull về dòng tiền: Dòng tiền vào có thể là tạm thời do các quỹ đang rebalance…"* | *"Phản bác Bull về khối lượng: Khối lượng tăng có thể đến từ lực mua lẫn lực bán, nên riêng nó chưa phải lý do để mua. Cần xem các phiên sau trước khi dựa vào nó."* | 252 (OBV giảm ở 27, `dem_337.out`) |
+| mức hỗ trợ | *"S1 = 7.33"* (không đơn vị) | *"S1 = 7,330 VNĐ"* | 524 |
+| cơ hội (chỉ vào lời nhắc chatbot) | *"Xu hướng {t} được xác nhận bởi nhiều chỉ báo"* | *"Xu hướng giá đang ở pha {t}"* | 300 (hai luật đường trung bình ở 173, ba ở 127) |
+| dòng lý do, gói không hỏi TradingView | *"TradingView MCP: NEUTRAL (Osc: NEUTRAL \| MA: NEUTRAL)"* | *"TradingView MCP: lượt quét không hỏi TradingView"* | 962 |
+| dòng lý do, gói không thu tin | *"Tin tức: N/A (0 bài)"* | *"Tin tức: lượt quét không thu tin"* | 962 |
+| phe bán vòng 1, khối lượng sụt | *"Mọi đợt tăng giá thiếu khối lượng đều là 'bẫy tăng' (bull trap)."* | *"Tăng giá lúc khối lượng thấp thì thiếu xác nhận."* | 224 |
+
+### Cách làm
+
+- **Một định nghĩa "sức mạnh":** `debate_agents.suc_manh_de_in`, dùng chung cho kết luận phe mua (BƯỚC 334) và dòng *Xu hướng* của `master_agent`.
+- **S1 ra VNĐ:** `SupportResistanceAgent` thêm MỘT khoá `levels["price_multiplier"] = price_multiplier(df)` (cùng hàm, cùng bảng mà `RiskManagementAgent` dùng cho SL/TP). Chỉ câu S1 đọc nó; vắng khoá thì giữ con số thô, không đơn vị.
+- **"Đã hỏi hay chưa":** dùng thứ ĐÃ CÓ, không thêm cờ: `collect_and_handoff` ghi một dòng `source_notes` cho mỗi nguồn đã hỏi, kể cả khi hỏi hỏng. Hai tiền tố thành hằng số `data_collectors.NHAN_TRADINGVIEW` · `NHAN_TIN_TUC`, đọc qua `data_collectors.da_hoi_nguon`; có gói tin thì cũng là đã thu. Ghim `tv_recommendation="NEUTRAL"` của đường giao dịch giữ nguyên.
+
+### Bằng chứng chỉ có chữ đổi
+
+- `../vibe_logs_337/bang_moc_diem_wt_337.py` so `../vibe_logs_334/moc_truoc.json` (trước cả BƯỚC 334): **962/962 hàng trùng**.
+- `../vibe_logs_337/nhanh_337.py` (bản cũ và mới trên cùng `analyses`): **6.734 lời, 0 lệch** về `score_impact`, nhánh từng câu (kể cả hai lời phản bác vòng 2 của phe mua, vốn dò chữ *rủi ro · giảm* của phe bán vòng 1) và các trường phán quyết.
+- `chay_337.py` + `so_337.py` so TOÀN BỘ kết quả `paper_runner._analyze` trước/sau: **165.756 lá, 0 khác biệt ngoài bảy câu** và khoá mới `levels.price_multiplier`; `final_score` · `pre_debate_score` · `recommendation` · `score_breakdown` · `safety` · `data_quality` lệch 0 hàng.
+- `tests/test_chu_con_sot_337.py` 47 ca; sửa một neo tiêu đề ở `tests/test_cau_tranh_luan_334.py`. Đột biến **37/37 đỏ** (`dot_bien_337.py`). Lượt đầu (bốn câu) có HAI phát sống: nhãn sức mạnh rỗng in chỗ trống, và hệ số giá lọt vào điểm hỗ trợ–kháng cự; thêm hai phép kiểm (nhãn rỗng; cùng đồ thị theo nghìn đồng và theo đồng phải cùng điểm).
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG** (22/12/2026), câu hỏi *"Máy quét hằng ngày luôn ghi "Sức mạnh: YẾU" vào sổ quyết định dù không có số đo (chỉ báo ADX chỉ lấy được khi mở app). Sửa theo cách nào?"* → *"Ghi "chưa có số liệu" (Recommended)"*, mô tả lựa chọn: *"Chỉ đổi chữ, áp từ lượt quét sau; dòng cũ trong sổ giữ nguyên. Điểm số không đổi. Sửa luôn ba câu chữ còn lại cùng loại."*
+- **NGƯỜI DÙNG** (22/12/2026), câu hỏi *"Trong lúc sửa bốn câu chữ, tôi thấy thêm ba câu cùng loại, nằm ngoài phần bạn đã duyệt: lượt quét ghi "TradingView: NEUTRAL" và "Tin tức: 0 bài" dù không hề hỏi hai nguồn ấy; và câu "Mọi đợt tăng giá thiếu khối lượng đều là bẫy tăng" nói quá. Sửa luôn không?"* → *"Sửa luôn (Recommended)"*, mô tả: *"Ghi "lượt quét không hỏi TradingView", "lượt quét không thu tin", và "tăng giá lúc khối lượng thấp thì thiếu xác nhận". Điểm số không đổi, dòng cũ trong sổ giữ nguyên."*
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026): chữ nguyên văn của bốn câu đầu; một định nghĩa sức mạnh; khoá `price_multiplier` trong `levels`; app đã hỏi mà hỏng thì giữ dòng cũ.
+
+### Đánh số, sổ tay, cổng
+
+**Đánh số:** BƯỚC 337; **không mở ĐO**; **không mở lỗi mới** — bảy câu là phần còn lại của lỗi 216 (cùng lớp, ba câu đã nêu ở *Việc theo sau* của BƯỚC 334, ba câu thấy khi đếm cho chính BƯỚC này); dòng 216 của bảng lỗi được ghi chú. Lỗi kế **217**; ĐO kế **41**. BƯỚC 338 chạy song song ở nhánh riêng. Mốc số test (cổng 5): 7082 → 7129 (+47). Sổ tay: BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi`, máy xác nhận bằng `tools/buoc_cham_luat.py 337`. **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_337/nam_cong`; kết quả ở mô tả PR.
+
+### Còn lại (CHƯA sửa) · chưa kiểm
+
+1. App ĐÃ HỎI TradingView hoặc tin mà hỏi HỎNG thì dòng lý do vẫn là *"NEUTRAL"* / *"N/A (0 bài)"* (giữ theo leader: chỉ đổi đường không hỏi).
+2. Devil's Advocate còn nói *"Số lượng tin tức quá ít"* khi tin không thu được (lời tranh luận không vào sổ quyết định).
+3. **Chưa kiểm:** chưa mở app xem; chưa đọc một dòng sổ thật nào sau thay đổi (chữ mới chỉ vào sổ từ lượt quét đầu sau merge).
+
+## BƯỚC 339 — APP BÁO NGÀY GIAO DỊCH KHÔNG HƯỞNG QUYỀN SẮP TỚI CỦA MÃ ĐANG XEM (MỘT DÒNG DƯỚI TÊN MÃ; CHỈ ĐỂ HIỆN) (22/12/2026)
+
+**Mốc:** D1
+
+Mốc D1 thuộc giai đoạn D (01/03/2027 → 30/09/2027) của `docs/LO-TRINH.md`; BƯỚC này **mở sớm theo lựa chọn của người dùng**. Nó làm một trong ba phần của câu D1 (ngày giao dịch không hưởng quyền); kỳ review ETF và ngày công bố kết quả kinh doanh CHƯA làm.
+
+Phiên con của leader. Nhánh `app/lich-su-kien-339` từ `origin/main` `eb69e20`, đã hợp nhất `origin/main` `9644ff2` (PR #380, BƯỚC 337); worktree ngoài repo `vibe_wt_339`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_339/`. **Không đổi điểm, ngưỡng, trọng số, lệnh, sổ Sheets; không chạm file luật nào.**
+
+### Người dùng chọn (22/12/2026; nhãn là lựa chọn người dùng bấm, câu mô tả là chữ của leader dưới nhãn ấy)
+
+- *"Lịch sự kiện (Recommended)"*: *"D1: app báo trước ngày giao dịch không hưởng quyền của mã đang xem. Chỉ để hiện, không vào điểm hay lệnh ảo. Tôi dò nguồn dữ liệu công khai trước, rồi hỏi bạn kiểu hiện."*
+- Ở đâu — *"Một dòng dưới tên mã (Recommended)"*: *"Chỉ cho mã đang xem, nằm ngay trên biểu đồ. Không có sự kiện thì ghi rõ là chưa có; nguồn lỗi thì nói là chưa đọc được."*
+- Loại nào — *"Chỉ loại làm giá đổi (Recommended)"*: *"Cổ tức tiền, cổ tức cổ phiếu, cổ phiếu thưởng, quyền mua. Đây là những ngày giá giảm kỹ thuật, dễ tưởng nhầm là bị bán."*
+- Mẫu chữ người dùng đã xem (mã HCM): *"📅 28/12/2026 (còn 4 phiên): ngày không hưởng quyền, cổ tức tiền 400 đ/cp. Giá sẽ giảm kỹ thuật vào ngày này."*
+
+### Làm gì
+
+- **`lich_su_kien.py` (mới).** Một nguồn, không trộn: `v4/events` của VNDirect, không khoá, User-Agent `nguon_gia_cong_khai.USER_AGENT`. `effectiveDate` là ngày GDKHQ (leader đo 22/12: khớp HDB 09/10, TCB 29/10, BID 08/12). `lich_su_kien.phan_tich` là hàm thuần: bốn loại `DIVIDEND` · `STOCKDIV` · `KINDDIV` · `ISSUE`, giữ ngày từ hôm nay trở đi, gần trước. Hết giờ **4 giây** (tính riêng cho kết nối và cho mỗi lần đọc, nên tổng không bị chặn cứng), thử **2** lần cách nhau 0,5 giây.
+- **Ba trạng thái, lỗi không bao giờ trông như "không có":** có sự kiện · chưa có · chưa đọc được (kèm lý do). Một dòng phản hồi không đọc được (thiếu ngày, sai kiểu, mã khác, danh sách bị cắt) làm CẢ dòng chữ thành lỗi; không lặng lẽ bỏ dòng nào. Thiếu số tiền, tỷ lệ hay giá thì nói *"nguồn chưa ghi"*.
+- **`app.py`:** một dòng giữa thẻ mã và nút khung D/W/M, qua `html.escape`; lớp CSS `.su-kien`. Hai lớp đệm: kết quả đọc được giữ 1 giờ, trạng thái lỗi 5 phút; ngày hôm nay nằm trong khoá.
+- **Gác AST:** trong mọi `.py` ở gốc, `tools/`, `backtest/`, chỉ `app.py` được nhập `lich_su_kien`.
+
+### Chữ hiện trên app
+
+- Có sự kiện: *"📅 28/12/2026 (còn 4 phiên): ngày không hưởng quyền, cổ tức tiền 400 đ/cp. Giá sẽ giảm kỹ thuật vào ngày này."*
+- Đúng ngày: *"📅 Hôm nay (28/12/2026): ngày không hưởng quyền, cổ tức tiền 400 đ/cp. Giá giảm kỹ thuật trong hôm nay."*
+- Ngày chỉ có quyền mua thay câu cuối bằng: *"Giá tham chiếu có thể được điều chỉnh giảm: quyền mua chỉ điều chỉnh khi giá phát hành thấp hơn giá thị trường."* Luật ấy đọc cho **HOSE** (QĐ 352/QĐ-SGDHCM, Điều 10; BƯỚC 274). HNX và UPCoM dùng cùng câu vì câu nói *"có thể"*; quy chế của hai sàn ấy CHƯA đọc.
+- Các loại: *"cổ tức tiền 400 đ/cp"* · *"cổ tức cổ phiếu tỷ lệ 100:6"* · *"cổ phiếu thưởng tỷ lệ 100:5"* · *"quyền mua tỷ lệ 100:33.33, giá 10,000 đ/cp"*; nhiều việc cùng ngày nối bằng *" + "*, không cộng dồn.
+- Các ngày sau: *" Sau đó: 15/01/2027 (còn 17 phiên) — cổ phiếu thưởng tỷ lệ 100:10; …"*. Ngày ngoài bảng lịch hoặc không phải phiên thì không in số phiên.
+- Chưa có: *"📅 Chưa có sự kiện nào làm đổi giá (cổ tức, cổ phiếu thưởng, quyền mua) được công bố cho ACB (nguồn: VNDirect)."*
+- Lỗi: *"📅 Chưa đọc được lịch sự kiện của HCM từ VNDirect: HTTP 503 sau 2 lần thử."*
+
+Gọi thật ngày 22/12 (`../vibe_logs_339/thu_song.py`): HCM ra đúng mẫu người dùng đã xem; DHG ra *24/12/2026 (còn 2 phiên)*, 6,000 đ/cp; ACB ra dòng *chưa có*.
+
+### So hai nguồn (leader đo 22/12/2026, 10:28–10:40)
+
+Cửa sổ `effectiveDate` 22/06/2026 → 30/06/2027, 71 mã của `san_giao_dich.BANG_SAN`. Kịch bản `../vibe_logs_339/so_hai_nguon.py`, đầu ra `../vibe_logs_leader/so_hai_nguon_su_kien.txt`.
+
+- VNDirect, bốn loại: 56 dòng, 51 cặp (mã, ngày), một lần gọi.
+- Vietcap: 170 lần gọi, 107 lần hết giờ ở 4 giây; 8 mã không trả lời sau 5 lần (ACB · DCL · DIG · MWG · OIL · PC1 · PVD · SHB) nên phép so phủ **63 mã**. Vì vậy Vietcap không vào app.
+- Trên 63 mã: VNDirect có 45 cặp, cả 45 có ở Vietcap. Vietcap có thêm 13 cặp, đều là phát hành cho người lao động, phát hành riêng lẻ hoặc chuyển đổi trái phiếu — không loại nào trong bốn loại. Trong cửa sổ này VNDirect không sót cặp nào của bốn loại trên 63 mã đã so.
+- **Giới hạn:** một ngày, một máy; chỉ so NGÀY, không so số tiền hay tỷ lệ; 8 mã không so được; chưa đo VNDirect đưa một sự kiện mới công bố lên sớm hay muộn.
+
+Dạng dòng của nguồn (phiên con dò 22/12, `../vibe_logs_339/do_nguon.py`, từ 01/01/2025): 105/105 dòng `ISSUE` là quyền mua cho cổ đông hiện hữu, có giá và tỷ lệ; 2.344 dòng ba loại còn lại, không dòng nào thiếu số tiền/tỷ lệ; 34 lần một mã có hai dòng cùng ngày cùng loại (hai đợt cổ tức).
+
+### Quyết định của leader (ủy quyền 22/11/2026)
+
+Thiết kế module và gác; chữ của quyền mua, ngày hôm nay, *chưa có*, lỗi và *Sau đó*; hết giờ 4 giây, 2 lần, đệm 1 giờ / 5 phút; một dòng hỏng thì cả dòng chữ lỗi.
+
+### Phép kiểm
+
+`tests/test_lich_su_kien.py`: 71 ca, không mạng. Đột biến **52/52 đỏ** (41 ở module, 7 ở `app.py`, 4 cho gác nhập): `../vibe_logs_339/dot_bien_339.py` và `dot_bien_339_nhap.py`.
+
+### Còn lại · chưa kiểm
+
+1. **HUT · MBS · PVS · SHS trước 28/12:** *"còn N phiên"* đếm theo lịch thị trường nên đếm cả 24 và 25/12, hai ngày bốn mã ấy không giao dịch (BƯỚC 326).
+2. **Chưa kiểm trên Streamlit Cloud** `api-finfo.vndirect.com.vn` có trả lời không; không trả lời thì dòng nói *chưa đọc được*.
+3. Chưa mở app xem dòng ấy (leader xem trên `main` sau merge).
+4. Mã VNDirect không biết trả danh sách rỗng, giống hệt mã không có sự kiện.
+5. Ngoài phạm vi BƯỚC này: một ca phụ thuộc thứ tự chạy ở `tests/test_so_bai_hoc.py` (nhập vòng `hau_kiem_loi` gốc ↔ `tools/`, cùng lớp lỗi 213) đỏ một lần khi chạy 14 file cùng lúc; thứ tự file ở `../vibe_logs_339/thu_tu_14_file.txt` cho BƯỚC 338 tái hiện.
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Bị bác:** đề bài trỏ luật đệm của app vào `tests/test_noi_cache_an_toan.py`; file ấy gác việc NỐI cache giá (BƯỚC 180), không gác `st.cache_data`.
+- **Bị bác:** *"Giá sẽ giảm kỹ thuật"* đúng cho mọi sự kiện trong bốn loại — ngày chỉ có quyền mua thì HOSE không điều chỉnh khi giá phát hành không thấp hơn giá đóng cửa.
+
+### Sổ tay
+
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 339`.
+
+### Đánh số, cổng
+
+**Đánh số:** BƯỚC 339; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **217**, ĐO kế **41** lúc viết; BƯỚC 338 chạy ở nhánh riêng). Mốc số test (cổng 5): 7129 → 7200 (+71). **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_339/nam_cong`; kết quả ở mô tả PR.

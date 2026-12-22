@@ -47,6 +47,7 @@ import chuoi_chi_so as _cc          # Dow phần 2 (BƯỚC 313): bốn alias d�
 import dow_hai_chi_so as _d2
 import lich_giao_dich as _lgd
 import cau_truc_gia as _ctg2        # alias riêng: `_ctg` là của gác phần 1
+import lich_su_kien as _lsk         # ngày GDKHQ của mã đang xem, CHỈ ĐỂ HIỆN (BƯỚC 339)
 
 # ── Animated Brand Logo Generator ─────────────────────────────────
 def get_animated_logo_html(size=44, uid="sb"):
@@ -403,6 +404,7 @@ st.markdown("""
     .sym-n { font-family: var(--fm); font-size: 18px; font-weight: 800; color: var(--c-t1); }
     .ptag { font-size: 11px; font-weight: 700; background: var(--c-acc-dim); border: 1px solid rgba(41,151,255,0.3); color: var(--c-acc); padding: 4px 8px; border-radius: var(--r-chip); }
     .stag { font-size: 11px; font-weight: 600; background: var(--c-r-dim); border: 1px solid rgba(255,90,80,0.25); color: var(--c-r); padding: 4px 8px; border-radius: var(--r-chip); font-family: var(--fm); }
+    .su-kien { font-size: 12px; line-height: 1.5; color: var(--c-t2); padding: 0 16px; margin-bottom: 8px; }
 
     /* ─── DEBATE STREAM ──────────────────────────────────────── */
     .debate {
@@ -1979,6 +1981,24 @@ def _ve_vnindex_khung(khung, bay_gio):
         _ve_khung_gop(nen_vn, khung, he_vn, None)
 
 
+# ── LỊCH SỰ KIỆN QUYỀN (BƯỚC 339, mốc D1) — CHỈ ĐỂ HIỆN ──────────
+#
+# Hai lớp đệm. Lớp TRONG chỉ giữ kết quả đọc được (hàm ném thì Streamlit không
+# đệm); lớp NGOÀI giữ trạng thái lỗi trong thời gian ngắn để mỗi lượt vẽ không
+# chờ mạng lại. `hom_nay` nằm trong khoá nên "hôm nay" lật đúng lúc sang ngày.
+@st.cache_data(ttl=_lsk.TTL_DUOC_GIAY, show_spinner=False)
+def _su_kien_doc_duoc(ma: str, hom_nay: str):
+    return _lsk.lay(ma, hom_nay)
+
+
+@st.cache_data(ttl=_lsk.TTL_LOI_GIAY, show_spinner=False)
+def _su_kien_cua_ma(ma: str, hom_nay: str):
+    try:
+        return _su_kien_doc_duoc(ma, hom_nay)
+    except Exception as e:
+        return _lsk.ket_qua_loi(e)
+
+
 # ═══════════════════════════════════════════════════════════════════
 # 6. SPLIT DASHBOARD (Chart 65% | Debate Council 35%)
 # ═══════════════════════════════════════════════════════════════════
@@ -2000,6 +2020,12 @@ with col_chart:
         </div>
     </div>
     """, unsafe_allow_html=True)
+
+    # Ngày GDKHQ sắp tới của mã đang xem (BƯỚC 339): không vào điểm, lệnh hay backtest.
+    _hom_nay_sk = now_vn().date().isoformat()
+    _chu_sk = _lsk.dong_chu(symbol, _su_kien_cua_ma(symbol, _hom_nay_sk), _hom_nay_sk)
+    st.markdown(f'<div class="su-kien" title="Nguồn: {_lsk.NGUON}">'
+                f'{_html.escape(_chu_sk)}</div>', unsafe_allow_html=True)
 
     # ── BA KHUNG THỜI GIAN D-W-M — CHỈ ĐỂ HIỆN (BƯỚC 171, mốc B5) ─────
     #
