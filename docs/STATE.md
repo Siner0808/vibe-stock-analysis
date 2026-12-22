@@ -31481,3 +31481,77 @@ Số hàng đếm trên 962 hàng mốc (83 mã, cùng cách lấy mẫu BƯỚC
 1. App ĐÃ HỎI TradingView hoặc tin mà hỏi HỎNG thì dòng lý do vẫn là *"NEUTRAL"* / *"N/A (0 bài)"* (giữ theo leader: chỉ đổi đường không hỏi).
 2. Devil's Advocate còn nói *"Số lượng tin tức quá ít"* khi tin không thu được (lời tranh luận không vào sổ quyết định).
 3. **Chưa kiểm:** chưa mở app xem; chưa đọc một dòng sổ thật nào sau thay đổi (chữ mới chỉ vào sổ từ lượt quét đầu sau merge).
+
+## BƯỚC 339 — APP BÁO NGÀY GIAO DỊCH KHÔNG HƯỞNG QUYỀN SẮP TỚI CỦA MÃ ĐANG XEM (MỘT DÒNG DƯỚI TÊN MÃ; CHỈ ĐỂ HIỆN) (22/12/2026)
+
+**Mốc:** D1
+
+Mốc D1 thuộc giai đoạn D (01/03/2027 → 30/09/2027) của `docs/LO-TRINH.md`; BƯỚC này **mở sớm theo lựa chọn của người dùng**. Nó làm một trong ba phần của câu D1 (ngày giao dịch không hưởng quyền); kỳ review ETF và ngày công bố kết quả kinh doanh CHƯA làm.
+
+Phiên con của leader. Nhánh `app/lich-su-kien-339` từ `origin/main` `eb69e20`, đã hợp nhất `origin/main` `9644ff2` (PR #380, BƯỚC 337); worktree ngoài repo `vibe_wt_339`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_339/`. **Không đổi điểm, ngưỡng, trọng số, lệnh, sổ Sheets; không chạm file luật nào.**
+
+### Người dùng chọn (22/12/2026; nhãn là lựa chọn người dùng bấm, câu mô tả là chữ của leader dưới nhãn ấy)
+
+- *"Lịch sự kiện (Recommended)"*: *"D1: app báo trước ngày giao dịch không hưởng quyền của mã đang xem. Chỉ để hiện, không vào điểm hay lệnh ảo. Tôi dò nguồn dữ liệu công khai trước, rồi hỏi bạn kiểu hiện."*
+- Ở đâu — *"Một dòng dưới tên mã (Recommended)"*: *"Chỉ cho mã đang xem, nằm ngay trên biểu đồ. Không có sự kiện thì ghi rõ là chưa có; nguồn lỗi thì nói là chưa đọc được."*
+- Loại nào — *"Chỉ loại làm giá đổi (Recommended)"*: *"Cổ tức tiền, cổ tức cổ phiếu, cổ phiếu thưởng, quyền mua. Đây là những ngày giá giảm kỹ thuật, dễ tưởng nhầm là bị bán."*
+- Mẫu chữ người dùng đã xem (mã HCM): *"📅 28/12/2026 (còn 4 phiên): ngày không hưởng quyền, cổ tức tiền 400 đ/cp. Giá sẽ giảm kỹ thuật vào ngày này."*
+
+### Làm gì
+
+- **`lich_su_kien.py` (mới).** Một nguồn, không trộn: `v4/events` của VNDirect, không khoá, User-Agent `nguon_gia_cong_khai.USER_AGENT`. `effectiveDate` là ngày GDKHQ (leader đo 22/12: khớp HDB 09/10, TCB 29/10, BID 08/12). `lich_su_kien.phan_tich` là hàm thuần: bốn loại `DIVIDEND` · `STOCKDIV` · `KINDDIV` · `ISSUE`, giữ ngày từ hôm nay trở đi, gần trước. Hết giờ **4 giây** (tính riêng cho kết nối và cho mỗi lần đọc, nên tổng không bị chặn cứng), thử **2** lần cách nhau 0,5 giây.
+- **Ba trạng thái, lỗi không bao giờ trông như "không có":** có sự kiện · chưa có · chưa đọc được (kèm lý do). Một dòng phản hồi không đọc được (thiếu ngày, sai kiểu, mã khác, danh sách bị cắt) làm CẢ dòng chữ thành lỗi; không lặng lẽ bỏ dòng nào. Thiếu số tiền, tỷ lệ hay giá thì nói *"nguồn chưa ghi"*.
+- **`app.py`:** một dòng giữa thẻ mã và nút khung D/W/M, qua `html.escape`; lớp CSS `.su-kien`. Hai lớp đệm: kết quả đọc được giữ 1 giờ, trạng thái lỗi 5 phút; ngày hôm nay nằm trong khoá.
+- **Gác AST:** trong mọi `.py` ở gốc, `tools/`, `backtest/`, chỉ `app.py` được nhập `lich_su_kien`.
+
+### Chữ hiện trên app
+
+- Có sự kiện: *"📅 28/12/2026 (còn 4 phiên): ngày không hưởng quyền, cổ tức tiền 400 đ/cp. Giá sẽ giảm kỹ thuật vào ngày này."*
+- Đúng ngày: *"📅 Hôm nay (28/12/2026): ngày không hưởng quyền, cổ tức tiền 400 đ/cp. Giá giảm kỹ thuật trong hôm nay."*
+- Ngày chỉ có quyền mua thay câu cuối bằng: *"Giá tham chiếu có thể được điều chỉnh giảm: quyền mua chỉ điều chỉnh khi giá phát hành thấp hơn giá thị trường."* Luật ấy đọc cho **HOSE** (QĐ 352/QĐ-SGDHCM, Điều 10; BƯỚC 274). HNX và UPCoM dùng cùng câu vì câu nói *"có thể"*; quy chế của hai sàn ấy CHƯA đọc.
+- Các loại: *"cổ tức tiền 400 đ/cp"* · *"cổ tức cổ phiếu tỷ lệ 100:6"* · *"cổ phiếu thưởng tỷ lệ 100:5"* · *"quyền mua tỷ lệ 100:33.33, giá 10,000 đ/cp"*; nhiều việc cùng ngày nối bằng *" + "*, không cộng dồn.
+- Các ngày sau: *" Sau đó: 15/01/2027 (còn 17 phiên) — cổ phiếu thưởng tỷ lệ 100:10; …"*. Ngày ngoài bảng lịch hoặc không phải phiên thì không in số phiên.
+- Chưa có: *"📅 Chưa có sự kiện nào làm đổi giá (cổ tức, cổ phiếu thưởng, quyền mua) được công bố cho ACB (nguồn: VNDirect)."*
+- Lỗi: *"📅 Chưa đọc được lịch sự kiện của HCM từ VNDirect: HTTP 503 sau 2 lần thử."*
+
+Gọi thật ngày 22/12 (`../vibe_logs_339/thu_song.py`): HCM ra đúng mẫu người dùng đã xem; DHG ra *24/12/2026 (còn 2 phiên)*, 6,000 đ/cp; ACB ra dòng *chưa có*.
+
+### So hai nguồn (leader đo 22/12/2026, 10:28–10:40)
+
+Cửa sổ `effectiveDate` 22/06/2026 → 30/06/2027, 71 mã của `san_giao_dich.BANG_SAN`. Kịch bản `../vibe_logs_339/so_hai_nguon.py`, đầu ra `../vibe_logs_leader/so_hai_nguon_su_kien.txt`.
+
+- VNDirect, bốn loại: 56 dòng, 51 cặp (mã, ngày), một lần gọi.
+- Vietcap: 170 lần gọi, 107 lần hết giờ ở 4 giây; 8 mã không trả lời sau 5 lần (ACB · DCL · DIG · MWG · OIL · PC1 · PVD · SHB) nên phép so phủ **63 mã**. Vì vậy Vietcap không vào app.
+- Trên 63 mã: VNDirect có 45 cặp, cả 45 có ở Vietcap. Vietcap có thêm 13 cặp, đều là phát hành cho người lao động, phát hành riêng lẻ hoặc chuyển đổi trái phiếu — không loại nào trong bốn loại. Trong cửa sổ này VNDirect không sót cặp nào của bốn loại trên 63 mã đã so.
+- **Giới hạn:** một ngày, một máy; chỉ so NGÀY, không so số tiền hay tỷ lệ; 8 mã không so được; chưa đo VNDirect đưa một sự kiện mới công bố lên sớm hay muộn.
+
+Dạng dòng của nguồn (phiên con dò 22/12, `../vibe_logs_339/do_nguon.py`, từ 01/01/2025): 105/105 dòng `ISSUE` là quyền mua cho cổ đông hiện hữu, có giá và tỷ lệ; 2.344 dòng ba loại còn lại, không dòng nào thiếu số tiền/tỷ lệ; 34 lần một mã có hai dòng cùng ngày cùng loại (hai đợt cổ tức).
+
+### Quyết định của leader (ủy quyền 22/11/2026)
+
+Thiết kế module và gác; chữ của quyền mua, ngày hôm nay, *chưa có*, lỗi và *Sau đó*; hết giờ 4 giây, 2 lần, đệm 1 giờ / 5 phút; một dòng hỏng thì cả dòng chữ lỗi.
+
+### Phép kiểm
+
+`tests/test_lich_su_kien.py`: 71 ca, không mạng. Đột biến **52/52 đỏ** (41 ở module, 7 ở `app.py`, 4 cho gác nhập): `../vibe_logs_339/dot_bien_339.py` và `dot_bien_339_nhap.py`.
+
+### Còn lại · chưa kiểm
+
+1. **HUT · MBS · PVS · SHS trước 28/12:** *"còn N phiên"* đếm theo lịch thị trường nên đếm cả 24 và 25/12, hai ngày bốn mã ấy không giao dịch (BƯỚC 326).
+2. **Chưa kiểm trên Streamlit Cloud** `api-finfo.vndirect.com.vn` có trả lời không; không trả lời thì dòng nói *chưa đọc được*.
+3. Chưa mở app xem dòng ấy (leader xem trên `main` sau merge).
+4. Mã VNDirect không biết trả danh sách rỗng, giống hệt mã không có sự kiện.
+5. Ngoài phạm vi BƯỚC này: một ca phụ thuộc thứ tự chạy ở `tests/test_so_bai_hoc.py` (nhập vòng `hau_kiem_loi` gốc ↔ `tools/`, cùng lớp lỗi 213) đỏ một lần khi chạy 14 file cùng lúc; thứ tự file ở `../vibe_logs_339/thu_tu_14_file.txt` cho BƯỚC 338 tái hiện.
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Bị bác:** đề bài trỏ luật đệm của app vào `tests/test_noi_cache_an_toan.py`; file ấy gác việc NỐI cache giá (BƯỚC 180), không gác `st.cache_data`.
+- **Bị bác:** *"Giá sẽ giảm kỹ thuật"* đúng cho mọi sự kiện trong bốn loại — ngày chỉ có quyền mua thì HOSE không điều chỉnh khi giá phát hành không thấp hơn giá đóng cửa.
+
+### Sổ tay
+
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 339`.
+
+### Đánh số, cổng
+
+**Đánh số:** BƯỚC 339; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **217**, ĐO kế **41** lúc viết; BƯỚC 338 chạy ở nhánh riêng). Mốc số test (cổng 5): 7129 → 7200 (+71). **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_339/nam_cong`; kết quả ở mô tả PR.
