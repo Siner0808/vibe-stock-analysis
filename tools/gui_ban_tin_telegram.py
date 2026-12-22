@@ -10,7 +10,10 @@ Ba lệnh con, workflow `gui-ban-tin-telegram.yml` gọi lần lượt:
   `tin_telegram.chon_ngay`, dựng bản tin, ghi `.ban_tin_telegram/tin.txt` và in ba dòng
   `san_sang=` · `ngay=` · `khoa=` vào `$GITHUB_OUTPUT`. KHÔNG cần secret Telegram. Không có gì để
   gửi (không phải phiên, sổ chưa có ngày mới) là mã thoát 0 với `san_sang=false`; không đọc được
-  sổ là mã thoát 2 (job đỏ — GitHub gửi email).
+  sổ là mã thoát 2 (job đỏ — GitHub gửi email). Sau bản tin nó nối một khối "ngày không hưởng
+  quyền trong 5 phiên tới" của cả rổ quét (`lich_su_kien.khoi_ban_tin`, nguồn VNDirect, CHỈ ĐỂ HIỆN,
+  BƯỚC 340). Không đọc được thì khối nói vậy và log mang một `::warning::`, mã thoát vẫn 0. Không
+  có bản tin thì không gọi VNDirect.
 · `gui` — đọc `tin.txt`, tách ≤ 4096 ký tự, POST `sendMessage`. Thiếu `TELEGRAM_BOT_TOKEN` hay
   `TELEGRAM_CHAT_ID` thì `::warning::` rồi thoát 0 (chưa cấu hình không phải sự cố). Telegram trả
   lỗi thì thoát 1. Gửi XONG mới ghi dấu `.ban_tin_telegram/da_gui/<ngày>.txt` (workflow lưu dấu
@@ -48,8 +51,10 @@ for _luong in (sys.stdout, sys.stderr):
 
 import ban_tin  # noqa: E402
 import doc_so_that  # noqa: E402
+import lich_su_kien  # noqa: E402
 import tin_telegram as tt  # noqa: E402
 from paper_trading import BUY_THRESHOLD  # noqa: E402
+from vn100_symbols import CUSTOM_WATCHLIST_SYMBOLS  # noqa: E402  (đúng rổ `run_daily` quét)
 
 THU_MUC = ".ban_tin_telegram"
 TEP_TIN = "tin.txt"
@@ -142,7 +147,13 @@ def _hom_nay_vn() -> str:
     return datetime.datetime.now(MUI_GIO_VN).date().isoformat()
 
 
-def chuan_bi(a, keo=None, vni=None, hom_nay=None, thu_muc: Path | None = None) -> int:
+def _canh_bao_lich(ly_do: str) -> str:
+    """Một lệnh `::warning::`; ép lý do về MỘT dòng và khoá `%` để nó không chèn được lệnh khác."""
+    return "::warning::Lịch sự kiện: " + " ".join(ly_do.split()).replace("%", "%25")
+
+
+def chuan_bi(a, keo=None, vni=None, hom_nay=None, thu_muc: Path | None = None,
+             su_kien_http=None, ngu=None) -> int:
     thu_muc = thu_muc or Path(THU_MUC)
     cli = _cli_ban_tin()
     try:
@@ -180,6 +191,11 @@ def chuan_bi(a, keo=None, vni=None, hom_nay=None, thu_muc: Path | None = None) -
         print(f"::notice::Không gửi bản tin — sổ không có quyết định nào cho ngày {ngay}.")
         ghi_dau_ra({"san_sang": "false", "ngay": ngay, "khoa": ""})
         return 0
+    khoi, loi_lich = lich_su_kien.khoi_ban_tin(CUSTOM_WATCHLIST_SYMBOLS, ngay,
+                                               http=su_kien_http, ngu=ngu)
+    if loi_lich:
+        print(_canh_bao_lich(loi_lich))
+    van_ban = f"{van_ban}\n\n{khoi}"
     thu_muc.mkdir(parents=True, exist_ok=True)
     (thu_muc / TEP_TIN).write_text(van_ban, encoding="utf-8")
     print(f"Đã dựng bản tin ngày {ngay}: {len(van_ban)} ký tự, "

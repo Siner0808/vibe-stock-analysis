@@ -18,13 +18,16 @@ import urllib.error
 import urllib.request
 
 import pytest
+import requests
 
 GOC = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(GOC / "tools"))
 sys.path.insert(0, str(GOC))
 
 import duyet_repo  # noqa: E402
+import lich_su_kien as lsk  # noqa: E402
 import tin_telegram as tt  # noqa: E402
+import vn100_symbols  # noqa: E402
 from paper_trading import BUY_THRESHOLD  # noqa: E402
 from test_ban_tin import D, _lap, _SoChiDoc, _sheet_day_du, _so_tam, _vni  # noqa: E402
 
@@ -45,10 +48,21 @@ def _cli():
 
 @pytest.fixture(autouse=True)
 def _khong_mang(monkeypatch):
-    """Mọi lời gọi `urlopen` trong file này là LỖI — HTTP phải đi qua `post` giả."""
+    """Mọi lời gọi `urlopen` trong file này là LỖI — HTTP phải đi qua `post` giả.
+
+    `requests.get` (đường của lịch sự kiện) cũng vậy. Khối lịch nuốt mọi ngoại lệ nên ném ở đây là
+    chưa đủ: đếm lại cuối test."""
     def no(*a, **k):
         raise AssertionError("test chạm mạng (urlopen)")
     monkeypatch.setattr(urllib.request, "urlopen", no)
+    da_cham = []
+
+    def no_get(*a, **k):
+        da_cham.append(a)
+        raise AssertionError("test chạm mạng (requests.get)")
+    monkeypatch.setattr(requests, "get", no_get)
+    yield
+    assert not da_cham, "test chạm mạng (requests.get)"
 
 
 # ─────────────────────────────────────────────────────────────────────
@@ -401,15 +415,35 @@ def test_kiem_tra_kenh_gui_mot_tin_thu_va_khong_ghi_dau(tmp_path, capsys):
 # ─────────────────────────────────────────────────────────────────────
 # 6. Lệnh con `chuan-bi` (đọc sổ giả, không mạng)
 # ─────────────────────────────────────────────────────────────────────
-def _chuan_bi(tmp_path, monkeypatch, sheet=None, hom_nay=D, vni=None, ngay=None):
-    cli = _cli()
+class SuKienGia:
+    """`http` giả của lịch sự kiện: ghi lại mọi lượt gọi, trả các dòng dựng sẵn (hoặc ném)."""
+
+    def __init__(self, *cac_dong, loi=None):
+        self.cac_dong, self.loi, self.goi = list(cac_dong), loi, []
+
+    def __call__(self, tham_so):
+        self.goi.append(tham_so)
+        if self.loi is not None:
+            raise self.loi
+        return {"data": self.cac_dong, "totalElements": len(self.cac_dong)}
+
+
+def _co_tuc(ma, ngay, so_tien=400.0):
+    return {"code": ma, "type": "DIVIDEND", "dividend": so_tien, "effectiveDate": ngay}
+
+
+def _chuan_bi(tmp_path, monkeypatch, sheet=None, hom_nay=D, vni=None, ngay=None, su_kien=None,
+              cli=None):
+    cli = cli or _cli()
     dau_ra = tmp_path / "dau_ra.txt"
     monkeypatch.setenv("GITHUB_OUTPUT", str(dau_ra))
     j, bc = _so_tam(tmp_path, sheet or _sheet_day_du())
     thu = tmp_path / "tm"
     ma = cli.chuan_bi(_args(cli, *(["--ngay", ngay] if ngay else [])), keo=lambda: (j, bc),
                       vni=vni or (lambda: _vni(("2026-10-08", 1700), ("2026-10-09", 1717, 1700))),
-                      hom_nay=hom_nay, thu_muc=thu)
+                      hom_nay=hom_nay, thu_muc=thu,
+                      su_kien_http=su_kien if su_kien is not None else SuKienGia(),
+                      ngu=lambda s: None)
     ra = dict(d.split("=", 1) for d in dau_ra.read_text(encoding="utf-8").splitlines()) \
         if dau_ra.exists() else {}
     return ma, ra, thu
@@ -485,6 +519,120 @@ def test_main_lenh_con_va_ngay_sai_dinh_dang():
 
 def test_hom_nay_vn_la_ngay_iso():
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", _cli()._hom_nay_vn())
+
+
+# ─────────────────────────────────────────────────────────────────────
+# 6b. Khối "ngày không hưởng quyền" nối sau bản tin (BƯỚC 340)
+# ─────────────────────────────────────────────────────────────────────
+def _van_cu_va_moi(tmp_path, monkeypatch, **kw):
+    """Chạy `chuan-bi` và giữ lại đúng markdown mà công cụ đã dựng: (bản tin cũ, tệp đã ghi, dau_ra)."""
+    that, md = bt.ban_tin_markdown, []
+
+    def ghi_lai(x):
+        md.append(that(x))
+        return md[-1]
+    monkeypatch.setattr(bt, "ban_tin_markdown", ghi_lai)
+    ma, ra, thu = _chuan_bi(tmp_path, monkeypatch, **kw)
+    assert ma == 0 and ra["san_sang"] == "true"
+    (goc,) = md
+    return tt.markdown_sang_van_ban(goc), (thu / "tin.txt").read_text(encoding="utf-8"), ra
+
+
+def test_ban_tin_cu_la_tien_to_nguyen_van_roi_mot_dong_trong_roi_khoi(tmp_path, monkeypatch, capsys):
+    gia = SuKienGia(_co_tuc("HCM", "2026-10-12"))
+    cu, moi, _ = _van_cu_va_moi(tmp_path, monkeypatch, su_kien=gia)
+    so_ma = len(vn100_symbols.CUSTOM_WATCHLIST_SYMBOLS)
+    assert cu.endswith("Không phải khuyến nghị đặt lệnh thật.")
+    assert moi == cu + "\n\n" + "\n".join([
+        f"📅 Ngày không hưởng quyền trong 5 phiên tới ({so_ma} mã theo dõi, nguồn: VNDirect):",
+        "• 12/10 HCM: cổ tức tiền 400 đ/cp",
+        "Giá sẽ giảm kỹ thuật vào ngày ghi ở mỗi dòng."])
+    assert "::warning::" not in capsys.readouterr().out
+
+
+def test_cua_so_tinh_tu_NGAY_BAN_TIN_va_hoi_ca_ro_run_daily_quet(tmp_path, monkeypatch):
+    gia = SuKienGia()
+    ma, ra, _ = _chuan_bi(tmp_path, monkeypatch, hom_nay="2026-10-10", su_kien=gia)   # quét trễ
+    assert ma == 0 and ra["ngay"] == "2026-10-09"
+    (tham_so,) = gia.goi
+    ro = ",".join(vn100_symbols.CUSTOM_WATCHLIST_SYMBOLS)
+    assert tham_so["q"] == (f"locale:VN~code:{ro}~type:DIVIDEND,STOCKDIV,KINDDIV,ISSUE"
+                            "~effectiveDate:gte:2026-10-10~effectiveDate:lte:2026-10-16")
+
+
+def test_ro_cua_khoi_la_DUNG_ro_run_daily_nhap():
+    def nguon_cua_ro(duong):
+        return {n.module for n in ast.walk(_cay(duong)) if isinstance(n, ast.ImportFrom)
+                and any(a.name == "CUSTOM_WATCHLIST_SYMBOLS" for a in n.names)}
+
+    assert nguon_cua_ro("run_daily.py") == nguon_cua_ro("tools/gui_ban_tin_telegram.py") == {
+        "vn100_symbols"}
+    assert _cli().CUSTOM_WATCHLIST_SYMBOLS is vn100_symbols.CUSTOM_WATCHLIST_SYMBOLS
+
+
+@pytest.mark.parametrize("loi, ly_do", [
+    (RuntimeError("mất mạng"), "RuntimeError"),
+    (lsk.LichSuKienLoi("HTTP 403"), "HTTP 403"),
+])
+def test_lich_su_kien_hong_van_co_ban_tin_ma_thoat_0_va_canh_bao(tmp_path, monkeypatch, capsys,
+                                                                 loi, ly_do):
+    cu, moi, ra = _van_cu_va_moi(tmp_path, monkeypatch, su_kien=SuKienGia(loi=loi))
+    assert moi == f"{cu}\n\n📅 Chưa đọc được lịch sự kiện từ VNDirect: {ly_do}."
+    out = capsys.readouterr().out
+    assert f"::warning::Lịch sự kiện: {ly_do}\n" in out and "::error::" not in out
+
+
+def test_nguon_hong_that_thi_dung_HAI_lan_goi_roi_van_ra_ban_tin(tmp_path, monkeypatch):
+    goi = []
+
+    def get(url, **kw):
+        goi.append(kw["timeout"])
+        raise requests.exceptions.ConnectTimeout()
+    monkeypatch.setattr(requests, "get", get)
+    cli, nghi = _cli(), []
+    j, bc = _so_tam(tmp_path, _sheet_day_du())
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "dau_ra.txt"))
+    assert cli.chuan_bi(_args(cli), keo=lambda: (j, bc), vni=lambda: _vni(("2026-10-09", 1717, 1700)),
+                        hom_nay=D, thu_muc=tmp_path / "tm", ngu=nghi.append) == 0
+    assert (goi, nghi) == ([4, 4], [0.5])
+    assert "ConnectTimeout sau 2 lần thử" in (tmp_path / "tm" / "tin.txt").read_text(encoding="utf-8")
+
+
+def test_canh_bao_ep_ve_MOT_dong_va_khoa_dau_phan_tram():
+    cli = _cli()
+    assert cli._canh_bao_lich("một\n::error::hai\r\nba %0A::error::bốn") == (
+        "::warning::Lịch sự kiện: một ::error::hai ba %250A::error::bốn")
+
+
+def test_khong_co_ban_tin_thi_KHONG_goi_VNDirect(tmp_path, monkeypatch):
+    for i, kw in enumerate([{"hom_nay": "2026-10-20"},          # sổ cũ quá
+                            {"sheet": _SoChiDoc()},             # sổ rỗng
+                            {"ngay": "2026-10-08"}]):           # ép ngày không có quyết định
+        gia = SuKienGia()
+        thu_muc = tmp_path / str(i)
+        thu_muc.mkdir()
+        ma, ra, _ = _chuan_bi(thu_muc, monkeypatch, su_kien=gia, **kw)
+        assert ma == 0 and ra["san_sang"] == "false" and gia.goi == [], kw
+    cli, gia = _cli(), SuKienGia()
+    assert cli.chuan_bi(_args(cli), keo=lambda: None, thu_muc=tmp_path, su_kien_http=gia) == 2
+    assert gia.goi == []
+
+
+def test_khoi_dai_thi_van_tach_dung_va_gui_du_moi_dong(tmp_path, monkeypatch):
+    ro = vn100_symbols.CUSTOM_WATCHLIST_SYMBOLS
+    gia = SuKienGia(*[_co_tuc(ma, ngay) for ma in ro
+                      for ngay in ("2026-10-12", "2026-10-13", "2026-10-14")])
+    cu, moi, _ = _van_cu_va_moi(tmp_path, monkeypatch, su_kien=gia)
+    assert moi.startswith(cu) and tt.do_dai(moi) > tt.GIOI_HAN_KY_TU
+    cli, post = _cli(), Post(*[OK] * 10)
+    assert cli.gui(_args(cli, "--ngay", D), env=ENV, post=post, thu_muc=tmp_path / "tm",
+                   ngu=lambda s: None) == 0
+    cac_tin = [p[1]["text"] for p in post.goi]
+    assert len(cac_tin) > 1 and all(tt.do_dai(t) <= tt.GIOI_HAN_KY_TU for t in cac_tin)
+    dong = [d for t in _bo_tien_to(cac_tin) for d in t.split("\n")]
+    for ma in ro:
+        for ngay in ("12/10", "13/10", "14/10"):
+            assert dong.count(f"• {ngay} {ma}: cổ tức tiền 400 đ/cp") == 1, (ma, ngay)
 
 
 # ─────────────────────────────────────────────────────────────────────
