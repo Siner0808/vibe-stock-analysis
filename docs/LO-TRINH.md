@@ -35,7 +35,7 @@ Phiên quyết định A5, hộp hỏi ở phiên leader (BƯỚC 166). Mã Q tr
 | Mã | Câu hỏi | Trả lời |
 |---|---|---|
 | Q1 | Đường quét thật có nạp 44 mẫu bộ nhớ không | *"Giữ 0 mẫu (Recommended)"* |
-| Q2 | Vế 3 của điều kiện dừng | *"Giữ tạm, sửa ở GĐ C (Recommended)"* — giữ luật hiện tại; giai đoạn C thiết kế lại thành "lùi về phiên bản trước" thay vì ngừng đặt lệnh, chốt bằng văn bản trước khi sổ đủ mẫu (mốc **C6** dưới đây) |
+| Q2 | Vế 3 của điều kiện dừng | *"Giữ tạm, sửa ở GĐ C (Recommended)"* — giữ luật hiện tại; giai đoạn C thiết kế lại thành "lùi về phiên bản trước" thay vì ngừng đặt lệnh, chốt bằng văn bản trước khi sổ đủ mẫu (mốc **C6** dưới đây). **Cập nhật 22/12/2026 (BƯỚC 336):** *"Chốt luật bằng chữ trước (Recommended)"*: luật đã ghi ở mốc **C6**; mã (lượt 2) chờ bản thứ hai. |
 | Q3 | Địa chỉ app Streamlit Cloud | người dùng đưa URL; **cố ý không lưu trong repo công khai** (app dùng khoá API trả phí của người dùng) |
 | Q4 | Mã thiếu giá thì từ chối cả bảng | *"Chờ số đếm thật (Recommended)"* |
 | Q5 | `luu_do18` / `luu_do20` | *"Xoá cả hai (Recommended)"* (02/10/2026), xác nhận lại *"Đưa lại vào Thùng rác"* (09/10/2026) |
@@ -113,6 +113,18 @@ bố. Dữ liệu quyết nhịp; đẩy nhanh hơn thì phá kỷ luật đo. H
 - **H2** — Điều kiện dừng C5 cần `paper_metrics.N_TOI_THIEU` lệnh đóng mới kết
   luận được. Nhịp vào lệnh chưa ổn định, nên mốc này là một **khoảng ƯỚC LƯỢNG
   rộng** (leader ước: từ quý 1/2027 tới quý 1/2028), không phải một ngày.
+  🔴 **HẾT ĐÚNG 22/12/2026 (BƯỚC 336): khoảng *quý 1/2027 tới quý 1/2028* là ước
+  ngày 08/10/2026.** Theo nhịp thật, **ƯỚC LƯỢNG** (tuyến tính, bỏ qua mùa vụ) sổ
+  chạm `paper_metrics.N_TOI_THIEU` trong khoảng **01/2028 tới 06/2028**. Đầu vào:
+  20 lệnh tiến-về-trước đã đóng, đọc 22/12/2026 bằng `tools/doc_so_that.py` (bộ
+  đếm của điều kiện dừng còn loại lệnh ghi lô và lệnh sự kiện quyền, nên có thể
+  muộn hơn). Sửa ước lượng này là QUYẾT ĐỊNH CỦA LEADER. Cách tính:
+
+  ```bash
+  ./.venv/Scripts/python.exe -c "import datetime as d, paper_metrics as p; n=20; t=d.date(2026,12,22); print(*[t+d.timedelta(days=round((p.N_TOI_THIEU-n)*(t-m).days/n)) for m in (d.date(2026,8,28), d.date(2026,9,28))])"
+  ```
+
+  In `2028-06-13 2028-01-21` (đếm từ 28/08 và từ 28/09/2026).
 
 Kỳ vọng thật lòng: bản khai UV-001 ghi kết cục hợp lý là `DANG CHAM`, chưa phải
 `QUA`. Đích 2 có thể kết thúc bằng "họ tín hiệu này không có lợi thế" — đó là một
@@ -257,7 +269,19 @@ lệnh trên; bản ghi đầu ở `docs/STATE.md` BƯỚC 218.
 - **C2** — Tách hai loại: "thăm dò" (không tính K, không bao giờ lên bản) và "xác nhận".
 - **C3** — Agent tự soạn đề xuất ứng viên hằng tháng: lập luận, bản tiền đăng ký, ước lực; kèm cổng khả thi loại ứng viên mà IC hoà vốn cần có vượt trần IC đã đo của nguồn nó dùng. ⚠️ **Trạng thái (ghi 04/12/2026, BƯỚC 318):** Lát 1 ĐÃ làm (BƯỚC 317: `soan_ung_vien.py` + `tools/soan_ung_vien.py`, MỘT lượt chạy chính thức, ĐO 40 kết cục **KHÔNG ĐẠT**, 0/11 phiếu qua cổng, T5 tháng 12/2026 ghi "không đạt"); Lát 2–3 DỪNG tới khi có nguồn dữ liệu mới (giai đoạn D, từ 01/03/2027; người dùng 03/12/2026: *"Lát 1 nhỏ, ghi không đạt (Recommended)"*). Câu mô tả ở trên giữ nguyên. `docs/STATE.md` BƯỚC 317.
 - **C4** — Thị trường giả có lợi thế cài sẵn, để chứng minh cả vòng học chạy đúng. *(ĐẶC TẢ 06/11/2026, BƯỚC 259: `docs/thiet-ke-c4-thi-truong-gia.md`; người dùng: *"C4 — thị trường giả (T6) (Recommended)"*; ~~chưa có dòng mã~~ 🔴 HẾT ĐÚNG 10/11/2026 (BƯỚC 261, PR #310): Lát 1 ĐÃ vào `main` — `thi_truong_gia.py` (bộ sinh Tầng 1 + NULL + oracle) cùng `tests/test_thi_truong_gia.py`; Lát 2–5 CHƯA có mã (chưa có bước xác nhận, bộ đề xuất, sổ ứng viên giả, nâng cấp). Bước 0 từ mã (06/11/2026): trong bốn vế của T6 mới CÓ hai (khai, xác nhận); "tìm ra" và "nâng cấp" CHƯA có mã nào — C4 dựng bản tối thiểu của chúng TRONG thị trường giả, không nối vào đường thật. Đã chốt Q1 "Bộ đề xuất cơ sở", Q2 "Hai tầng", Q3 "Chỉ trong thị trường giả", Q7 "Một đời"; ~~Q4 · Q5 · Q6 người dùng CHƯA chọn, chạy theo mặc định theo đề xuất~~ 🔴 HẾT ĐÚNG 07/11/2026: người dùng đã chọn — Q4 *"Huỷ, K vẫn tính (Recommended)"* · Q5 *"K = số đã khai (Recommended)"* · Q6 *"Như bản nháp (Recommended)"* (BƯỚC 261 gỡ nhãn "mặc định" khỏi đặc tả). Năm lát, mốc đích của T6 vẫn là 28/02/2027.)* ⚠️ **Lát 5 ĐÃ chạy (25/11/2026, BƯỚC 296): T6 CHƯA chứng minh** — *"KẾT CỤC: TRƯỢT ở A0, PT"* (A0 = 421/1000 so với ≤ 317; PT: G′ `QUA` 41/100 so với dải [7 ; 26]; mười hai tiêu chí còn lại ĐẠT). Bước kế: bộ đề xuất xếp hạng theo ΔIC chia cho sai số, dải PT tính từ sd của chính G′, ký tiêu chí mới rồi chạy lại cả bảng trên dòng hạt mới (người dùng *"ok tiếp tục làm theo đề xuất của bạn"*, 25/11/2026; một BƯỚC mới, một ĐO mới). ⚠️ **ĐO 38 đã KÝ (26/11/2026, BƯỚC 303)** — bộ đề xuất chuẩn hoá (BƯỚC 300), thị trường NULL có nhớ và bản ghi hiệu chuẩn (BƯỚC 301), dụng cụ chạy chính thức tổng quát hoá cho hai ĐO; lượt chạy dòng hạt 6 · 7 · 8 · 9 là BƯỚC 304. 🔴 **HẾT ĐÚNG 27/11/2026 (BƯỚC 304): các câu *"Lát 5 ĐÃ chạy … T6 CHƯA chứng minh"* và *"lượt chạy … là BƯỚC 304"* ở trên nói về lượt chạy của ĐO 37 và về lượt chạy CHƯA có; nay ĐO 38 đã chạy (dòng hạt 6 · 7 · 9 · 8, mỗi dòng một lần).** ✅ **C4 / T6 ĐÃ chứng minh — chỉ trong thị trường giả** (27/11/2026, BƯỚC 304): *"KẾT CỤC: DAT"*, cả 16 tiêu chí của ĐO 38 ĐẠT (A0 281 ≤ 307 · G′ `QUA` 41 trong [31 ; 62] · M1 3 ≤ 50 · M2 1,0409 trong [0,8 ; 1,25] · mười hai tiêu chí giữ nguyên ĐẠT). Giới hạn: mục 11 của `docs/thiet-ke-c4-thi-truong-gia.md` (không nói thị trường thật; không nói mọi loại lợi thế; không đo lợi nhuận; không chứng minh đường thật nâng cấp; mô hình sinh là một họ) và ba giới hạn của ĐO 38 (A0 biên 26/307; M1 qua gần như miễn phí; PT phán theo tỷ lệ, dải rộng), cộng B3 không tính được; `docs/STATE.md` BƯỚC 304.
-- **C6** — Thiết kế lại vế 3 của điều kiện dừng thành "lùi về phiên bản trước" thay vì ngừng đặt lệnh (người dùng 09/10/2026, Q2). Phải chốt bằng văn bản TRƯỚC khi sổ thật chạm `paper_metrics.N_TOI_THIEU` lệnh tiến-về-trước đã đóng; sau mốc ấy mọi thay đổi bị nghi là chế điều kiện sau khi nhìn số (bất biến 7). Mã bỏ qua `C5` vì trùng tên cổng C5.
+- **C6** — Thiết kế lại vế 3 của điều kiện dừng thành "lùi về phiên bản trước" thay vì ngừng đặt lệnh (người dùng 09/10/2026, Q2). Phải chốt bằng văn bản TRƯỚC khi sổ thật chạm `paper_metrics.N_TOI_THIEU` lệnh tiến-về-trước đã đóng; sau mốc ấy mọi thay đổi bị nghi là chế điều kiện sau khi nhìn số (bất biến 7). Mã bỏ qua `C5` vì trùng tên cổng C5. ✅ **Lượt 1 XONG 22/12/2026 (BƯỚC 336): luật đã chốt bằng chữ, chưa có mã.** Người dùng: *"Chốt luật bằng chữ trước (Recommended)"*. ⏳ **Lượt 2 CÒN CHỜ bản thứ hai.**
+  - **Ba vế, tên dùng ở đây** (đúng thứ tự `paper_metrics.dieu_kien_dong_lai` xét): vế 1: chưa đủ `N_TOI_THIEU` lệnh thì chưa kết luận; vế 2: cận TRÊN của KTC (`Z_BIEN_HAI`) dưới 0 thì đóng (xét trước vế 3, kể cả khi đã đủ `N_DAY_DU`); vế 3: từ `N_DAY_DU` lệnh, đóng trừ khi cận DƯỚI của KTC (`Z_LOI_THE`) trên 0.
+  - **(1)** Vế 3 chạm mà chưa có bản trước: đóng cổng đúng như hôm nay, chuông báo, người quyết.
+  - **(2)** Có bản trước: máy đóng cổng trong lượt đó và ĐỀ NGHỊ lùi; chỉ lùi khi người dùng duyệt một dòng trong một PR (chờ duyệt thì cổng vẫn đóng); sau khi lùi, mỗi bản đo trên lệnh sinh ra lúc nó chạy (theo lúc sinh lệnh, không theo lúc đóng), cùng ngưỡng.
+  - **(3)** Chỉ áp cho vế 3. Vế 1 và vế 2 giữ nguyên.
+  - **(4)** "Phiên bản" = bộ cờ vào/ra lệnh (không gồm công tắc cổng `cho_phep_mo_lenh_moi`: QUYẾT ĐỊNH CỦA LEADER), chưa gồm cách chấm điểm.
+  - **Người dùng chốt thêm 22/12/2026** (câu hỏi và mô tả nguyên văn ở `docs/QUYET-DINH-CHO.md` Q2):
+    - *"Tính cả lệnh cũ (Recommended)"*: bản được lùi về đo trên MỌI lệnh sinh ra trong các quãng nó chạy, kể cả quãng trước; không đếm lại từ 0.
+    - *"Gộp tới lần lùi đầu (Recommended)"*: vế 1 và vế 2 luôn tính trên toàn bộ lệnh tiến-về-trước như hôm nay; vế 3 cũng vậy, chỉ tách riêng từng bản sau lần lùi đầu tiên. Trước lần lùi ấy, lên bản mới không làm bộ đếm về 0, vì nếu về 0 thì mỗi lần nâng bản lại đẩy điều kiện dừng ra xa.
+    - *"Không bao giờ (Recommended)"*: bản đã bị lùi khỏi vì thua kéo dài không bao giờ được chọn làm bản để lùi về nữa; không còn bản hợp lệ thì theo (1).
+    - ⚠️ **Chưa chốt:** bản mới lên SAU lần lùi đầu tiên đếm vế 3 từ đâu.
+  - Ngưỡng và phép đo (alpha khớp từng lệnh, bất biến 6) KHÔNG đổi; hành vi hôm nay không đổi.
+  - **Lượt 2** (sổ phiên bản khai trước bằng git, `run_daily` chạy theo bản, một ĐO mô phỏng ký trước): làm khi có bản thứ hai, và phải vào `main` TRƯỚC hoặc CÙNG PR đổi bộ cờ đầu tiên của đường thật (thời điểm này: QUYẾT ĐỊNH CỦA LEADER). Hôm nay mã chưa có khái niệm phiên bản (bảng `trades` không có cột phiên bản; `run_daily` không truyền `cau_hinh`), và chưa có bản thứ hai nào được lên lịch.
 - **C7** — Phương án vào lệnh theo kế hoạch B6 chạy BÓNG cạnh đường thật: chung tín hiệu, tài khoản ảo riêng. Trước đó một phép đo thăm dò khai tiêu chí trước, đo theo MỖI TÍN HIỆU kể cả lệnh lỡ (lệnh giới hạn tự chọn lệnh thua: chỉ khớp khi giá đang rơi). Có triển vọng thì khai ứng viên UV-002 theo luật tầng 3 (sớm nhất 11/2026, ≤ 1 ứng viên mỗi tháng); chỉ thay đường thật khi phán quyết khai trước cho phép. *(BƯỚC 172)* *(Phép đo thăm dò ấy là ĐO 25; kết cục B ngày 12/10/2026, BƯỚC 179 — theo kết cục ký trước, KHÔNG khai UV-002 dựa trên ĐO 25.)*
 
 **Ra khi:** đủ bảy tiêu chí T1–T7 của Đích 1.
@@ -271,7 +295,7 @@ lệnh trên; bản ghi đầu ở `docs/STATE.md` BƯỚC 218.
 - **D3** — Ứng viên vòng quay thấp: giữ tối thiểu N phiên, thoát theo thời gian thay vì cắt lỗ sát.
 - **D4** — Chế độ "bạn so với agent".
 
-**Mốc giữa kỳ:** C5 có thể chạm `paper_metrics.N_TOI_THIEU` lệnh đóng; đọc lần đầu đúng luật.
+**Mốc giữa kỳ:** C5 có thể chạm `paper_metrics.N_TOI_THIEU` lệnh đóng; đọc lần đầu đúng luật. 🔴 **HẾT ĐÚNG 22/12/2026 (BƯỚC 336):** theo ước lượng ở H2, mốc ấy rơi vào năm 2028, sau giai đoạn D.
 
 ### E — Phán quyết · 01/10/2027 → 31/12/2027
 
