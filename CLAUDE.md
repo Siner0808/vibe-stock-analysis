@@ -180,7 +180,7 @@ Sở + thuế bán, `paper_metrics.ROUND_TRIP_COST_PCT` = 0,46% một vòng mua�
 vòng đời lệnh), công tắc `paper_trading.MO_PHONG_TRUOT_GIA` = True,
 `VON_DANH_MUC_VND` = 1 tỷ. `volume` KHÔNG được nhân `price_multiplier`.
 Bước giá 50đ là sự thật của lưới giá HOSE ở dải 10–50 nghìn; HNX/UPCoM là
-100đ ở mọi mức. Thang đúng từ BƯỚC 143 — `san_giao_dich.py` (bảng chụp 71 mã, tra sàn theo MÃ),
+100đ ở mọi mức. Thang đúng từ BƯỚC 143 — `san_giao_dich.py` (bảng chụp 71 mã, tra sàn theo MÃ và NGÀY: HUT · MBS · PVS · SHS sang HOSE từ 28/12/2026, BƯỚC 326),
 `tools/kiem_san_giao_dich.py` so lại với `Listing` hai nguồn.
 
 **Bảng hiện hành** — ĐO 18 (26/09/2026, sổ đã làm trung thực) cho hai dòng
@@ -268,7 +268,7 @@ bằng lệnh trên, không đọc ở đây. `vnstock_goi.kiem_goi()` trên Str
 
 ## Quét tự động — Actions là nơi duy nhất
 
-> ⚠️ Ghi 11/12/2026 (BƯỚC 325): lượt quét vẫn CHẠY ở Actions, nhưng từ 14/11/2026 tác vụ Windows VibeStock_BamQuet_1540 trên máy người dùng BẤM quet-so-lenh.yml lúc 15:40 thứ Hai–Sáu, vì cron GitHub trễ nhiều giờ; hai cron giữ làm dự phòng. Máy tắt lúc 15:40 thì chỉ còn cron. Script và nhật ký ở ../vibe_bam_quet/, ngoài repo.
+> ⚠️ Ghi 11/12/2026 (BƯỚC 325): lượt quét vẫn CHẠY ở Actions, nhưng từ 14/11/2026 tác vụ Windows VibeStock_BamQuet_1540 trên máy người dùng BẤM quet-so-lenh.yml lúc 15:40 thứ Hai–Sáu, vì cron GitHub trễ nhiều giờ; hai cron giữ làm dự phòng. Máy tắt lúc 15:40 thì chỉ còn cron cho tới khi máy bật lại (tác vụ chạy bù). Script và nhật ký ở ../vibe_bam_quet/, ngoài repo.
 
 Task Scheduler `VibeStock_QuetPhien` đã **Disabled** từ 21/08/2026. Quét chạy
 ở GitHub Actions (`quet-so-lenh.yml`; ba workflow `quet-so-lenh` · `canh-cong-c5`
@@ -290,8 +290,7 @@ disable <tên>.yml`). Đặc tính đã đo, hãy tin hơn lịch cron:
 - **Chuông** `chuong-bao-quet.yml` chạy 09:23 UTC (16:23 ICT, giờ cron) mỗi ngày làm
   việc, soát **ba** ngày gần nhất, đỏ nếu ngày nào không có lượt `success`.
   Chỉ đếm `conclusion == "success"` (kẹt `queued` không đỏ, không email).
-- Bước `::warning::` nội phiên đã **bỏ** (BƯỚC 256; `run_daily` tự đóng lệnh thủng SL/TP, `canh_bao_noi_phien`
-  còn cho app). Luật còn: cảnh báo KHÔNG đi bằng mã thoát (làm đỏ job quét → báo động giả cho chuông). Thứ tự
+- Cảnh báo KHÔNG đi bằng mã thoát (làm đỏ job quét → báo động giả cho chuông). Thứ tự
   bước **bắt buộc**: `kéo sổ → quét → đối chiếu`.
 - **Chín workflow bật**, kể cả `gui-ban-tin-telegram.yml` (bản tin → Telegram sau mỗi lượt
   quét thành công, BƯỚC 258); danh sách, cron, secret: HANDOFF mục 2.
