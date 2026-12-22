@@ -3,7 +3,9 @@
 Hai điều chưa đo được trước 28/12 (`docs/STATE.md` BƯỚC 326, mục *Chưa đo*): ba điểm cuối giá công khai
 (Entrade · VNDirect · VPS) có tiếp tục phục vụ ĐỦ lịch sử trước ngày chuyển dưới cùng một mã không, và khối
 lượng có liền mạch qua ngày chuyển không. Công cụ này đọc giá thật qua `nguon_gia_cong_khai.lay_ohlcv`
-(đúng đường của `run_daily`: cửa sổ ~784 phiên) và ghi hoặc so MỘT bản chụp nhỏ.
+(cùng nguồn giá với `run_daily` nhưng cửa sổ NGẮN hơn: `run_daily` đi qua `cua_so_vci_cu` ở
+`data_collectors.py` và giữ thêm vài chục nến cũ nhất, những nến ấy KHÔNG được kiểm ở đây) và ghi hoặc so MỘT
+bản chụp nhỏ.
 
     # trước ngày chuyển (24/12 hoặc 26/12 ...): chụp
     ./.venv/Scripts/python.exe tools/kiem_chuyen_san_28_12.py --chup ../vibe_logs_xxx/truoc_chuyen_san.json
@@ -38,7 +40,8 @@ NGAY_CHOT_HNX = "2026-12-23"      # phiên HNX cuối cùng (Thông tư 139/2025
 NGAY_CHUYEN = "2026-12-28"        # phiên HOSE đầu tiên
 #: Độ lệch tương đối tối đa còn coi là "không đổi" (sai số làm tròn của nguồn), cả đóng cửa lẫn khối lượng.
 DUNG_SAI = 1e-9
-#: Số ngày lịch mỗi lượt đọc tải về (cửa sổ của `run_daily`). `so_sanh` dùng CÙNG số này để biết nến nào tự rơi ra.
+#: Số ngày lịch mỗi lượt đọc tải về. `so_sanh` dùng CÙNG số này để biết nến nào tự rơi ra. Cùng số với
+#: `run_daily.NGAY_LICH_SU` nhưng KHÔNG cùng cửa sổ: `run_daily` còn giữ thêm nến cũ (xem docstring đầu file).
 CUA_SO_NGAY = 1095
 
 
