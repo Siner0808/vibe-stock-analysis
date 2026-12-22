@@ -296,7 +296,7 @@ class SupportResistanceAgent:
         # Vùng hỗ trợ/kháng cự tính trên TOÀN BỘ kỳ dữ liệu có thật.
         # Nhãn suy ra từ dữ liệu, không ghi cứng "52 tuần" — với cửa sổ 6
         # tháng thì nhãn đó sai, dù con số vẫn đúng.
-        from data_quality import period_label, period_span_days
+        from data_quality import period_label, period_span_days, price_multiplier
         _label = period_label(period_span_days(df))
         high_period = high.max()
         low_period = low.min()
@@ -347,7 +347,9 @@ class SupportResistanceAgent:
             "resistance_1": round(r1, 2),
             "support_1": round(s1, 2),
             "bb_upper": bb_upper,
-            "bb_lower": bb_lower
+            "bb_lower": bb_lower,
+            # Chỉ để CÂU CHỮ đổi các mức THÔ ở trên ra VNĐ (BƯỚC 337). Không luật chấm nào và không cột sổ nào đọc.
+            "price_multiplier": price_multiplier(df),
         }
         if score >= 2:
             result["position"] = "GẦN VÙNG HỖ TRỢ - Cơ hội mua"

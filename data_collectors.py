@@ -36,6 +36,17 @@ class MarketDataPacket:
     data_quality: str = "OK"  # OK / PARTIAL / FAILED
     source_notes: list = field(default_factory=list)
 
+#: Tiền tố dòng `source_notes` của hai nguồn chỉ đường app mới hỏi (BƯỚC 337). `collect_and_handoff` ghi một dòng cho
+#: nguồn ĐÃ HỎI, kể cả khi hỏi không được; đường quét và backtest tự dựng gói nên không có dòng nào.
+NHAN_TRADINGVIEW = "[TradingView]"
+NHAN_TIN_TUC = "[News]"
+
+
+def da_hoi_nguon(packet: MarketDataPacket, nhan: str) -> bool:
+    """Gói này có HỎI nguồn mang tiền tố `nhan` không. Chỉ để CÂU CHỮ chọn lời; không luật chấm nào đọc."""
+    return any(str(dong).startswith(nhan) for dong in packet.source_notes)
+
+
 # =====================================================================
 # LAYER 1: DATA COLLECTION AGENTS (Tầng Thu thập Dữ liệu)
 # =====================================================================
@@ -271,10 +282,10 @@ class DataOrchestrator:
                 try:
                     packet.news_packet = f_news.result(timeout=35)
                     packet.source_notes.append(
-                        f"[News] {packet.news_packet.total_articles} bài viết đã thu thập"
+                        f"{NHAN_TIN_TUC} {packet.news_packet.total_articles} bài viết đã thu thập"
                     )
                 except Exception as e:
-                    packet.source_notes.append(f"[News] Lỗi thu thập tin tức: {e}")
+                    packet.source_notes.append(f"{NHAN_TIN_TUC} Lỗi thu thập tin tức: {e}")
 
         # ── Ghi dữ liệu VNStock ──────────────────────────────────────
         packet.ohlcv_df = vnstock_result.get("df")
@@ -288,7 +299,7 @@ class DataOrchestrator:
             packet.tv_moving_averages = tv_result["moving_averages"]
             packet.tv_recommendation  = tv_result["recommendation"]
             packet.exchange           = tv_result["exchange_found"]
-        packet.source_notes.append(f"[TradingView] {tv_result['note']}")
+        packet.source_notes.append(f"{NHAN_TRADINGVIEW} {tv_result['note']}")
 
         # ── Đánh giá chất lượng tổng thể ────────────────────────────
         # SYNTHETIC được xét TRƯỚC: giá là random walk, mọi chỉ báo tính từ nó

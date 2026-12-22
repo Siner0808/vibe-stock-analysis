@@ -31432,3 +31432,52 @@ Mục `BƯỚC 336` của `docs/soat-notebooklm.json`, ghi bằng `tools/so_tay.
 **Đánh số:** BƯỚC 336; **không mở ĐO**; **không mở lỗi mới**; BƯỚC kế **337**, lỗi kế **217**, ĐO kế **41**. Mốc số test (cổng 5): không đổi (BƯỚC không thêm test).
 
 **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_336/nam_cong`; kết quả ở mô tả PR.
+
+## BƯỚC 337 — BẢY CÂU CHỮ CÒN SÓT CÙNG LỚP LỖI 216: CÂU NÓI ĐIỀU SỐ LIỆU CỦA NÓ KHÔNG CHO THẤY; CHỈ ĐỔI CHỮ (22/12/2026)
+
+**Mốc:** quy-trinh — sửa câu chữ nói điều số liệu không cho thấy; không mã mốc nào của `docs/LO-TRINH.md` nói về các câu ấy
+
+Phiên con của leader. Nhánh `app/chu-con-sot-337` từ `origin/main` `cd23fb1`, đã hợp nhất `origin/main` `eb69e20` (PR #379, BƯỚC 336); worktree ngoài repo `vibe_wt_337`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_337/`. **Không đổi điểm, `score_impact`, nhánh tranh luận, trọng số, ngưỡng, cột sổ, dòng đã ghi trên Sheets; không chạm file luật nào.** Áp vào sổ từ lượt quét đầu sau khi vào `main`.
+
+### Bảy câu
+
+Số hàng đếm trên 962 hàng mốc (83 mã, cùng cách lấy mẫu BƯỚC 334, băm cache `027d142e8fd4`; `../vibe_logs_337/so_337.out`).
+
+| câu | trước | nay | hàng |
+|---|---|---|---|
+| dòng lý do, không có ADX | *"(Sức mạnh: YẾU)"* | *"(Sức mạnh: chưa có số liệu)"* | 962 |
+| phe bán vòng 2 | *"Phản bác Bull về dòng tiền: Dòng tiền vào có thể là tạm thời do các quỹ đang rebalance…"* | *"Phản bác Bull về khối lượng: Khối lượng tăng có thể đến từ lực mua lẫn lực bán, nên riêng nó chưa phải lý do để mua. Cần xem các phiên sau trước khi dựa vào nó."* | 252 (OBV giảm ở 27, `dem_337.out`) |
+| mức hỗ trợ | *"S1 = 7.33"* (không đơn vị) | *"S1 = 7,330 VNĐ"* | 524 |
+| cơ hội (chỉ vào lời nhắc chatbot) | *"Xu hướng {t} được xác nhận bởi nhiều chỉ báo"* | *"Xu hướng giá đang ở pha {t}"* | 300 (hai luật đường trung bình ở 173, ba ở 127) |
+| dòng lý do, gói không hỏi TradingView | *"TradingView MCP: NEUTRAL (Osc: NEUTRAL \| MA: NEUTRAL)"* | *"TradingView MCP: lượt quét không hỏi TradingView"* | 962 |
+| dòng lý do, gói không thu tin | *"Tin tức: N/A (0 bài)"* | *"Tin tức: lượt quét không thu tin"* | 962 |
+| phe bán vòng 1, khối lượng sụt | *"Mọi đợt tăng giá thiếu khối lượng đều là 'bẫy tăng' (bull trap)."* | *"Tăng giá lúc khối lượng thấp thì thiếu xác nhận."* | 224 |
+
+### Cách làm
+
+- **Một định nghĩa "sức mạnh":** `debate_agents.suc_manh_de_in`, dùng chung cho kết luận phe mua (BƯỚC 334) và dòng *Xu hướng* của `master_agent`.
+- **S1 ra VNĐ:** `SupportResistanceAgent` thêm MỘT khoá `levels["price_multiplier"] = price_multiplier(df)` (cùng hàm, cùng bảng mà `RiskManagementAgent` dùng cho SL/TP). Chỉ câu S1 đọc nó; vắng khoá thì giữ con số thô, không đơn vị.
+- **"Đã hỏi hay chưa":** dùng thứ ĐÃ CÓ, không thêm cờ: `collect_and_handoff` ghi một dòng `source_notes` cho mỗi nguồn đã hỏi, kể cả khi hỏi hỏng. Hai tiền tố thành hằng số `data_collectors.NHAN_TRADINGVIEW` · `NHAN_TIN_TUC`, đọc qua `data_collectors.da_hoi_nguon`; có gói tin thì cũng là đã thu. Ghim `tv_recommendation="NEUTRAL"` của đường giao dịch giữ nguyên.
+
+### Bằng chứng chỉ có chữ đổi
+
+- `../vibe_logs_337/bang_moc_diem_wt_337.py` so `../vibe_logs_334/moc_truoc.json` (trước cả BƯỚC 334): **962/962 hàng trùng**.
+- `../vibe_logs_337/nhanh_337.py` (bản cũ và mới trên cùng `analyses`): **6.734 lời, 0 lệch** về `score_impact`, nhánh từng câu (kể cả hai lời phản bác vòng 2 của phe mua, vốn dò chữ *rủi ro · giảm* của phe bán vòng 1) và các trường phán quyết.
+- `chay_337.py` + `so_337.py` so TOÀN BỘ kết quả `paper_runner._analyze` trước/sau: **165.756 lá, 0 khác biệt ngoài bảy câu** và khoá mới `levels.price_multiplier`; `final_score` · `pre_debate_score` · `recommendation` · `score_breakdown` · `safety` · `data_quality` lệch 0 hàng.
+- `tests/test_chu_con_sot_337.py` 47 ca; sửa một neo tiêu đề ở `tests/test_cau_tranh_luan_334.py`. Đột biến **37/37 đỏ** (`dot_bien_337.py`). Lượt đầu (bốn câu) có HAI phát sống: nhãn sức mạnh rỗng in chỗ trống, và hệ số giá lọt vào điểm hỗ trợ–kháng cự; thêm hai phép kiểm (nhãn rỗng; cùng đồ thị theo nghìn đồng và theo đồng phải cùng điểm).
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG** (22/12/2026), câu hỏi *"Máy quét hằng ngày luôn ghi "Sức mạnh: YẾU" vào sổ quyết định dù không có số đo (chỉ báo ADX chỉ lấy được khi mở app). Sửa theo cách nào?"* → *"Ghi "chưa có số liệu" (Recommended)"*, mô tả lựa chọn: *"Chỉ đổi chữ, áp từ lượt quét sau; dòng cũ trong sổ giữ nguyên. Điểm số không đổi. Sửa luôn ba câu chữ còn lại cùng loại."*
+- **NGƯỜI DÙNG** (22/12/2026), câu hỏi *"Trong lúc sửa bốn câu chữ, tôi thấy thêm ba câu cùng loại, nằm ngoài phần bạn đã duyệt: lượt quét ghi "TradingView: NEUTRAL" và "Tin tức: 0 bài" dù không hề hỏi hai nguồn ấy; và câu "Mọi đợt tăng giá thiếu khối lượng đều là bẫy tăng" nói quá. Sửa luôn không?"* → *"Sửa luôn (Recommended)"*, mô tả: *"Ghi "lượt quét không hỏi TradingView", "lượt quét không thu tin", và "tăng giá lúc khối lượng thấp thì thiếu xác nhận". Điểm số không đổi, dòng cũ trong sổ giữ nguyên."*
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026): chữ nguyên văn của bốn câu đầu; một định nghĩa sức mạnh; khoá `price_multiplier` trong `levels`; app đã hỏi mà hỏng thì giữ dòng cũ.
+
+### Đánh số, sổ tay, cổng
+
+**Đánh số:** BƯỚC 337; **không mở ĐO**; **không mở lỗi mới** — bảy câu là phần còn lại của lỗi 216 (cùng lớp, ba câu đã nêu ở *Việc theo sau* của BƯỚC 334, ba câu thấy khi đếm cho chính BƯỚC này); dòng 216 của bảng lỗi được ghi chú. Lỗi kế **217**; ĐO kế **41**. BƯỚC 338 chạy song song ở nhánh riêng. Mốc số test (cổng 5): 7082 → 7129 (+47). Sổ tay: BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi`, máy xác nhận bằng `tools/buoc_cham_luat.py 337`. **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_337/nam_cong`; kết quả ở mô tả PR.
+
+### Còn lại (CHƯA sửa) · chưa kiểm
+
+1. App ĐÃ HỎI TradingView hoặc tin mà hỏi HỎNG thì dòng lý do vẫn là *"NEUTRAL"* / *"N/A (0 bài)"* (giữ theo leader: chỉ đổi đường không hỏi).
+2. Devil's Advocate còn nói *"Số lượng tin tức quá ít"* khi tin không thu được (lời tranh luận không vào sổ quyết định).
+3. **Chưa kiểm:** chưa mở app xem; chưa đọc một dòng sổ thật nào sau thay đổi (chữ mới chỉ vào sổ từ lượt quét đầu sau merge).

@@ -337,7 +337,7 @@ def test_cau_vong_1_cua_BULL_giu_dung_chu_do(doi, dau_cau, mong):
     assert _do_bull(cau) == mong, cau
     # và BEAR vòng 2 rẽ đúng theo đó
     tra = _bear(a, 2, [_bull(a, 1)]).statement
-    assert ("Phản bác Bull về dòng tiền" in tra, "Phản bác Bull về vùng hỗ trợ" in tra) == mong
+    assert ("Phản bác Bull về khối lượng" in tra, "Phản bác Bull về vùng hỗ trợ" in tra) == mong
 
 
 @pytest.mark.parametrize("doi,dau_cau,mong", [
