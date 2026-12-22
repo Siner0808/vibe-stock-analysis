@@ -31381,3 +31381,54 @@ BƯỚC KHÔNG chạm file luật (chỉ `debate_agents.py`, `tests/`, sổ, `do
 
 - **Bị bác:** *"kết luận phe mua chỉ sai khi không có lý do nào"* (đề bài). Đúng 1 lý do cũng sai chữ *"nhiều chỉ báo"* (507/962), và sửa theo đề bài thôi thì câu của ACB không đổi.
 - **Bị bác:** *"đặt cược vào đảo chiều"* là câu đúng cho mọi hàng 0 lý do — sai khi đi ngang.
+
+## BƯỚC 336 — MỐC C6 LƯỢT 1: LUẬT "LÙI VỀ PHIÊN BẢN TRƯỚC" CHỐT BẰNG CHỮ; CHƯA CÓ MÃ, NGƯỠNG VÀ PHÉP ĐO KHÔNG ĐỔI (22/12/2026)
+
+**Mốc:** C6
+
+Phiên con của leader. Nhánh `luat/c6-lui-phien-ban-336` từ `origin/main` `912970d`, đã hợp nhất `origin/main` `cd23fb1` (PR #378, BƯỚC 334); worktree ngoài repo `vibe_wt_336`; python = `../vibe_preview/.venv/Scripts/python.exe`; đề bài, kịch bản và nhật ký ngoài repo ở `../vibe_logs_336/`. **Chỉ tài liệu: không sửa mã, ngưỡng, `CLAUDE.md`; hành vi hôm nay không đổi.** Chạm file luật `docs/LO-TRINH.md` nên HỎI THẬT sổ tay.
+
+### Đã ghi gì
+
+- `docs/LO-TRINH.md` mốc **C6**: tên ba vế theo đúng thứ tự `paper_metrics.dieu_kien_dong_lai` xét (vế 2 `hi < 0` đứng TRƯỚC vế 3, kể cả khi đã đủ `N_DAY_DU`); bốn điểm (1)–(4) của luật; bốn câu người dùng chốt thêm; lượt 2 còn chờ bản thứ hai. Hàng Q2, ước lượng H2 và dòng *Mốc giữa kỳ* của giai đoạn D.
+- `docs/QUYET-DINH-CHO.md` Q2: câu hỏi và trả lời nguyên văn ngày 22/12/2026; không xoá câu cũ.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG** (22/12/2026; câu hỏi và mô tả nguyên văn ở `docs/QUYET-DINH-CHO.md` Q2): *"Chốt luật bằng chữ trước (Recommended)"* · *"Tính cả lệnh cũ (Recommended)"* · *"Gộp tới lần lùi đầu (Recommended)"* · *"Không bao giờ (Recommended)"* · *"Nối tiếp bản nó thay (Recommended)"*.
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026): "phiên bản" không gồm công tắc cổng `cho_phep_mo_lenh_moi`; lượt 2 phải vào `main` trước hoặc cùng PR đổi bộ cờ đầu tiên của đường thật; sửa ước lượng H2 và dòng *Mốc giữa kỳ*; thêm mệnh đề ngoại lệ so với điểm (2); không làm tươi nguồn sổ tay ở lượt này (hẹn 26/12 cùng soát lượt 23).
+
+### Ước lượng H2 (sửa)
+
+Ước ngày 08/10/2026 (*quý 1/2027 tới quý 1/2028*) hết đúng. Đầu vào đọc 22/12/2026: 20 lệnh tiến-về-trước đã đóng (dòng đếm của `tools/doc_so_that.py`, chỉ đọc; không xem lãi/lỗ). Lệnh ở H2 in `2028-06-13 2028-01-21`: **ƯỚC LƯỢNG** tuyến tính, sổ chạm `paper_metrics.N_TOI_THIEU` khoảng 01/2028 – 06/2028.
+
+### Hệ quả đọc từ luật (KHÔNG phải quyết định mới; lượt 2 phải biết)
+
+- Vế 1 và vế 2 luôn đọc toàn bộ lệnh tiến-về-trước, nên sau khi lùi, vế 2 vẫn đóng được cổng nếu cận trên của mẫu gộp dưới 0, kể cả khi bản được lùi về tự nó không tệ.
+- Mã hôm nay chưa có chỗ nào tách mẫu theo bản (bảng `trades` không có cột phiên bản, `run_daily` không truyền `cau_hinh`), và cổng được đóng bền bằng cách sửa `paper_trading.CHO_PHEP_MO_LENH_MOI` trong mã: PR duyệt lùi phải tính cả việc mở lại nó. Việc của lượt 2.
+
+### Sổ tay NotebookLM (HỎI THẬT một lượt)
+
+Mục `BƯỚC 336` của `docs/soat-notebooklm.json`, ghi bằng `tools/so_tay.py ghi`. Câu hỏi tiếng Anh, 1.987 đơn vị UTF-16, dựng bằng `tools/so_tay.py hoi … --js` (`../vibe_logs_336/dung_cau_336.py`); leader gửi. Câu trả lời sha256 `0579f0ba5f5a2a5d9427706448bd5b804995828fdfb2821924641ba7eaeb25ea` (`kiem-tra-loi` KHỚP). **Kết quả:** một phát hiện (câu H2 cũ ở `LO-TRINH.md`, chưa mang dấu) — THẬT, commit của BƯỚC này đã đánh dấu; phần luật (1)–(4): không tìm thấy câu nào nói ngược. Câu âm được tự `grep` lại (ô `tu_kiem` của mục sổ). Mệnh đề ngoại lệ ở cuối dòng *Nối tiếp bản nó thay* thêm SAU lượt hỏi; nó không đổi luật đã hỏi. **Độ tươi:** 27 nguồn, 9 CŨ so `origin/main` `cd23fb1` (ô `_do_tuoi`).
+
+### Phép kiểm và đã kiểm mã
+
+- Mã khớp với câu viết ra (đọc trên `912970d`): `paper_metrics.py` :628 · :638 · :645 · :648; `run_daily.py` :236 · :240, chuỗi `cau_hinh` không xuất hiện; `tools/canh_cong_c5.py` :83–:86; `CauHinhVao` 13 trường ở `paper_trading.py` :513.
+- Bốn file test gác tài liệu (`test_moc_lo_trinh` · `test_quyet_dinh_cho` · `test_tai_lieu_khop_hang_so` · `test_tai_lieu_khop_ten_ma`): 103 passed, 1 skipped; `tools/soat_lenh_tai_lieu.py` OK (trước khi hợp nhất `cd23fb1`).
+
+### Chưa làm · chưa đo
+
+- Lượt 2 (sổ phiên bản khai trước bằng git, `run_daily` chạy theo bản, chuông, ĐO mô phỏng ký trước): chờ bản thứ hai; chưa đường nào lên lịch cho bản ấy (PB là thăm dò, UV-001 là chấm điểm, UV-002 chưa khai).
+- Chưa đo tỷ lệ lùi nhầm hay bỏ sót của luật; không có số nào về điều đó.
+- `CLAUDE.md` mục *Điều kiện dừng* vẫn mô tả đúng hành vi hôm nay và KHÔNG sửa (cần người dùng duyệt chữ).
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Bị bác:** *"bản thứ hai sớm nhất ≈ 11/2027"* (bản thảo 20/12): mốc ấy là UV-001, tức cách chấm điểm, mà "phiên bản" chưa gồm chấm điểm.
+- **Bị bác:** giả định của bản thảo *"sau khi lùi đếm lệnh từ 0"*: người dùng chọn tính cả lệnh cũ.
+- **Ước lượng đã sai:** *quý 1/2027 tới quý 1/2028* cho 113 lệnh.
+- **Sót của chính phiên này:** vòng hỏi đầu không thấy ca *bản mới lên sau lần lùi đầu tiên*; thấy khi viết câu trả lời của người dùng thành chữ, hỏi thêm một câu.
+
+**Đánh số:** BƯỚC 336; **không mở ĐO**; **không mở lỗi mới**; BƯỚC kế **337**, lỗi kế **217**, ĐO kế **41**. Mốc số test (cổng 5): không đổi (BƯỚC không thêm test).
+
+**Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_336/nam_cong`; kết quả ở mô tả PR.
