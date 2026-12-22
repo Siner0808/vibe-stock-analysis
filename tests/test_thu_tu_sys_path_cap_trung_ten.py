@@ -75,6 +75,42 @@ def test_MOI_cap_trung_ten_giai_ra_BAN_GOC_sau_khi_dua_goc_len_dau(ten):
     assert ra == (GOC / f"{ten}.py").resolve(), f"{ten} giai ra {ra}, khong phai ban o goc"
 
 
+# ── cùng lớp ấy ở LÚC CHẠY (BƯỚC 338) ────────────────────────────────────
+
+_CA_CHEN = ("tests/test_skill_quy_trinh.py", "test_moi_TEN_LUAT_cua_bash_nhac_toi_deu_co_that")
+_CA_NHAP = ("tests/test_so_bai_hoc.py",
+            "test_DUONG_THAT_dong_nhat_ky_doc_tu_Sheets_chay_duoc_qua_so_bai_hoc")
+
+
+def test_CA_THAT_mot_test_chen_tools_LUC_CHAY_khong_lam_test_sau_nhap_nham():
+    """Hook thu thập không che được lượt CHẠY: ca đầu `sys.path.insert(0, …/tools)` TRONG THÂN test,
+    ca sau là lần đầu trong tiến trình nhập `sheets_store` — trước BƯỚC 338 nó ra
+    `tools/hau_kiem_loi.py` và nổ `partially initialized module`. Gặp một lần trong lượt `-n auto`
+    14 file (BƯỚC 339), dựng lại được bằng đúng hai ca theo đúng thứ tự."""
+    # hai gia dinh cua ca: mat mot trong hai thi ca xanh ma khong canh gi
+    ham = {n.name: n for n in ast.parse((GOC / _CA_CHEN[0]).read_text(encoding="utf-8")).body
+           if isinstance(n, ast.FunctionDef)}
+    assert "sys.path.insert(0, str(GOC / 'tools'))" in ast.unparse(ham[_CA_CHEN[1]]), "ca chen da doi"
+    dau_file = ast.parse((GOC / _CA_NHAP[0]).read_text(encoding="utf-8")).body
+    assert not any(isinstance(n, ast.Import) and any(a.name == "sheets_store" for a in n.names)
+                   for n in dau_file), "ca nhap da nhap sheets_store o muc module — dung lai ca"
+    kq = subprocess.run(
+        [sys.executable, "-X", "utf8", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+         "::".join(_CA_CHEN), "::".join(_CA_NHAP)],
+        cwd=str(GOC), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert kq.returncode == 0, (kq.stdout + kq.stderr)[-1500:]
+    assert "2 passed" in kq.stdout, kq.stdout[-500:]
+
+
+def test_HOOK_pytest_runtest_setup_GOI_dua_goc_len_truoc_tools_AST():
+    cay = ast.parse(CONFTEST.read_text(encoding="utf-8"))
+    ham = {n.name: n for n in cay.body if isinstance(n, ast.FunctionDef)}
+    assert "pytest_runtest_setup" in ham, sorted(ham)
+    goi = [n.func.id for n in ast.walk(ham["pytest_runtest_setup"])
+           if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+    assert goi == ["dua_goc_len_truoc_tools"], goi
+
+
 def test_HOOK_pytest_collectstart_GOI_dua_goc_len_truoc_tools_AST():
     """Có hàm mà không ai gọi thì gác trên chỉ kiểm hàm. Đọc AST, không `in` (CLAUDE.md)."""
     cay = ast.parse(CONFTEST.read_text(encoding="utf-8"))

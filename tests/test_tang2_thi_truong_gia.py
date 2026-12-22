@@ -311,6 +311,11 @@ def test_khoa_cache_chua_noi_dung_gia_hai_thi_truong_khong_va_cham(tt):
 
 
 def test_moi_truong_cham_tat_engine_hau_nghiem_va_tra_lai_ca_hai(tt, tmp_path, monkeypatch):
+    """BƯỚC 338: `_ANALYZE_CACHE` sống theo TIẾN TRÌNH nên ca này không được coi nó rỗng lúc vào. Cặp đã làm nó đỏ
+    (gate 1 của BƯỚC 336, `-n auto`, và dựng lại được bằng đúng thứ tự hai ca):
+    `tests/test_noi_truot_gia.py::test_run_session_KHONG_duoc_nhan_he_so_gia_vao_KHOI_LUONG` chấm FPT thật qua
+    `run_session` và để lại mục ('FPT', 80, …) trong cache. Phép đúng là: sau khi ra, cache BẰNG ảnh chụp lúc vào —
+    mục của ca còn đó, và không mục nào thêm trong khối `with` sống sót."""
     import paper_runner as pr
     import post_mortem_learning as pml
     monkeypatch.chdir(tmp_path)
@@ -318,6 +323,7 @@ def test_moi_truong_cham_tat_engine_hau_nghiem_va_tra_lai_ca_hai(tt, tmp_path, m
     goc = pml._ENGINE_CACHE
     engine_cu = pml.dat_lai_engine(str(tmp_path / "bo_nho_cu.json"), enabled=True)
     pr._ANALYZE_CACHE[("do-vat-cu",)] = {"x": 1}
+    truoc = dict(pr._ANALYZE_CACHE)          # có thể đã có mục của ca chạy trước
     try:
         with G.moi_truong_cham():
             e = pml.get_learning_engine()
@@ -325,15 +331,18 @@ def test_moi_truong_cham_tat_engine_hau_nghiem_va_tra_lai_ca_hai(tt, tmp_path, m
             assert not os.path.exists(e.memory_file), "engine tắt phải trỏ vào đường KHÔNG có file"
             assert pr._ANALYZE_CACHE == {}
             assert pr._dau_van_bo_nho() == (False,)
+            pr._ANALYZE_CACHE[("do-trong-khoi",)] = {"y": 2}
         assert pml._ENGINE_CACHE is engine_cu and engine_cu.enabled is True
-        assert pr._ANALYZE_CACHE == {("do-vat-cu",): {"x": 1}}
+        assert pr._ANALYZE_CACHE == truoc
         # và khi nổ giữa chừng vẫn trả lại
         with pytest.raises(RuntimeError):
             with G.moi_truong_cham():
+                pr._ANALYZE_CACHE[("do-trong-khoi",)] = {"y": 2}
                 raise RuntimeError("nổ")
-        assert pml._ENGINE_CACHE is engine_cu and ("do-vat-cu",) in pr._ANALYZE_CACHE
+        assert pml._ENGINE_CACHE is engine_cu and pr._ANALYZE_CACHE == truoc
     finally:
         pr._ANALYZE_CACHE.pop(("do-vat-cu",), None)
+        pr._ANALYZE_CACHE.pop(("do-trong-khoi",), None)
         pml._ENGINE_CACHE = goc
 
 
