@@ -31,10 +31,10 @@ KHONG_PHAI_SO = (None, float("nan"), float("inf"), float("-inf"), np.float64("na
 
 def _phan_tich(trend="SIDEWAYS", suc_manh="YẾU", dong_luong="NEUTRAL 🟡", khoi_luong="NEUTRAL 🟡",
                vi_tri="TRUNG GIAN - Quan sát", tin="", diem_rui_ro=50, ty_le_kl=1.0, rsi=50.0, s1=20.27,
-               so_do=None):
+               so_do=None, adx=28.0):
     so_do = {"sharpe_ratio": 0.8, "max_drawdown": 26.3, "volatility_annual": 22.7} if so_do is None else so_do
     return {
-        "trend": {"trend": trend, "trend_strength": suc_manh},
+        "trend": {"trend": trend, "trend_strength": suc_manh, "details": {"adx": adx}},
         "momentum": {"momentum_signal": dong_luong, "indicators_summary": {"RSI": rsi}},
         "volume": {"volume_signal": khoi_luong, "stats": {"vol_ratio_vs_ma20": ty_le_kl}},
         "support_resistance": {"position": vi_tri, "levels": {"support_1": s1}},
@@ -120,8 +120,8 @@ LY_DO = {
     "ho_tro": {"vi_tri": "GẦN VÙNG HỖ TRỢ - Cơ hội mua"},
     "tin": {"tin": "POSITIVE"},
 }
-CAU_KHONG_LY_DO = ("🏁 Kết luận BULL: Phe mua không có chỉ báo nào xác nhận; lập trường mua lúc này chỉ là đặt cược "
-                   "vào đảo chiều.")
+CAU_KHONG_LY_DO = ("🏁 Kết luận BULL: Phe mua không có chỉ báo nào xác nhận; lập trường mua lúc này không có cơ sở "
+                   "từ số liệu.")
 
 
 def _ket_luan(n_ly_do_khong_xu_huong, trend):
@@ -170,6 +170,38 @@ def test_so_ly_do_o_ket_luan_bang_so_cau_vong_1_tren_moi_to_hop():
             assert v1.score_impact == 0 and v3 == CAU_KHONG_LY_DO
         else:
             assert len(v1.statement.split(" | ")) == n and f"nêu được {n} lý do ở vòng 1" in v3
+
+
+@pytest.mark.parametrize("adx,suc_manh,in_ra", [
+    (28.0, "MẠNH", "MẠNH"), (np.float64(18.0), "TRUNG BÌNH", "TRUNG BÌNH"), (9.5, "YẾU", "YẾU"),   # có ADX: nhãn đo được
+    (None, "YẾU", CHUA_CO), (0, "YẾU", CHUA_CO), (0.0, "YẾU", CHUA_CO), (float("nan"), "YẾU", CHUA_CO),
+    (True, "YẾU", CHUA_CO), ("25", "YẾU", CHUA_CO),
+    (28.0, "", CHUA_CO), (28.0, None, CHUA_CO),            # có ADX mà nhãn rỗng: không in chỗ trống
+])
+def test_suc_manh_chi_in_khi_co_ADX(adx, suc_manh, in_ra):
+    cau = _bull(_phan_tich(dong_luong="BUY 🟢", suc_manh=suc_manh, adx=adx), 3).statement
+    assert f"xu hướng hiện tại SIDEWAYS (sức mạnh: {in_ra}). " in cau
+
+
+@pytest.mark.parametrize("details", [{}, None, "VẮNG"])
+def test_suc_manh_khong_co_details_thi_noi_chua_co_so_lieu(details):
+    a = _phan_tich(dong_luong="BUY 🟢", suc_manh="YẾU")
+    if details == "VẮNG":
+        del a["trend"]["details"]
+    else:
+        a["trend"]["details"] = details
+    assert f"(sức mạnh: {CHUA_CO})" in _bull(a, 3).statement
+
+
+def test_suc_manh_tren_dau_ra_THAT_cua_TrendAnalysisAgent():
+    """Đường thật: agent xu hướng khởi tạo "YẾU" rồi chỉ đổi nhãn khi có ADX."""
+    from types import SimpleNamespace
+
+    from analysis_agents import TrendAnalysisAgent
+    for tv, in_ra in (({}, CHUA_CO), ({"ADX": 30.0}, "MẠNH"), ({"ADX": 8.0}, "YẾU")):
+        a = _phan_tich(dong_luong="BUY 🟢")
+        a["trend"] = TrendAnalysisAgent().analyze(SimpleNamespace(tv_indicators=tv, ohlcv_df=None))
+        assert f"(sức mạnh: {in_ra})" in _bull(a, 3).statement, tv
 
 
 def test_ket_luan_thieu_xu_huong_thi_noi_chua_co_so_lieu():

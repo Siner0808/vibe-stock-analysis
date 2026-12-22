@@ -139,12 +139,14 @@ class BullAdvocateAgent:
         elif round_num == 3:
             # Phiên 3: Kết luận Bull
             t = trend.get("trend") or CHUA_CO
-            strength = trend.get("trend_strength") or CHUA_CO
+            # Không có ADX thì "YẾU" chỉ là giá trị khởi tạo của `TrendAnalysisAgent` (nó thử `if adx:`), không phải số đo.
+            adx = (trend.get("details") or {}).get("adx")
+            strength = (trend.get("trend_strength") or CHUA_CO) if _co_so(adx) and adx else CHUA_CO
             so_ly_do = len(self._ly_do_vong_1(analyses)[0])
             if so_ly_do == 0:
                 arguments.append(
                     "🏁 Kết luận BULL: Phe mua không có chỉ báo nào xác nhận; "
-                    "lập trường mua lúc này chỉ là đặt cược vào đảo chiều."
+                    "lập trường mua lúc này không có cơ sở từ số liệu."
                 )
             else:
                 if "DOWN" in t:
