@@ -639,7 +639,7 @@ def _may_git_mot_luot(soat: dict, moc: int):
 
     BƯỚC 338: gác xét lại MỌI mục `khong_bat_buoc_vi` mỗi lần ghi, và bản trước gọi `file_cua_buoc`
     từng BƯỚC, tức một lượt `git log -G` trên `docs/STATE.md` cho mỗi mục (đo 22/12/2026, máy đang
-    tải: 103 lượt, 630,7 trong 669,5 giây). `file_cua_cac_buoc` (BƯỚC 312) trả cùng đáp án bằng một
+    tải: 104 lượt cho 103 mục cũ và mục đang ghi, 630,7 trong 669,5 giây). `file_cua_cac_buoc` (BƯỚC 312) trả cùng đáp án bằng một
     lượt; gác của sổ (`tests/test_soat_notebooklm.py`) đã đi đường đó.
     """
     from buoc_cham_luat import NEO_LICH_SU, file_cua_cac_buoc
