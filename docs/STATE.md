@@ -31622,3 +31622,70 @@ Theo leader: một `.git/objects/maintenance.lock` rỗng từ 19/08/2026 đã c
 ### Đánh số, sổ tay, cổng
 
 **Đánh số:** BƯỚC 338; **không mở ĐO**; **mở lỗi 217**; lỗi kế **218**, ĐO kế **41**. Mốc số test (cổng 5): 7200 → 7213 (+13). Sổ tay: BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi`, máy xác nhận bằng `tools/buoc_cham_luat.py 338`. **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_338/nam_cong`; kết quả ở mô tả PR.
+
+## BƯỚC 340 — BẢN TIN TELEGRAM CUỐI NGÀY THÊM KHỐI "NGÀY KHÔNG HƯỞNG QUYỀN TRONG 5 PHIÊN TỚI" CỦA 71 MÃ THEO DÕI; CHỈ ĐỂ ĐỌC (22/12/2026)
+
+**Mốc:** D1
+
+Mốc D1 thuộc giai đoạn D của `docs/LO-TRINH.md`, **mở sớm theo lựa chọn của người dùng** (như BƯỚC 339). BƯỚC này đưa ngày không hưởng quyền vào bản tin; kỳ review ETF và ngày công bố kết quả kinh doanh vẫn CHƯA làm.
+
+Phiên con của leader. Nhánh `app/su-kien-ban-tin-340` từ `origin/main` `28bd0a4`, đã hợp nhất nhánh BƯỚC 338 (`9aae373`, PR #382); worktree ngoài repo `vibe_wt_340`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_340/`. **Không đổi điểm, ngưỡng, lệnh ảo, sổ Sheets hay workflow; không chạm file luật nào.**
+
+### Người dùng chọn (22/12/2026)
+
+*"Sự kiện vào bản tin (Recommended)"*, với mô tả dưới nhãn (chữ của leader): *"Bản tin Telegram mỗi ngày thêm vài dòng: mã nào trong 71 mã theo dõi có ngày không hưởng quyền trong 5 phiên tới. Dùng lại nguồn VNDirect vừa làm, việc nhỏ. Chỉ để đọc, không vào điểm hay lệnh ảo."* Cùng ngày, ở BƯỚC 339, người dùng đã giới hạn loại sự kiện ở bốn loại làm giá đổi và đòi: không có thì nói chưa có, nguồn hỏng thì nói chưa đọc được. Theo leader, người dùng đã xem khối mẫu có DHG và HCM.
+
+### Làm gì
+
+- **Một lượt đọc cho cả rổ.** `lich_su_kien.lay_nhieu` hỏi VNDirect MỘT lần (`code:` là 71 mã nối bằng dấu phẩy), `effectiveDate` chặn HAI đầu: `gte` ngày liền sau ngày bản tin, `lte` phiên thứ 5. Lượt gọi thật ngày 22/12 cho thấy máy chủ tôn trọng và tính cả hai biên (24→28/12 ra DHG và HCM; 24→24 chỉ DHG; 25→28 chỉ HCM; 23→23 rỗng). `lich_su_kien.khoi_ban_tin` dựng khối chữ và không bao giờ ném. Vòng thử lại, phép soát danh sách bị cắt và câu truy vấn tách thành hàm chung với `lich_su_kien.lay`.
+- **Cửa sổ:** 5 phiên SAU ngày của bản tin (ngày tín hiệu trong sổ, không theo đồng hồ). Giữ mọi dòng có ngày trong khoảng, kể cả ngày bảng lịch coi là không phải phiên.
+- **Nghiêm như dòng trên app:** một dòng không đọc được, một mã không hỏi, hay danh sách bị cắt làm CẢ khối thành *chưa đọc được*. Dòng nguồn trả ngoài hai đầu ngày chỉ bị lọc.
+- `tools/gui_ban_tin_telegram.py`: nối khối SAU bản tin, cách một dòng trống — bản tin cũ là tiền tố nguyên văn. Rổ mã nhập từ `vn100_symbols.CUSTOM_WATCHLIST_SYMBOLS` (đúng rổ `run_daily` quét), số mã trong chữ đếm từ đó. Khối lỗi thì log thêm một dòng `::warning::` (ép về một dòng), mã thoát vẫn 0. Không có bản tin thì không gọi VNDirect.
+- **Gác nhập:** thêm đúng một tên, `tools/gui_ban_tin_telegram.py`. Câu *"chỉ `app.py` được nhập `lich_su_kien`"* ở BƯỚC 339 hết đúng từ BƯỚC này.
+
+### Chữ trong bản tin
+
+Khối thật, gọi ngày 22/12 (`../vibe_logs_340/song_340.py`; ngày bản tin 22/12, 5 phiên 23 · 24 · 25 · 28 · 29/12):
+
+```
+📅 Ngày không hưởng quyền trong 5 phiên tới (71 mã theo dõi, nguồn: VNDirect):
+• 24/12 DHG: cổ tức tiền 6,000 đ/cp
+• 28/12 HCM: cổ tức tiền 400 đ/cp
+Giá sẽ giảm kỹ thuật vào ngày ghi ở mỗi dòng.
+```
+
+- Chưa có: *"📅 Trong 5 phiên tới, chưa có sự kiện làm đổi giá (cổ tức, cổ phiếu thưởng, quyền mua) được công bố cho mã nào trong 71 mã theo dõi (nguồn: VNDirect)."*
+- Lỗi: *"📅 Chưa đọc được lịch sự kiện từ VNDirect: <lý do>."*
+- Bảng lịch không đủ 5 phiên (phủ tới 31/12/2027), KHÔNG gọi VNDirect: *"📅 Chưa xác định được 5 phiên tới sau <ngày> (bảng lịch giao dịch phủ tới 31/12/2027), nên chưa tra ngày không hưởng quyền."*
+- Câu cuối theo các dòng đang hiện (một dòng = một ngày + một mã): không dòng nào chỉ có quyền mua → câu ở khối trên; mọi dòng chỉ có quyền mua → câu quyền mua của BƯỚC 339; lẫn lộn → *"Giá sẽ giảm kỹ thuật vào ngày ghi ở mỗi dòng; riêng dòng chỉ có quyền mua thì giá tham chiếu chỉ được điều chỉnh giảm khi giá phát hành thấp hơn giá thị trường."*
+
+### Quyết định của leader (ủy quyền 22/11/2026)
+
+Một lượt đọc; ba câu cuối; câu khi bảng lịch hết; cửa sổ theo khoảng ngày; chặn `lte`; `::warning::`; chấm đầu dòng *"•"* cho khớp phần còn lại của bản tin (đề bài vẽ *"-"*); câu *chưa có* nói rõ *làm đổi giá* (câu đề bài *"không mã nào … có ngày không hưởng quyền"* sẽ sai với một mã có ngày chốt quyền họp cổ đông, loại cố ý không đọc).
+
+### Đã biết · CHƯA kiểm
+
+1. **VNDirect CHƯA được thử từ máy chạy GitHub Actions** — nơi bản tin thật sự được dựng. Câu trả lời thật đầu tiên là bản tin đầu tiên sau merge; bị chặn thì khối nói *chưa đọc được* và log mang `::warning::`.
+2. **Không gửi tin Telegram nào** trong BƯỚC này; không chạy workflow, không ghi Sheets.
+3. **Chi phí đã nhận:** lượt quét thứ hai trong ngày chạy `chuan-bi` TRƯỚC khi workflow tra dấu *"đã gửi"*, nên VNDirect bị gọi thêm một lần dù không gửi gì. Tránh được thì phải sửa workflow.
+4. Khối đứng DƯỚI dòng kết *"Không phải khuyến nghị đặt lệnh thật."* — hệ quả của luật giữ bản tin cũ làm tiền tố nguyên văn.
+5. Hai biên `gte`/`lte` mới đo một ngày, một máy.
+6. Mã VNDirect không biết trả danh sách rỗng, giống hệt mã không có sự kiện (như BƯỚC 339).
+
+### Phép kiểm
+
+- Hai file test đã chạm: 177 ca, không mạng (`tests/test_lich_su_kien.py` 103, `tests/test_ban_tin_telegram.py` 74). `requests.get` bị chặn VÀ đếm, vì khối nuốt mọi ngoại lệ.
+- Đột biến **47/47 đỏ** (32 module, 1 gác nhập, 14 công cụ), mọi phát đều biên dịch được: `../vibe_logs_340/dot_bien_340.py`, soát cú pháp bằng `../vibe_logs_340/soat_cu_phap_340.py`.
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Đỏ giả:** lượt đột biến đầu in *47/47 đỏ* trong khi một phát (*xep theo ma truoc*) không biên dịch được — đỏ vì lỗi cú pháp, không chứng minh gì. Thay bằng phát biên dịch được rồi chạy lại riêng: đỏ. Nhật ký lượt đầu giữ nguyên ở `../vibe_logs_340/dot_bien_340.log`.
+- **Bị bác:** một câu chân cố định *"Giá sẽ giảm kỹ thuật vào các ngày này."* đúng cho mọi khối — dòng chỉ có quyền mua thì không.
+
+### Sổ tay
+
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 340`.
+
+### Đánh số, cổng
+
+**Đánh số:** BƯỚC 340; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7213 → 7254 (+41). **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_340/nam_cong`; kết quả ở mô tả PR.
