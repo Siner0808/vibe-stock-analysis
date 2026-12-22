@@ -58,6 +58,44 @@ def test_moi_kieu_lech_deu_bi_bat(ten, sua, mong):
     assert any(mong in x for x in ly), (ten, ly)
 
 
+# Ngày THẬT của lỗi 215 (diễn tập 20/12/2026): bản chụp 19/12/2026 có nến đầu 2023-12-20, còn lượt đọc 28/12/2026
+# bắt đầu từ 2023-12-29 — bảy nến 2023-12-20 → 2023-12-28 tự rơi ra, không phải nguồn làm mất.
+ROI_RA = ["2023-12-20", "2023-12-21", "2023-12-22", "2023-12-25", "2023-12-26", "2023-12-27", "2023-12-28"]
+DAU_CUA_SO = "2023-12-29"
+
+
+def _truot(bo):
+    """(bản chụp cũ, bản đọc 28/12 thiếu các ngày `bo`); giá và khối lượng các ngày chung giống hệt nhau."""
+    ngay = ROI_RA + [DAU_CUA_SO] + NGAY
+    sau = _chup(ngay + ["2026-12-28"])
+    for d in bo:
+        sau["tu_ngay"].pop(d)
+    return _chup(ngay), sau
+
+
+def test_nen_tu_roi_khoi_cua_so_truot_KHONG_phai_mat_nen_loi_215():
+    assert kc.so_sanh(*_truot(ROI_RA), "2026-12-28") == []
+
+
+def test_mat_dung_nen_dau_cua_so_van_la_lech():
+    assert kc.so_sanh(*_truot(ROI_RA + [DAU_CUA_SO]), "2026-12-28") == [
+        "mất 1 nến cũ (đầu 2023-12-29, cuối 2023-12-29)"]
+
+
+def test_nguon_chi_con_nen_tu_ngay_chuyen_thi_van_la_lech():
+    ly = kc.so_sanh(*_truot(ROI_RA + [DAU_CUA_SO] + NGAY), "2026-12-28")
+    assert ly == ["mất 4 nến cũ (đầu 2023-12-29, cuối 2026-12-23)"]
+
+
+def test_luot_doc_that_tai_dung_cua_so_ma_so_sanh_dung(monkeypatch):
+    import nguon_gia_cong_khai as ng
+    from types import SimpleNamespace
+    goi = []
+    monkeypatch.setattr(ng, "lay_ohlcv", lambda *a: goi.append(a) or SimpleNamespace(df=_khung(NGAY), nguon="entrade"))
+    kc.doc_mot_ma("HUT", date(2026, 12, 28))
+    assert goi == [("HUT", date(2023, 12, 29), date(2026, 12, 28))]
+
+
 def test_thieu_nen_28_12_chi_bi_bao_khi_da_toi_ngay_do():
     sau = _chup()                                   # nến cuối 23/12
     assert kc.so_sanh(None, sau, "2026-12-24") == []
