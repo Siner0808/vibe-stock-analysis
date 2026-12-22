@@ -26,7 +26,8 @@ LUẬT
 
 CỔ PHIẾU MỚI VỀ SÀN (📦, BƯỚC 342): loại `LISTED` ("GD bổ sung"), `effectiveDate` là PHIÊN GIAO DỊCH
 ĐẦU TIÊN của số cổ phiếu thêm (đối chiếu CTG 30/01/2026, HPG 15/07/2026, VHM 09/09/2026 với nguồn khác;
-CTG: hiệu lực niêm yết 20/01, giao dịch 30/01). Hỏi bằng yêu cầu RIÊNG, chặn cả hai đầu ngày, nên một
+CTG: hiệu lực niêm yết 20/01, giao dịch 30/01; cổ phiếu hết hạn chế: DXG 28/12/2026, thông báo HOSE
+1203/TB-SGDHCM). Hỏi bằng yêu cầu RIÊNG, chặn cả hai đầu ngày, nên một
 dòng `LISTED` hỏng không đụng tới dòng 📅. Các đợt cùng ngày được CỘNG; dòng số ÂM (giảm cổ phiếu) bỏ
 trước khi cộng; `numberOfShares` vắng, 0 hay không phải số hữu hạn là dòng không đọc được. Chữ chỉ nói
 NGÀY và SỐ: dự án chưa đo tác động giá. Không có đợt nào thì app không vẽ dòng, nên LỖI phải có chữ.

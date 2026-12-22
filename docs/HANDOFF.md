@@ -233,7 +233,7 @@ lực 82%. Hướng *chung* chưa bị bác — nhưng nó không còn một ứ
 | `chuong-bai-hoc.yml` | `53 9` | lệnh đóng quá một phiên chưa có bài học? | `STREAMLIT_SECRETS_TOML` |
 | `chuong-nguon-dung.yml` | `17 10` | có phiên giao dịch mà không có nến mới? | không |
 | `hau-kiem-loi.yml` | sau `quet-so-lenh.yml` thành công (`workflow_run`, BƯỚC 320) · `17 11` làm dự phòng | hậu kiểm bằng lời (B1): thêm dòng vào tab `hau_kiem` | `STREAMLIT_SECRETS_TOML` · `GEMINI_API_KEY` |
-| `gui-ban-tin-telegram.yml` | không cron: chạy sau `quet-so-lenh.yml` thành công (`workflow_run`); một bản tin mỗi ngày phiên | bản tin cuối ngày → Telegram (T3), kèm khối ngày không hưởng quyền 5 phiên tới (BƯỚC 340); thiếu secret thì `::warning::` và bỏ qua | `STREAMLIT_SECRETS_TOML` · `TELEGRAM_BOT_TOKEN` · `TELEGRAM_CHAT_ID` |
+| `gui-ban-tin-telegram.yml` | không cron: chạy sau `quet-so-lenh.yml` thành công (`workflow_run`); một bản tin mỗi ngày phiên | bản tin cuối ngày → Telegram (T3), kèm khối ngày không hưởng quyền 5 phiên tới (BƯỚC 340) và khối cổ phiếu mới được giao dịch 5 phiên tới (BƯỚC 342); thiếu secret thì `::warning::` và bỏ qua | `STREAMLIT_SECRETS_TOML` · `TELEGRAM_BOT_TOKEN` · `TELEGRAM_CHAT_ID` |
 | `soat-tuan.yml` | `41 2` thứ Hai | phần máy của soát định kỳ (`::warning::`) | không |
 | `kiem-dinh.yml` | trên `push` và `pull_request` | năm cổng gác, chia ba job: `bo-test` và `cong-con-lai` chạy CÙNG LÚC, `kiem-dinh` là job tổng hợp cuối (BƯỚC 331) | không |
 
@@ -331,6 +331,8 @@ vì máy quét không phân biệt được *nhắc lại* với *trỏ tới*.
 ---
 
 ## 5. VIỆC ĐANG TREO
+
+> 🧭 **22/12/2026 — BƯỚC 342: APP VÀ BẢN TIN BÁO NGÀY CỔ PHIẾU MỚI ĐƯỢC GIAO DỊCH (📦, "GD bổ sung"), CHỈ ĐỂ ĐỌC; MỐC D1.** Người dùng: *"Cổ phiếu mới về sàn (Recommended)"* · *"Dòng riêng (Recommended)"* · *"20 phiên tới (Recommended)"*. App: một dòng 📦 dưới dòng 📅 (hôm nay + 20 phiên; không có đợt nào thì không có dòng, đọc hỏng thì có chữ). Bản tin: khối 📦 sau khối 📅 (5 phiên). Yêu cầu RIÊNG tới VNDirect nên dòng và khối 📅 giữ nguyên từng byte. **Còn lại:** (1) VNDirect CHƯA thử từ Streamlit Cloud và máy GitHub Actions; (2) chưa mở app xem; (3) nguồn sập thì lần xem đầu của một mã chờ CẢ HAI yêu cầu và hiện hai dòng lỗi; (4) từ khoảng 06/12/2027 mọi mã hiện dòng *"Chưa xác định được 20 phiên tới"* cho tới khi bảng lịch có 2028; (5) mốc D1 vẫn thiếu kỳ review ETF và ngày công bố kết quả kinh doanh — nguồn này KHÔNG có loại ngày công bố. **Số:** lỗi kế **218**; ĐO kế **41**. Chi tiết: `docs/STATE.md` BƯỚC 342.
 
 > 🧭 **22/12/2026 — BƯỚC 341: DEVIL'S ADVOCATE KHÔNG CÒN NÓI "TIN QUÁ ÍT" KHI KHÔNG ĐỌC ĐƯỢC BÀI NÀO; CHỈ ĐỔI CHỮ.** 0 bài thì nói *"Lượt này không có tin nào được đọc"*; điểm, mức trừ −0,3 và lệnh ảo giữ nguyên. Câu hỏi gửi người dùng có tiền đề SAI: hai dòng lý do *TradingView* · *Tin tức* không hiện ở đâu trên app (chỉ dòng *Xu hướng* hiện) nên không sửa. **Còn lại:** một phần nguồn tin hỏng mà đọc được 1–9 bài thì câu vẫn nói *"quá ít"*; `news_collectors.NewsOrchestrator` không phân biệt được *mọi nguồn hỏng* với *nguồn trả rỗng*; chưa mở app xem. **Số:** lỗi kế **218**; ĐO kế **41**. Chi tiết: `docs/STATE.md` BƯỚC 341.
 

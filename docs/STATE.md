@@ -31742,3 +31742,96 @@ Một phần nguồn hỏng mà đọc được 1–9 bài thì câu vẫn nói 
 ### Sổ tay, đánh số, cổng
 
 BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json` ; máy xác nhận bằng `tools/buoc_cham_luat.py 341`. **Đánh số:** BƯỚC 341; **không mở ĐO**; **không mở lỗi mới** (cùng lớp lỗi 216; lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7254 → 7267 (+13). **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_341/nam_cong`; kết quả ở mô tả PR. **Chưa kiểm:** chưa mở app xem câu mới.
+
+## BƯỚC 342 — APP VÀ BẢN TIN BÁO NGÀY CỔ PHIẾU MỚI ĐƯỢC GIAO DỊCH THÊM TRÊN SÀN ("GD bổ sung"); CHỈ ĐỂ ĐỌC (22/12/2026)
+
+**Mốc:** D1
+
+Mốc D1 thuộc giai đoạn D của `docs/LO-TRINH.md`, **mở sớm theo lựa chọn của người dùng** (như BƯỚC 339 và 340). Cổ phiếu mới về sàn KHÔNG nằm trong ba thứ câu D1 nêu (ngày không hưởng quyền, kỳ review ETF, ngày công bố kết quả kinh doanh); nó là việc người dùng chọn thêm trong cùng mốc.
+
+Phiên con của leader. Nhánh `app/co-phieu-moi-ve-san-342` từ `origin/main` `7c9acd8` (PR #384); worktree ngoài repo `vibe_wt_342`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_342/`. **Không đổi điểm, ngưỡng, lệnh ảo, sổ Sheets hay workflow; không chạm file luật nào.**
+
+### Người dùng chọn (22/12/2026; nhãn là lựa chọn người dùng bấm, câu mô tả là chữ của leader dưới nhãn ấy)
+
+- *"Cổ phiếu mới về sàn (Recommended)"*: *"Dòng 📅 dưới tên mã và bản tin Telegram báo thêm ngày có cổ phiếu mới được giao dịch, vì nguồn cung tăng có thể ép giá. Ví dụ thật: PDR 18 triệu cp ngày 23/12, DXG khoảng 3 triệu cp ngày 28/12. Việc nhỏ, chỉ để đọc, không vào điểm hay lệnh ảo."*
+- Kiểu hiện — *"Dòng riêng (Recommended)"*: *"Thêm một dòng 📦 dưới dòng 📅. Mã không có gì sắp về thì không có dòng này, nên đa số mã trông như cũ."* Mẫu người dùng đã xem: *"📦 28/12/2026 (còn 4 phiên): thêm 3,029,466 cp được giao dịch."*
+- Xa tới đâu — *"20 phiên tới (Recommended)"*: *"Khoảng một tháng. … Bản tin Telegram vẫn chỉ báo 5 phiên tới."*
+
+### Làm gì
+
+- **Yêu cầu RIÊNG.** `lich_su_kien.lay_cp_moi` hỏi `v4/events` loại `LISTED`, chặn HAI đầu ngày. Đường 📅 giữ nguyên câu truy vấn. `lich_su_kien.phan_tich_cp_moi` cộng các đợt cùng mã cùng ngày; dòng `numberOfShares` ÂM (giảm cổ phiếu) bỏ TRƯỚC khi cộng; vắng, 0, không phải số hay không hữu hạn là dòng không đọc được và làm cả lượt đọc thành lỗi (luật 2 của module).
+- **App:** `lich_su_kien.dong_cp_moi` dưới dòng 📅, cửa sổ hôm nay cộng 20 phiên sau, cùng lớp CSS và chú thích *"Nguồn: VNDirect"*, hai lớp đệm 1 giờ / 5 phút riêng. Không có đợt nào thì không vẽ gì.
+- **Bản tin:** `lich_su_kien.khoi_cp_moi` nối SAU khối 📅, cửa sổ 5 phiên sau ngày bản tin, một lượt đọc cho cả rổ; hỏng thì một câu và một `::warning::` riêng, mã thoát 0; chữ đứng trước là tiền tố nguyên văn.
+- Gác nhập không đổi: chỉ `app.py` và `tools/gui_ban_tin_telegram.py`.
+- Dùng lại phần của BƯỚC 340: thân vòng đọc nhiều mã tách thành một hàm chung, hàm đếm phiên nhận thêm số phiên (mặc định 5), hàm `::warning::` nhận thêm nhãn.
+
+### Chữ hiện ra (gọi thật ngày 22/12/2026, `../vibe_logs_342/chu_that_342.py`)
+
+- App: PDR *"📦 23/12/2026 (còn 1 phiên): thêm 18,000,000 cp được giao dịch."* · DXG *"📦 28/12/2026 (còn 4 phiên): thêm 3,029,466 cp được giao dịch."* (ba đợt cộng lại) · NVL *"📦 04/01/2027 (còn 8 phiên): thêm 163,658,391 cp được giao dịch."* · PNJ *"📦 06/01/2027 (còn 10 phiên): thêm 3,929,597 cp được giao dịch."* · ACB, FPT: không có dòng 📦.
+- Nhiều ngày: nối *" Sau đó: 06/01/2027 (còn 10 phiên) — thêm 3,929,597 cp; …"*. Đúng ngày: *"📦 Hôm nay (…): …"*. Ngày không phải phiên: không in số phiên.
+- Lỗi: *"📦 Chưa đọc được lịch cổ phiếu mới về sàn của <mã> từ VNDirect: <lý do>."*
+- Bảng lịch không đủ 20 phiên, không gọi nguồn: *"📦 Chưa xác định được 20 phiên tới sau <ngày> (bảng lịch giao dịch phủ tới 31/12/2027), nên chưa tra cổ phiếu mới về sàn."*
+
+Khối trong bản tin:
+
+```
+📦 Cổ phiếu mới được giao dịch trong 5 phiên tới (71 mã theo dõi, nguồn: VNDirect):
+• 23/12 PDR: thêm 18,000,000 cp
+• 28/12 DXG: thêm 3,029,466 cp
+```
+
+Chưa có: *"📦 Trong 5 phiên tới, chưa có đợt cổ phiếu mới nào được công bố cho 71 mã theo dõi (nguồn: VNDirect)."* Lỗi và bảng lịch hết có câu riêng cùng dạng.
+
+### `effectiveDate` của `LISTED` là phiên giao dịch đầu tiên — đối chiếu nguồn khác (22/12/2026)
+
+| mã | VNDirect | nguồn thứ hai |
+|---|---|---|
+| CTG | 30/01/2026, 2,396,952,889 cp | trang quan hệ cổ đông VietinBank: *"Trading date of securities: 30/01/2026"*, *"Effective date of the listing change: 20/01/2026"* — https://investor.vietinbank.vn/en/w/cong-bo-thong-tin-thong-bao-cua-so-gdck-tp.hcm-ve-viec-giao-dich-chung-khoan-thay-doi-dang-ky-niem-yet |
+| HPG | 15/07/2026, 767,498,665 cp | vietnambiz 09/07/2026: *"sẽ chính thức được đưa vào giao dịch từ ngày 15/7"* — https://vietnambiz.vn/thanh-vien-hdqt-hoa-phat-da-ban-66-trieu-co-phieu-hpg-202679162415782.htm |
+| VHM | 09/09/2026, 4,107,412,004 cp | cafef 09/09/2026: *"ngày giao dịch … là 9/9"* — https://cafef.vn/dung-9-gio-ngay-9-9-vinhomes-co-mot-su-thay-doi-lon-188260908232101173.chn |
+
+**Cổ phiếu hết hạn chế chuyển nhượng.** Ba ca trên đều là cổ tức bằng cổ phiếu; phiên con không tìm được nguồn thứ hai cho một đợt hết hạn chế. Leader đóng chỗ ấy: thông báo HOSE 1203/TB-SGDHCM ngày 03/07/2025 về DXG ghi *"Official trading date … For 1,166,474 shares with transfer restriction: 388,824 shares: December 29, 2025 · 388,824 shares: December 28, 2026 · 388,824 shares: December 28, 2027"* — https://static2.vietstock.vn/vietstock/2025/7/4/20250704___dxg___announcement_of_the_change_of_listing___tl.pdf (phiên con đọc lại tệp PDF và thấy đúng các dòng ấy). VNDirect có dòng DXG 28/12/2026, 388,824 cp, công bố 03/07/2025 (và dòng 29/12/2025 cùng số). Đợt 2027 VNDirect ghi 388,826: 388,824 + 388,824 + 388,826 = 1,166,474, khớp tổng trong thông báo. Theo leader, một thông báo PDR (2218/TB-SGDHCM, 28/12/2021) có cùng dạng (phiên con không đọc).
+
+`../vibe_logs_342/kiem_han_che.py` (chạy lại trong phiên con): từ 01/01/2024, 280 dòng `LISTED` của 71 mã, 149 dòng công bố trước từ 150 ngày, **0** dòng rơi cuối tuần và **0** dòng cách đúng 1, 2 hay 3 năm — không có dấu hiệu nguồn ghi ngày tròn năm thay cho ngày giao dịch.
+
+### Số đo trên nguồn (22/12/2026)
+
+`../vibe_logs_342/dem_listed.py` và `thu_listed_chi_tiet.py`, loại `LISTED`, 71 mã, từ 01/01/2025: 228 dòng, 216 cặp (mã, ngày), 10 cặp có hơn một dòng; `numberOfShares` khớp số trong `note` 227/228, dòng còn lại âm (VHM 03/01/2025, -246,955,484); 12/216 cặp dưới 1,000,000 cp; không ngày nào rơi ngoài phiên (trong phạm vi bảng lịch); không dòng nào công bố sau ngày hiệu lực. `trung_dong_342.py`: không cặp (mã, ngày) nào có hai dòng cùng số lượng, nên cộng các đợt không thấy dấu hiệu đếm hai lần.
+
+**Ngày công bố kết quả kinh doanh KHÔNG có ở nguồn này.** `../vibe_logs_342/thu_loai_su_kien.py` (mọi loại, 71 mã, từ 01/09/2026): 146 dòng thuộc mười loại (`LISTED` 89 · `DIVIDEND` 15 · `meetingRight` 10 · `MEETING` 9 · `POLL` 9 · `STOCKDIV` 7 · `noticed` 2 · `ISSUE` 2 · `KINDDIV` 2 · `nomargin` 1); không loại nào là ngày công bố. Một dòng nhắc BCTC là cảnh báo ký quỹ của GIL, không phải ngày công bố.
+
+### QUYẾT ĐỊNH CỦA LEADER (ủy quyền 22/11/2026)
+
+- Không đặt ngưỡng cỡ đợt: đợt nhỏ hiếm (12/216) nên không đáng một luật.
+- Số âm không phải cổ phiếu mới, bỏ có chủ đích trước khi cộng (chỉ có dòng âm = không có gì sắp về); số vắng, 0, không đọc được làm cả lượt đọc thành lỗi.
+- Cộng các đợt cùng mã cùng ngày. Chữ chỉ nói ngày và số, không nói gì về sức ép giá: dự án chưa đo tác động ấy.
+- HAI yêu cầu, không nối hai dòng với nhau: một dòng `LISTED` hỏng ở yêu cầu chung sẽ biến dòng và khối 📅 thành lỗi.
+- Cửa sổ app gồm hôm nay cộng 20 phiên; nhiều ngày lên một dòng; ngày không phải phiên vẫn giữ, không in số phiên.
+- Câu lỗi, câu bảng lịch hết, chú thích nguồn; chữ khối Telegram; câu *"chưa có đợt cổ phiếu mới nào được công bố"*.
+
+### Dòng 📅 và khối 📅 không đổi
+
+`../vibe_logs_342/byte_lich_342.py`: lưu bốn phản hồi thật (HCM, DHG, ACB và cả rổ), chạy `lich_su_kien.py` + `app.py` của `origin/main` và của nhánh trên đúng các phản hồi ấy; đầu ra gồm URL, tham số, header, timeout của mỗi lượt gọi 📅, HTML ba dòng app và khối 📅. `cmp` giống nhau từng byte (2.837 byte mỗi bên; `byte_main.txt`, `byte_nhanh.txt`).
+
+### Phép kiểm
+
+- `tests/test_lich_su_kien.py` và `tests/test_ban_tin_telegram.py`: 177 → 240 ca (+63), không mạng. Năm ca Telegram cũ (bốn hàm) đổi giá trị mong đợi vì bản tin nay thêm khối 📦 và một yêu cầu; một hàm đổi tên.
+- Đột biến **47/47 đỏ** (35 module, 7 `app.py`, 5 công cụ), mọi phát đều biên dịch được: `../vibe_logs_342/dot_bien_342.py`.
+
+### Còn lại · chưa kiểm
+
+1. VNDirect CHƯA thử từ Streamlit Cloud và từ máy chạy GitHub Actions.
+2. Chưa mở app xem; dòng được kiểm bằng cách chạy nguyên các câu lệnh của `app.py` với `st` giả.
+3. Nguồn sập thì lần xem đầu của một mã chờ CẢ HAI yêu cầu (ƯỚC LƯỢNG khoảng 8,5 giây mỗi yêu cầu, không phải trần cứng) và hiện hai dòng lỗi; kết quả lỗi đệm 5 phút.
+4. Từ khoảng 06/12/2027 mọi mã hiện dòng *"Chưa xác định được 20 phiên tới"* (bảng lịch phủ tới 31/12/2027).
+5. Mã VNDirect không biết trả danh sách rỗng, giống hệt mã không có gì sắp về — nay là KHÔNG CÓ DÒNG.
+6. *"còn N phiên"* đếm theo lịch thị trường nên với HUT · MBS · PVS · SHS trước 28/12 đếm cả 24 và 25/12 (như BƯỚC 339).
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Ước lượng sai:** ở vòng grilling phiên con nói dòng dùng chung duy nhất bị chạm là hàm dựng tham số; khi viết thì ba chỗ nữa của BƯỚC 340 cũng được sửa để dùng lại (bằng chứng từng byte ở trên che đầu ra 📅).
+- **Bị bác (test của chính BƯỚC này):** dòng VHM thật đặt ở ngày thật không đi được qua đường app vì bảng lịch không phủ 01/2025 (ra *bảng lịch hết*, không phải *không có*); kiểm bằng hàm phân tích thuần cộng một ca đặt đúng số ấy vào cửa sổ hôm nay.
+
+### Sổ tay, đánh số, cổng
+
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 342`. **Đánh số:** BƯỚC 342; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7267 → 7330 (+63). **Năm cổng:** chạy một lần trên đúng commit đẩy lên bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_342/nam_cong`; kết quả ở mô tả PR.
