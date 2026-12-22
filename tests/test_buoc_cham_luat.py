@@ -12,8 +12,10 @@ trên lịch sử THẬT (ca BƯỚC 162/163 đã nằm trong `main`); chúng đ
 (CI đặt `fetch-depth: 0`), chủ ý.
 """
 import os
+import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -57,15 +59,25 @@ def _tieu_de(n: int, rest: str = "mot buoc") -> str:
     return f"## BƯỚC {n} — {rest}\nnoi dung\n"
 
 
-@pytest.fixture
-def kho(tmp_path):
-    repo = tmp_path / "kho"
+#: BƯỚC 338: hai repo mẫu (`kho`, `su_co`) dựng MỘT lần cho cả module rồi chép cho
+#: từng ca. Mỗi ca vẫn nhận một bản RIÊNG của đúng repo ấy (cùng mã băm); chỉ bỏ
+#: chừng mười tiến trình git dựng lại mỗi ca.
+@pytest.fixture(scope="module")
+def _mau_kho(tmp_path_factory):
+    repo = tmp_path_factory.mktemp("mau") / "kho"
     repo.mkdir()
     _git(repo, "init", "-q", "-b", "main")
     _ghi(repo, STATE, "# So\n" + _tieu_de(163, "truoc moc"))
     _ghi(repo, "CLAUDE.md", "luat 1\n")
     _ghi(repo, "docs/x.md", "x\n")
     _cam(repo, "goc")                   # commit goc = neo (xem `_neo`)
+    return repo
+
+
+@pytest.fixture
+def kho(_mau_kho, tmp_path):
+    repo = tmp_path / "kho"
+    shutil.copytree(_mau_kho, repo)
     return repo
 
 
@@ -157,15 +169,15 @@ STATE_NEN = "# So\n" + "\n".join(f"dong dem {i}" for i in range(6)) + "\n" \
     + _tieu_de(163, "truoc moc")
 
 
-@pytest.fixture
-def su_co(tmp_path):
+@pytest.fixture(scope="module")
+def _mau_su_co(tmp_path_factory):
     """Dựng đúng hình dạng sự cố 12/10/2026 (PR #224) trên repo tạm.
 
     `main`: gốc R, rồi A đưa `## BƯỚC 1 ` vào cuối STATE và đổi `docs/x.md`.
     `pr`: tách TRƯỚC A; commit B đưa `## BƯỚC 2 ` vào ĐẦU STATE (cách xa chỗ A
     thêm nên gộp không xung đột) và đổi `CLAUDE.md` — một file LUẬT.
     HEAD đứng ở `pr`, chưa gộp gì. Trả (repo, neo, hash_A, hash_B)."""
-    repo = tmp_path / "su-co"
+    repo = tmp_path_factory.mktemp("mau") / "su-co"
     repo.mkdir()
     _git(repo, "init", "-q", "-b", "main")
     _ghi(repo, STATE, STATE_NEN)
@@ -184,6 +196,15 @@ def su_co(tmp_path):
     hash_a = _cam(repo, "A: BUOC 1, chi dong file thuong")
     _git(repo, "checkout", "-q", "pr")
     return repo, neo, hash_a, hash_b
+
+
+@pytest.fixture
+def su_co(_mau_su_co, tmp_path):
+    """Bản chép riêng của `_mau_su_co` (xem docstring ở đó): (repo, neo, hash_A, hash_B)."""
+    mau, *con_lai = _mau_su_co
+    repo = tmp_path / "su-co"
+    shutil.copytree(mau, repo)
+    return (repo, *con_lai)
 
 
 FILE_CUA_A = [STATE, "docs/x.md"]
@@ -459,8 +480,9 @@ def test_LICH_SU_THAT_BUOC_162_chinh_CLAUDE_md_nen_CHAM_luat():
     assert "da vao" in nguon
 
 
-def test_LICH_SU_THAT_BUOC_163_chi_soat_tai_lieu_nen_KHONG_cham_luat():
+def test_LICH_SU_THAT_BUOC_163_chi_soat_tai_lieu_nen_KHONG_cham_luat(monkeypatch):
     """PR #209: lượt soát định kỳ 11 — sửa HANDOFF, sổ, tool; không file luật nào."""
+    _chup_git(monkeypatch)          # hai lời gọi dưới hỏi git cùng một câu (`-G`)
     cham, files, nguon = b.buoc_cham_luat(GOC, 163, neo="0334323")
     assert not cham and files == [], (files, nguon)
     assert "docs/STATE.md" in b.file_cua_buoc(GOC, 163, neo="0334323")[0]
@@ -484,6 +506,40 @@ def test_BUOC_164_that_cham_file_luat():
 
 def _gom_le(repo, ns, **kw) -> dict:
     return {n: b.commit_dua_buoc_vao(repo, n, **kw) for n in ns}
+
+
+def _chup_git(monkeypatch) -> None:
+    """Từ đây tới hết ca, `b._git` trả CÙNG đầu ra cho CÙNG (repo, tham số) — BƯỚC 338.
+
+    BỎ ĐI: cây làm việc (`ls-files --others`, `diff` so điểm tách) hoặc một ref đổi
+    GIỮA hai lượt đọc vì tiến trình khác. KHÔNG bỏ: hai đường hỏi git bằng tham số
+    KHÁC nhau (commit khác, khoảng khác, lệnh khác) thì mỗi bên vẫn đọc git thật,
+    nên chỗ lệch giữa hai đường vẫn lộ. Kèm theo: câu hỏi lặp lại không tốn tiến
+    trình git thứ hai. `tests/test_buoc_cham_luat.py::test_CHUP_*` canh cả hai vế."""
+    that = b._git
+    chup: dict = {}
+
+    def _git_chup(repo, *args):
+        khoa = (str(repo), args)
+        if khoa not in chup:
+            chup[khoa] = that(repo, *args)
+        return chup[khoa]
+
+    monkeypatch.setattr(b, "_git", _git_chup)
+
+
+def _so_hai_duong(monkeypatch, repo, ns, neo: str, goc: str) -> None:
+    """Đường một lượt == đường từng BƯỚC, cả commit lẫn (file, nguồn), trên một ảnh chụp."""
+    _chup_git(monkeypatch)
+    # Điền ảnh chụp bằng các lượt `-G` chạy cùng lúc (tối đa 5): đúng những lời gọi
+    # mà hai phép so dưới đây hỏi lại.
+    with ThreadPoolExecutor(max_workers=5) as luong:
+        list(luong.map(lambda n: b.commit_dua_buoc_vao(repo, n, neo=neo, tren=goc), ns))
+    assert b.commit_dua_nhieu_buoc_vao(repo, ns, neo=neo, tren=goc) == \
+        _gom_le(repo, ns, neo=neo, tren=goc)
+    moi = b.file_cua_cac_buoc(repo, ns, neo=neo)
+    for n in ns:
+        assert moi[n] == b.file_cua_buoc(repo, n, neo=neo), n
 
 
 def test_MOT_LUOT_16_khong_khop_164_cap_ba_khong_tinh_va_lay_commit_CU_NHAT(kho):
@@ -578,15 +634,73 @@ def test_COMMIT_da_biet_None_nghia_la_CHUA_vao_goc_khong_phai_tu_tim_lai(su_co):
     assert "da vao" in nguon, nguon
 
 
-def test_MOT_LUOT_LICH_SU_THAT_cung_dap_an_voi_tung_BUOC():
+def test_MOT_LUOT_LICH_SU_THAT_cung_dap_an_voi_tung_BUOC(monkeypatch):
     """Trên lịch sử THẬT của repo (BƯỚC đã vào `main`, kèm một BƯỚC chưa tồn tại):
     đáp án commit VÀ danh sách file của đường một lượt == đường từng BƯỚC.
-    Đường từng BƯỚC tốn ~2,6 giây mỗi BƯỚC nên chỉ lấy năm BƯỚC rải khắp khoảng."""
-    ns = [164, 200, 250, 309, 9999]
-    neo = b.NEO_LICH_SU
-    goc = b.nhanh_goc(GOC)
-    assert b.commit_dua_nhieu_buoc_vao(GOC, ns, neo=neo, tren=goc) == \
-        _gom_le(GOC, ns, neo=neo, tren=goc)
-    moi = b.file_cua_cac_buoc(GOC, ns, neo=neo)
-    for n in ns:
-        assert moi[n] == b.file_cua_buoc(GOC, n, neo=neo), n
+    Đường từng BƯỚC tốn một lượt `-G` mỗi BƯỚC nên chỉ lấy năm BƯỚC rải khắp khoảng.
+
+    BƯỚC 338: 9999 chưa vào gốc nên đáp án của nó là CÂY LÀM VIỆC, mà cây ấy tiến
+    trình khác sửa được (cổng gác chạy cùng lúc đẻ file) — ca này từng đỏ một lượt rồi
+    xanh khi chạy lại. Nay hai đường đọc MỘT ảnh chụp (`_chup_git`), nên đáp án không
+    phụ thuộc việc ấy. Điều ca này vẫn chứng minh: hai đường MÃ cho cùng đáp án."""
+    _so_hai_duong(monkeypatch, GOC, [164, 200, 250, 309, 9999], b.NEO_LICH_SU,
+                  b.nhanh_goc(GOC))
+
+
+def test_CHUP_file_moc_giua_hai_luot_doc_khong_doi_dap_an(kho, monkeypatch):
+    """Dựng lại lỗi thật (22/12/2026) trên repo tạm: một file mọc trong cây làm việc
+    SAU lượt đọc một-lượt và TRƯỚC lượt đọc từng BƯỚC."""
+    _ghi(kho, STATE, _tieu_de(164), them=True)
+    _cam(kho, "BUOC 164")
+    neo = _neo(kho)
+    that = b.file_cua_cac_buoc
+
+    def doc_xong_thi_moc_file(*a, **kw):
+        kq = that(*a, **kw)
+        _ghi(kho, "tep_cua_tien_trinh_khac.md", "x\n")
+        return kq
+
+    monkeypatch.setattr(b, "file_cua_cac_buoc", doc_xong_thi_moc_file)
+    _so_hai_duong(monkeypatch, kho, [164, 9999], neo, "main")
+    # kiem chinh ca nay: file da moc THAT va doc lai KHONG co anh chup thi thay no
+    monkeypatch.undo()
+    assert "tep_cua_tien_trinh_khac.md" in b.file_cua_buoc(kho, 9999, neo=neo)[0]
+
+
+def test_CHUP_chi_dung_lai_cau_hoi_GIONG_HET(kho, tmp_path, monkeypatch):
+    """Khoá ảnh chụp là TOÀN BỘ câu hỏi (repo và mọi tham số). Khoá hẹp hơn thì hai câu
+    khác nhau nhận chung một đáp án và phép so hai đường thành so một thứ với chính nó."""
+    khac = tmp_path / "khac"
+    khac.mkdir()
+    _git(khac, "init", "-q", "-b", "main")
+    _chup_git(monkeypatch)
+    bam = b._git(kho, "rev-parse", "HEAD").strip()
+    assert b._git(kho, "rev-parse", "--abbrev-ref", "HEAD").strip() == "main" != bam
+    assert b._git(kho, "rev-parse", "--show-toplevel") != b._git(khac, "rev-parse", "--show-toplevel")
+
+
+@pytest.mark.parametrize("cho_lech", ["commit", "file_da_vao_goc", "file_tren_cay_lam_viec"])
+def test_CHUP_khong_che_LECH_that_giua_hai_duong(kho, monkeypatch, cho_lech):
+    """Ảnh chụp không được làm phép so hoá vô dụng: cấy một chỗ lệch vào đường một
+    lượt thì `_so_hai_duong` vẫn phải đỏ."""
+    _ghi(kho, STATE, _tieu_de(164), them=True)
+    _cam(kho, "BUOC 164")
+    _ghi(kho, "docs/x.md", "chua commit\n")
+    neo = _neo(kho)
+    if cho_lech == "commit":
+        that_c = b.commit_dua_nhieu_buoc_vao
+        monkeypatch.setattr(b, "commit_dua_nhieu_buoc_vao",
+                            lambda *a, **kw: {**that_c(*a, **kw), 164: None})
+    else:
+        n = 164 if cho_lech == "file_da_vao_goc" else 9999
+        that_f = b.file_cua_cac_buoc
+
+        def bot_mot_file(*a, **kw):
+            kq = that_f(*a, **kw)
+            files, nguon = kq[n]
+            assert files, "gia dinh cua test: BUOC nay co file de bot"
+            return {**kq, n: (files[1:], nguon)}
+
+        monkeypatch.setattr(b, "file_cua_cac_buoc", bot_mot_file)
+    with pytest.raises(AssertionError):
+        _so_hai_duong(monkeypatch, kho, [164, 9999], neo, "main")
