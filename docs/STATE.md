@@ -31689,3 +31689,56 @@ BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-n
 ### Đánh số, cổng
 
 **Đánh số:** BƯỚC 340; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7213 → 7254 (+41). **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_340/nam_cong`; kết quả ở mô tả PR.
+
+## BƯỚC 341 — DEVIL'S ADVOCATE KHÔNG CÒN NÓI "TIN QUÁ ÍT" KHI KHÔNG ĐỌC ĐƯỢC BÀI NÀO; CHỈ ĐỔI CHỮ (22/12/2026)
+
+**Mốc:** quy-trinh — sửa một câu trên app nói điều số liệu không cho thấy; không mã mốc nào của `docs/LO-TRINH.md` nói về câu ấy
+
+Phiên con của leader. Nhánh `app/chu-khi-nguon-loi-341` từ `origin/main` `28bd0a4`, đã hợp nhất nhánh BƯỚC 340 `app/su-kien-ban-tin-340` (`456609d`, PR #383, đã chứa `origin/main` `ebc750a` tức BƯỚC 338; chồng lên khi #383 chưa vào `main`); worktree ngoài repo `vibe_wt_341`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_341/`. **Không đổi điểm, `score_impact`, ngưỡng, trọng số, lệnh ảo, cột sổ; không chạm file luật nào.**
+
+### Người dùng chọn (22/12/2026) và tiền đề SAI của câu hỏi
+
+Câu hỏi: *"Khi bạn mở app mà TradingView hoặc nguồn tin bị lỗi, dòng lý do vẫn ghi "TradingView: NEUTRAL" hoặc "0 bài" như thể đã đọc được. Đổi thành "chưa đọc được" nhé?"* → *"Đổi chữ (Recommended)"*, mô tả lựa chọn: *"Chỉ đổi chữ trên app khi nguồn bị lỗi. Điểm số và lệnh ảo giữ nguyên. Sửa kèm câu "Số lượng tin tức quá ít" khi app không hề thu tin."*
+
+**Vế "dòng lý do vẫn ghi" của câu hỏi SAI.** `app.py` chỉ in `key_reasons[0]` (dòng *Xu hướng*, ô Master Strategy); người đọc còn lại của `key_reasons` để nói với người là `chatbot_agent`, không file nào của app nhập nó. Hai dòng *"TradingView MCP"* và *"Tin tức"* **không hiện ở đâu**, và ở trạng thái *đã hỏi mà hỏng* cũng **không được lưu**: đường ghi sổ (`run_daily`, `paper_runner`) không hỏi hai nguồn ấy. Trong ba câu nêu trên, câu người dùng thật sự thấy khi nguồn hỏng là câu của Devil's Advocate; ô TradingView ở thanh bên đã nói *"không lấy được"* từ trước.
+
+**QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026; leader nhận việc báo người dùng): không sửa hai dòng lý do — không thêm trạng thái, chữ lý do hay bộ đếm theo nguồn mà không ai đọc; chỉ sửa câu của Devil's Advocate; không mở lỗi mới.
+
+### Một câu đổi (`debate_agents.DevilsAdvocateAgent`)
+
+| số bài | trước | nay |
+|---|---|---|
+| 0 | *"Thách thức về dữ liệu tin tức: Số lượng tin tức quá ít. Liệu có thông tin nội bộ hay sự kiện sắp diễn ra mà chúng ta chưa nắm được không?"* | *"Thách thức về dữ liệu tin tức: Lượt này không có tin nào được đọc. Liệu có thông tin nội bộ hay sự kiện sắp diễn ra mà chúng ta chưa nắm được không?"* |
+| 1–9 | câu *"Số lượng tin tức quá ít"* | giữ nguyên |
+| từ 10 | không có câu | giữ nguyên |
+
+Ngưỡng bật (< 10) và mức trừ −0,3 không đổi. Số 0 ra từ ba đường (lượt không thu tin · mọi nguồn hỏng · nguồn trả lời mà không có bài) và câu mới đúng cho cả ba nên mã không cần phân biệt chúng.
+
+### Bằng chứng chỉ có chữ đổi
+
+Mốc "trước" chụp trong worktree ở `28bd0a4`, trước khi sửa. Sau khi hợp nhất BƯỚC 340, `git diff --stat 5db7415 HEAD -- debate_agents.py master_agent.py data_collectors.py paper_runner.py analysis_agents.py` rỗng.
+
+- **Đường quét trên cache thật:** `../vibe_logs_337/chay_337.py <gốc cây> <tệp.json>` hai lần rồi `../vibe_logs_341/so_341.py full_truoc.json full_sau.json` (băm cache `027d142e8fd4`): **962 hàng, 166.718 lá**; `final_score` · `pre_debate_score` · `recommendation` · `score_breakdown` · `safety` · `key_reasons` · `data_quality` lệch 0 hàng; 6.734 lời, 0 lệch `score_impact`; cả 962 hàng có 0 bài và chỉ lệch ở câu ấy; khác biệt ngoài câu ấy: 0.
+- **Gói dựng tay** (không thu · mọi nguồn hỏng · nguồn trả rỗng · 1 · 9 · 10 bài, mỗi loại 4 chuỗi giá): `../vibe_logs_341/chay_goi_341.py <gốc cây> <tệp.json>` rồi `so_341.py goi_truoc.json goi_sau.json`: 24 kết quả, 4.158 lá, 168 lời, 0 lệch `score_impact`; 12 kết quả 0 bài chỉ lệch ở câu ấy; khác biệt ngoài câu ấy: 0.
+- `tests/test_cau_devil_khong_co_tin_341.py`, 13 ca, không mạng. Đột biến **14/14 đỏ** (`../vibe_logs_341/dot_bien_341.py`), gồm phát dựng lại câu cũ.
+
+Đường quét TỚI câu mới ở mọi lượt (không thu tin nên 0 bài), nhưng lời tranh luận không vào sổ: `paper_trading.PaperTradingJournal.record_decision` chỉ ghi `score_breakdown` và `key_reasons`.
+
+### Đo được, và để nguyên
+
+**Mọi nguồn tin hỏng thì `news_collectors.NewsOrchestrator` không ném gì:** trả `total_articles = 0`, `status = "FAILED"`, mọi ghi chú *"0 bài viết"*. Nguồn trả lời bằng RSS rỗng cho ra ĐÚNG đầu ra ấy, nên gói tin không phân biệt được hai ca. Thấy bằng `../vibe_logs_341/hong_that.py <gốc repo>` (mọi yêu cầu qua một proxy chết 127.0.0.1:9, không ra mạng) và lại trong lượt chụp mốc. Để nguyên vì chữ mới không cần phân biệt chúng, và người phân biệt được hai ca chỉ có ích cho hai dòng không hiện.
+
+### Giới hạn đã biết
+
+Một phần nguồn hỏng mà đọc được 1–9 bài thì câu vẫn nói *"Số lượng tin tức quá ít"*: số bài đọc được là ít thật, còn nguyên nhân có thể là nguồn hỏng.
+
+### Cùng loại, KHÔNG sửa
+
+1. `master_agent.py:273` — đã hỏi mà hỏng vẫn dựng *"TradingView MCP: NEUTRAL (…)"* (không hiện).
+2. `master_agent.py:276` — mọi nguồn tin hỏng vẫn dựng *"Tin tức: NEUTRAL (0 bài)"* (không hiện).
+3. `news_sentiment_agent.py:59` — thu hỏng hay rỗng trả `overall_sentiment` = `"NEUTRAL"` như một số đọc được.
+4. `chatbot_agent.py:159` và `:310` — in `news_score` (hằng số khi không đọc được tin) thành *"…/100"*; chatbot chưa nối vào app.
+
+### Sổ tay, đánh số, cổng
+
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json` ; máy xác nhận bằng `tools/buoc_cham_luat.py 341`. **Đánh số:** BƯỚC 341; **không mở ĐO**; **không mở lỗi mới** (cùng lớp lỗi 216; lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7254 → 7267 (+13). **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_341/nam_cong`; kết quả ở mô tả PR. **Chưa kiểm:** chưa mở app xem câu mới.
