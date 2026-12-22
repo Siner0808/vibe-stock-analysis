@@ -31694,7 +31694,7 @@ BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-n
 
 **Mốc:** quy-trinh — sửa một câu trên app nói điều số liệu không cho thấy; không mã mốc nào của `docs/LO-TRINH.md` nói về câu ấy
 
-Phiên con của leader. Nhánh `app/chu-khi-nguon-loi-341` từ `origin/main` `28bd0a4`, đã hợp nhất nhánh BƯỚC 340 `app/su-kien-ban-tin-340` (`31c6d1c`, đã chứa BƯỚC 338 `9aae373`); worktree ngoài repo `vibe_wt_341`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_341/`. **Không đổi điểm, `score_impact`, ngưỡng, trọng số, lệnh ảo, cột sổ; không chạm file luật nào.**
+Phiên con của leader. Nhánh `app/chu-khi-nguon-loi-341` từ `origin/main` `28bd0a4`, đã hợp nhất nhánh BƯỚC 340 `app/su-kien-ban-tin-340` (`456609d`, PR #383, đã chứa `origin/main` `ebc750a` tức BƯỚC 338; chồng lên khi #383 chưa vào `main`); worktree ngoài repo `vibe_wt_341`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_341/`. **Không đổi điểm, `score_impact`, ngưỡng, trọng số, lệnh ảo, cột sổ; không chạm file luật nào.**
 
 ### Người dùng chọn (22/12/2026) và tiền đề SAI của câu hỏi
 
@@ -31741,4 +31741,4 @@ Một phần nguồn hỏng mà đọc được 1–9 bài thì câu vẫn nói 
 
 ### Sổ tay, đánh số, cổng
 
-BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json` (ghi khi BƯỚC 340 đã vào `main`); máy xác nhận bằng `tools/buoc_cham_luat.py 341`. **Đánh số:** BƯỚC 341; **không mở ĐO**; **không mở lỗi mới** (cùng lớp lỗi 216; lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7254 → 7267 (+13). **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_341/nam_cong`; kết quả ở mô tả PR. **Chưa kiểm:** chưa mở app xem câu mới.
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json` ; máy xác nhận bằng `tools/buoc_cham_luat.py 341`. **Đánh số:** BƯỚC 341; **không mở ĐO**; **không mở lỗi mới** (cùng lớp lỗi 216; lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7254 → 7267 (+13). **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_341/nam_cong`; kết quả ở mô tả PR. **Chưa kiểm:** chưa mở app xem câu mới.
