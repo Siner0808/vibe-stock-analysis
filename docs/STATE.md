@@ -27821,7 +27821,7 @@ Lệnh: `./.venv/Scripts/python.exe -X utf8 tools/hieu_chuan_thi_truong_gia.py -
 - **Chưa chạy Tầng 2**: mọi con số trên là của Tầng 1 (lợi thế ở thành phần điểm); chưa biết agent thật truyền được lợi thế (Lát 4).
 - **Cùng 2.000 hoán vị mã ở mọi thị trường** (hạt mặc định thật): chưa đo xem tỷ lệ bắt giữa các thị trường có tương quan do nó (mục 16 điểm 7).
 - **MDE₈₀ phụ thuộc mô hình sinh** (mục 11 của đặc tả); đường probit khớp tốt ở 11 điểm nhưng ngoại suy ngoài [0,036 ; 0,147] chưa kiểm.
-- ``--kiem` so số nguyên, chuỗi, bool BẰNG và số thực trong dung sai 1e-6, không đòi trùng từng bit (`sum()` của Python 3.12+ cộng có bù còn 3.11 thì không, đặc tả mục 15 khoản 9). Lượt gốc và lượt `--kiem` đều chạy ở Python 3.13.14; chưa chạy `--kiem` trên 3.11.`
+- ``--kiem` so số nguyên, chuỗi, bool BẰNG và số thực trong dung sai 1e-6, không đòi trùng từng bit (`sum()` của Python 3.12+ cộng có bù còn 3.11 thì không, đặc tả mục 15 khoản 9). Lượt gốc và lượt `--kiem` đều chạy ở Python 3.13.14; chưa chạy `--kiem` trên 3.11.` ✅ *Trả lời ở BƯỚC 338 (22/12/2026): đã chạy `--kiem` trên 3.11, mã thoát 0.*
 - Chưa đọc CI; chưa merge (PR này KHÔNG tự merge).
 
 ### J. Sổ tay · năm cổng · số test
@@ -27914,7 +27914,7 @@ Lệnh: `./.venv/Scripts/python.exe -X utf8 tools/chay_vong_thi_truong_gia.py --
 
 - **Chưa có tỷ lệ nào** (Lát 5): bộ đề xuất có "tìm ra" ở ≥ 80% thị trường 2× hay không, xác nhận có chặn hai spec bị đọc quá cao ở mục B hay không, nâng cấp có ích ở C2: chưa ai đo.
 - **Chỉ Tầng 1.** Lợi thế nằm thẳng ở `volume_score`; chưa biết agent thật truyền được nó (Lát 4).
-- **Một thị trường mẫu, một dòng hạt thử (9001), chạy ở Python 3.13** (mục 17 khoản 10; chưa chạy ở 3.11).
+- **Một thị trường mẫu, một dòng hạt thử (9001), chạy ở Python 3.13** (mục 17 khoản 10; chưa chạy ở 3.11). ✅ *Trả lời ở BƯỚC 338 (22/12/2026): chạy ở 3.11 cho 43 dòng giống 3.13.14.*
 - **Cách đọc (a) của cửa sổ đề xuất là của leader, không phải của người dùng**; đổi sang (b) chưa thử (số phiên có nhãn 104 → 106).
 - Chưa đọc CI; chưa merge (PR này KHÔNG tự merge).
 
@@ -31555,3 +31555,70 @@ BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-n
 ### Đánh số, cổng
 
 **Đánh số:** BƯỚC 339; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **217**, ĐO kế **41** lúc viết; BƯỚC 338 chạy ở nhánh riêng). Mốc số test (cổng 5): 7129 → 7200 (+71). **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_339/nam_cong`; kết quả ở mô tả PR.
+
+## BƯỚC 338 — MÁY "BƯỚC CÓ CHẠM LUẬT KHÔNG" NHANH HƠN VÀ CA ĐỐI CHỨNG CỦA NÓ HẾT CHẬP CHỜN; HAI CA KHÁC HẾT PHỤ THUỘC THỨ CHẠY TRƯỚC (LỖI 217); KHÔNG ĐỔI MÃ CHẠY TRÊN APP HAY LƯỢT QUÉT (22/12/2026)
+
+**Mốc:** quy-trinh — tốc độ và độ tất định của dụng cụ và test; không mã mốc nào của `docs/LO-TRINH.md`
+
+Phiên con của leader; người dùng sau khi leader liệt kê việc còn mở: *"tiếp đi quota còn nhiều, làm hết đi"*. Nhánh `sua/cham-luat-nhanh-338` từ `origin/main` `cd23fb1`, đã hợp nhất `28bd0a4` (BƯỚC 337, 339); worktree ngoài repo `vibe_wt_338`; kịch bản đo và nhật ký ngoài repo (thư mục nháp của phiên). **Không chạm file luật; `tools/buoc_cham_luat.py` không sửa; không đổi điểm, ngưỡng hay sổ.**
+
+### Cái đã thấy, nguyên nhân đo được trước khi sửa
+
+1. `tools/so_tay.py ghi` (mục `khong_bat_buoc_vi`) mất hơn 5 phút: gác xét lại MỌI mục khai ô ấy và mỗi mục một lượt `git log -G` trên `docs/STATE.md`. Đo: 669,5 giây, trong đó 104 lượt `git log` = 630,7 giây.
+2. `tests/test_buoc_cham_luat.py::test_MOT_LUOT_LICH_SU_THAT_cung_dap_an_voi_tung_BUOC` đỏ một lượt rồi xanh: BƯỚC 9999 trả lời bằng CÂY LÀM VIỆC, hai đường đọc nó hai lần. Dựng lại: tạo một file không bị `.gitignore` che ngay sau lượt `ls-files --others` đầu → đỏ ở `9999` (file `*.txt` không làm đỏ, vì bị che).
+3. Cùng file test mất 208,6 giây (44 ca), một ca chiếm 84,2 giây; một số lệnh `-G` bị hỏi lặp, và mỗi ca trên repo tạm dựng lại repo bằng chừng mười tiến trình git.
+4. (Leader giao thêm) `tests/test_tang2_thi_truong_gia.py::test_moi_truong_cham_tat_engine_hau_nghiem_va_tra_lai_ca_hai` đỏ trong một lượt `-n auto`: nó đòi `_ANALYZE_CACHE` chỉ còn mục nó cấy. Cặp dựng lại được: `tests/test_noi_truot_gia.py::test_run_session_KHONG_duoc_nhan_he_so_gia_vao_KHOI_LUONG` chạy trước (để lại mục FPT).
+5. (Leader giao ở lượt hai) `tests/test_so_bai_hoc.py::test_DUONG_THAT_…` đỏ vì vòng tròn nhập `hau_kiem_loi`: xem lỗi 217.
+
+### Cách sửa
+
+- `tools/so_tay.py`: `_may_git_mot_luot` gọi `file_cua_cac_buoc` (BƯỚC 312) một lượt cho mọi BƯỚC khai ô ấy. Đường mặc định này trước đó KHÔNG có ca nào (mọi ca đều tiêm `cham_luat`); thêm 6 ca đi qua git tạm, trong đó một ca đếm đúng một lượt `git log`.
+- `tests/test_buoc_cham_luat.py`: ca đối chứng trên lịch sử thật đọc MỘT ảnh chụp git (cùng repo, cùng tham số thì cùng đầu ra). Bỏ đi: cây làm việc hoặc ref đổi giữa hai lượt đọc. Vẫn kiểm: hai đường mã cho cùng đáp án (cấy chỗ lệch vào đường một lượt thì đỏ). Năm lượt `-G` chạy cùng lúc; ca BƯỚC 163 dùng chung ảnh chụp; hai repo mẫu dựng một lần rồi chép. Không bỏ BƯỚC nào, không ghim mã băm; 44 → 49 ca.
+- `tests/test_tang2_thi_truong_gia.py`: sau khi ra khỏi `moi_truong_cham`, cache phải BẰNG ảnh chụp lúc vào (kể cả khi nổ), có thêm một mục TRONG khối; docstring ghi cặp đã làm nó đỏ.
+- `tests/conftest.py::pytest_runtest_setup` gọi `dua_goc_len_truoc_tools()` trước mỗi test (lỗi 217).
+
+### Số đo (`pytest tests/test_buoc_cham_luat.py -q -p no:cacheprovider` và `so_tay.py ghi` qua một kịch bản khôi phục sổ sau khi đo)
+
+Trước = `cd23fb1`, sau = nhánh này. **Kho git CHƯA đóng gói** (9.582 object rời), máy đang chạy việc của phiên khác:
+
+| đo | tải lúc đo | trước | sau |
+|---|---|---|---|
+| file test, cặp liền nhau | CPU 49–87% lúc bắt đầu | 152,8 · 148,0 giây | 78,7 · 78,3 giây |
+| file test, lượt lẻ (không ghép cặp) | 37–100% | 208,6 · 199,3 giây | 67,7 · 52,4 · 214,7 · **541,1** giây |
+| `ghi` | tính toán 6 tiến trình của leader + một bộ test | 669,5 giây | 23,3 giây |
+| `ghi` | cổng của BƯỚC 337 đang chạy | 1469,3 giây | 77,3 giây |
+
+**Kho git ĐÃ đóng gói** (leader làm sau các phép đo trên, xem dưới), không cổng nào khác chạy, CPU 12–43% lúc bắt đầu:
+
+| đo | trước | sau |
+|---|---|---|
+| file test | 58,9 giây | 36,4 · 35,8 giây |
+| `ghi` | 130,5 giây | 12,8 giây |
+
+Số lượt `git log` trong một lần `ghi`: **104 → 1** (không phụ thuộc tải). Phần còn lại của `ghi` chủ yếu là `rev-parse`, `rev-list`, `diff` theo từng BƯỚC — cố ý không gộp, vì đổi lệnh cho ra danh sách file.
+
+### Cùng đáp án
+
+Trên cây đã hợp nhất, mọi BƯỚC 164..339 có tiêu đề hoặc có mục sổ (172 BƯỚC; 105 mục khai ô ấy): đường cũ (`file_cua_buoc` từng BƯỚC) và đường mới cho danh sách file và nguồn **giống hệt**; một sổ giả khai "không bắt buộc" cho MỌI BƯỚC bị từ chối đúng như nhau ở hai đường (59 lỗi), sổ thật không lỗi ở cả hai.
+
+### Đột biến
+
+`so_tay` 5/5 đỏ; `moi_truong_cham` 4/4; `buoc_cham_luat` 3/3; ảnh chụp 4 phát — phát "khoá ảnh chụp chỉ theo lệnh con" SỐNG ở lượt đầu, thêm `test_CHUP_chi_dung_lai_cau_hoi_GIONG_HET` rồi đỏ; hook `sys.path` 3/3 (đỏ trước khi sửa).
+
+### Python 3.11 — trả lời hai dòng "chưa chạy ở 3.11" của BƯỚC 289 và 290
+
+Leader đo 22/12/2026, phiên này đọc lại nhật ký (`../vibe_logs_leader/py311/`): `numpy` 2.2.6, `pandas` 2.3.3 (`pip_freeze.txt`); Python 3.11.15 theo leader (số hiệu trình thông dịch không nằm trong nhật ký). `tools/chay_vong_thi_truong_gia.py --luong 9001 --chi-so 1 --muc 2`: 43 dòng ở 3.11 (`vong_311.txt`) giống hệt 43 dòng ở 3.13.14 (`vong_313.txt`). `tools/hieu_chuan_thi_truong_gia.py --kiem --tien-trinh 6` (`kiem_311.txt`): *"OK — chạy lại cho đúng bảng đã ghi (3895.7 s, 6 tiến trình)"*, mã thoát 0. Môi trường 3.11 đã xoá. Dòng cùng lệnh 43 dòng ở BƯỚC 293 được cùng lượt này trả lời; dòng của BƯỚC 292 (P1/P2 trên thị trường đầy đủ) thì KHÔNG.
+
+### Kho git được đóng gói (leader, sau các phép đo chưa đóng gói)
+
+Theo leader: một `.git/objects/maintenance.lock` rỗng từ 19/08/2026 đã chặn việc tự bảo trì của git; object rời 9.582 (542 MiB) → 0, pack 28,97 MiB, 10.336 object trước và sau, `fsck` 0; một lượt `git log -G` trên `docs/STATE.md` từ khoảng 9 giây xuống 2,5 giây (lượt lẻ, tải không ghép). Phiên này đọc `git count-objects -v`: `in-pack: 10336`, `size-pack: 29669` KiB.
+
+### Còn lại (CHƯA giải)
+
+1. **File test vẫn có thể vượt trần 300 giây của cổng 4:** lượt 541,1 giây ở trên (hai bộ cổng khác và một phép tính cùng chạy, kho chưa đóng gói) KHÔNG được giải; không có số "trước" ghép với điều kiện ấy. Đóng gói kho làm nó rẻ hơn nhiều, nhưng chưa đo lại dưới tải nặng.
+2. Phép tìm một BƯỚC vẫn đọc cả lịch sử từ neo, dài thêm theo mỗi BƯỚC. Lệnh `tools/buoc_cham_luat.py <n>` còn hỏi `-G` hai lần cho một BƯỚC (ngoài phạm vi).
+3. Lỗi 217 còn hở một chỗ: test tự chèn `tools/` rồi nhập tên cặp trong CÙNG thân nó.
+
+### Đánh số, sổ tay, cổng
+
+**Đánh số:** BƯỚC 338; **không mở ĐO**; **mở lỗi 217**; lỗi kế **218**, ĐO kế **41**. Mốc số test (cổng 5): 7200 → 7213 (+13). Sổ tay: BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi`, máy xác nhận bằng `tools/buoc_cham_luat.py 338`. **Năm cổng:** chạy một lần trên cây đã hợp nhất bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_338/nam_cong`; kết quả ở mô tả PR.

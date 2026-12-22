@@ -82,6 +82,16 @@ def pytest_collectstart(collector):
     dua_goc_len_truoc_tools()
 
 
+def pytest_runtest_setup(item):
+    """Trước MỖI test cũng vậy — BƯỚC 338, cùng lớp lỗi ở LÚC CHẠY.
+
+    Hook thu thập chỉ che lượt nhập file test. Một test `sys.path.insert(0, …/tools)` TRONG THÂN
+    nó (hoặc nhập một module `tools/` tự chèn) để lại thứ tự ấy cho mọi test sau trong cùng tiến
+    trình; test nào nhập `sheets_store` lần đầu sau đó thì nổ. Một test cần `tools/` đứng trước vẫn
+    tự đặt trong thân mình như cũ."""
+    dua_goc_len_truoc_tools()
+
+
 # nodeid -> thông điệp của lần gọi `get_vni_df` THẬT đầu tiên trong test ấy.
 _VI_PHAM_VNINDEX: dict[str, str] = {}
 

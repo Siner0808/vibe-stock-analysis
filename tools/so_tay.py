@@ -625,8 +625,8 @@ def _ghi_khong_bat_buoc(muc: dict, so: Path, ngay: str | None, cham_luat) -> dic
             "khong_bat_buoc_vi": muc["khong_bat_buoc_vi"]}
     # Mang theo ca cac o thua cua `muc` (vd. `cau_hoi`) de may bat duoc noi nuoc doi.
     khac = {k: v for k, v in muc.items() if k != "buoc"}
-    loi = loi_o_khong_bat_buoc({**d["soat"], buoc: {**khac, **dong}}, moc,
-                               cham_luat or _file_cua_buoc_that)
+    soat_moi = {**d["soat"], buoc: {**khac, **dong}}
+    loi = loi_o_khong_bat_buoc(soat_moi, moc, cham_luat or _may_git_mot_luot(soat_moi, moc))
     if loi:
         raise TuChoi("; ".join(loi))
     d["soat"][buoc] = dong
@@ -634,10 +634,21 @@ def _ghi_khong_bat_buoc(muc: dict, so: Path, ngay: str | None, cham_luat) -> dic
     return dong
 
 
-def _file_cua_buoc_that(n: int) -> list[str]:
-    from buoc_cham_luat import NEO_LICH_SU, file_cua_buoc
+def _may_git_mot_luot(soat: dict, moc: int):
+    """`file_cua(n)` cho `loi_o_khong_bat_buoc`, đọc lịch sử git MỘT lượt cho mọi BƯỚC khai ô ấy.
 
-    return file_cua_buoc(GOC, n, neo=NEO_LICH_SU)[0]
+    BƯỚC 338: gác xét lại MỌI mục `khong_bat_buoc_vi` mỗi lần ghi, và bản trước gọi `file_cua_buoc`
+    từng BƯỚC, tức một lượt `git log -G` trên `docs/STATE.md` cho mỗi mục (đo 22/12/2026, máy đang
+    tải: 104 lượt cho 103 mục cũ và mục đang ghi, 630,7 trong 669,5 giây). `file_cua_cac_buoc` (BƯỚC 312) trả cùng đáp án bằng một
+    lượt; gác của sổ (`tests/test_soat_notebooklm.py`) đã đi đường đó.
+    """
+    from buoc_cham_luat import NEO_LICH_SU, file_cua_cac_buoc
+
+    ds = sorted({n for ten, d in soat.items()
+                 if isinstance(d, dict) and "khong_bat_buoc_vi" in d
+                 and (n := so_buoc(ten)) is not None and n >= moc})
+    kq = file_cua_cac_buoc(GOC, ds, neo=NEO_LICH_SU)
+    return lambda n: kq[n][0]
 
 
 def ghi(muc: dict, so: Path = SO, ngay: str | None = None, cham_luat=None, git=None) -> dict:
