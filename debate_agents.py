@@ -6,7 +6,17 @@ Các Agent đối lập nhau để thách thức phân tích, trước khi đưa
 kết luận cuối qua Moderator. Phương pháp Adversarial Collaboration.
 ──────────────────────────────────────────────────────────────────────
 """
+import math
 from dataclasses import dataclass
+from numbers import Real
+
+#: Chữ in thay cho một con số không có (BƯỚC 334). Không bao giờ in số mặc định vào câu người đọc.
+CHUA_CO = "chưa có số liệu"
+
+
+def _co_so(x) -> bool:
+    """Có phải một con số THẬT để in: không None, không chữ, không bool, không NaN, không vô cực."""
+    return isinstance(x, Real) and not isinstance(x, bool) and math.isfinite(x)
 
 
 @dataclass
@@ -38,39 +48,51 @@ class BullAdvocateAgent:
     NAME = "🐂 Bull Advocate Agent"
     STANCE = "BULL"
 
-    def argue(self, analyses: dict, round_num: int, bear_prev: list[DebateArgument]) -> DebateArgument:
+    def _ly_do_vong_1(self, analyses: dict) -> tuple[list[str], float]:
+        """Lý do MUA của vòng 1 và tổng điểm của chúng. Vòng 3 đếm lại đúng danh sách này."""
         trend    = analyses.get("trend", {})
         momentum = analyses.get("momentum", {})
         volume   = analyses.get("volume", {})
         sr       = analyses.get("support_resistance", {})
-        risk     = analyses.get("risk", {})
         news     = analyses.get("news", {})
+
+        arguments = []
+        impact = 0.0
+
+        t = trend.get("trend", "SIDEWAYS")
+        if "UPTREND" in t:
+            arguments.append(f"📈 Xu hướng giá đang ở pha {t} — cấu trúc thị trường hỗ trợ người mua.")
+            impact += 2.0
+        ma_sig = momentum.get("momentum_signal", "")
+        if "BUY" in ma_sig:
+            arguments.append(f"⚡ Tổng hợp chỉ báo động lượng cho tín hiệu MUA ({ma_sig}).")
+            impact += 1.5
+        vol_sig = volume.get("volume_signal", "")
+        if "CONFIRM" in vol_sig or "STRONG" in vol_sig:
+            # Vòng 2 của Bear dò chữ "dòng tiền"/"volume"/"mua"/"hỗ trợ" trong câu này: đổi chữ phải giữ nguyên kết quả dò.
+            arguments.append(f"📊 Tín hiệu khối lượng ({vol_sig}): khối lượng đang tăng. "
+                             "Riêng khối lượng chưa cho biết dòng tiền nghiêng về hướng nào.")
+            impact += 1.0
+        pos = sr.get("position", "")
+        if "HỖ TRỢ" in pos or "Cơ hội" in pos:
+            arguments.append(f"📍 Giá đang ở gần vùng hỗ trợ kỹ thuật quan trọng — rủi ro downside được giới hạn.")
+            impact += 1.0
+        news_sent = news.get("overall_sentiment", "")
+        if "POSITIVE" in news_sent:
+            arguments.append(f"📰 Dòng tin tức đang tích cực ({news_sent}) — macro & ngành hỗ trợ tâm lý mua.")
+            impact += 0.5
+        return arguments, impact
+
+    def argue(self, analyses: dict, round_num: int, bear_prev: list[DebateArgument]) -> DebateArgument:
+        trend    = analyses.get("trend", {})
+        risk     = analyses.get("risk", {})
 
         arguments = []
         impact = 0.0
 
         if round_num == 1:
             # Phiên 1: Trình bày lập luận TĂNG mạnh nhất
-            t = trend.get("trend", "SIDEWAYS")
-            if "UPTREND" in t:
-                arguments.append(f"📈 Xu hướng giá đang ở pha {t} — cấu trúc thị trường hỗ trợ người mua.")
-                impact += 2.0
-            ma_sig = momentum.get("momentum_signal", "")
-            if "BUY" in ma_sig:
-                arguments.append(f"⚡ Tất cả chỉ báo động lượng ({ma_sig}) đồng thuận tín hiệu MUA.")
-                impact += 1.5
-            vol_sig = volume.get("volume_signal", "")
-            if "CONFIRM" in vol_sig or "STRONG" in vol_sig:
-                arguments.append(f"📊 Khối lượng giao dịch xác nhận xu hướng tăng ({vol_sig}) — dòng tiền đang vào cổ phiếu.")
-                impact += 1.0
-            pos = sr.get("position", "")
-            if "HỖ TRỢ" in pos or "Cơ hội" in pos:
-                arguments.append(f"📍 Giá đang ở gần vùng hỗ trợ kỹ thuật quan trọng — rủi ro downside được giới hạn.")
-                impact += 1.0
-            news_sent = news.get("overall_sentiment", "")
-            if "POSITIVE" in news_sent:
-                arguments.append(f"📰 Dòng tin tức đang tích cực ({news_sent}) — macro & ngành hỗ trợ tâm lý mua.")
-                impact += 0.5
+            arguments, impact = self._ly_do_vong_1(analyses)
             if not arguments:
                 arguments.append("📊 Dữ liệu kỹ thuật tổng thể chưa đủ mạnh để xác nhận xu hướng rõ ràng — chờ tín hiệu.")
                 impact += 0.0
@@ -97,11 +119,16 @@ class BullAdvocateAgent:
                     )
                     impact += 1.5
             if "giảm" in bear_stmts.lower() or "downtrend" in bear_stmts.lower():
-                sharpe = (risk.get("metrics", {}) or {}).get("sharpe_ratio") or 0.0
-                arguments.append(
-                    f"🔄 Phản bác Bear về xu hướng: Sharpe Ratio = {sharpe:.2f}. "
-                    f"Dù ngắn hạn có biến động, lịch sử dài hạn cho thấy hiệu suất sinh lời ổn định."
-                )
+                sharpe = (risk.get("metrics", {}) or {}).get("sharpe_ratio")
+                if not _co_so(sharpe):
+                    cau = "Chưa có số liệu Sharpe Ratio nên không nói được gì về hiệu suất trong quá khứ."
+                elif round(sharpe, 2) > 0:     # rẽ theo đúng con số được in ra
+                    cau = (f"Sharpe Ratio = {sharpe:.2f}. Dù ngắn hạn có biến động, lịch sử dài hạn "
+                           "cho thấy hiệu suất sinh lời dương so với lãi suất phi rủi ro.")
+                else:
+                    cau = (f"Sharpe Ratio = {sharpe:.2f}: lịch sử KHÔNG ủng hộ phe mua; "
+                           "phe mua chỉ còn dựa vào khả năng hồi phục.")
+                arguments.append(f"🔄 Phản bác Bear về xu hướng: {cau}")
                 impact += 1.0
             arguments.append(
                 "💡 Cơ hội: Những phiên điều chỉnh là thời điểm tích lũy tốt cho nhà đầu tư dài hạn. "
@@ -111,13 +138,26 @@ class BullAdvocateAgent:
 
         elif round_num == 3:
             # Phiên 3: Kết luận Bull
-            t = trend.get("trend", "")
-            strength = trend.get("trend_strength", "")
-            arguments.append(
-                f"🏁 Kết luận BULL: Với xu hướng {t} (sức mạnh: {strength}) và xác nhận từ "
-                f"nhiều chỉ báo kỹ thuật, lập trường MUA là hợp lý. "
-                f"Nhà đầu tư nên áp dụng chiến lược mua từng phần (scale-in) và quản lý vốn chặt chẽ."
-            )
+            t = trend.get("trend") or CHUA_CO
+            strength = trend.get("trend_strength") or CHUA_CO
+            so_ly_do = len(self._ly_do_vong_1(analyses)[0])
+            if so_ly_do == 0:
+                arguments.append(
+                    "🏁 Kết luận BULL: Phe mua không có chỉ báo nào xác nhận; "
+                    "lập trường mua lúc này chỉ là đặt cược vào đảo chiều."
+                )
+            else:
+                if "DOWN" in t:
+                    nhan_dinh = "Mua lúc này là mua ngược xu hướng."
+                elif so_ly_do >= 2:
+                    nhan_dinh = "Phe mua giữ lập trường MUA."
+                else:
+                    nhan_dinh = "Cơ sở còn mỏng."
+                arguments.append(
+                    f"🏁 Kết luận BULL: Phe mua nêu được {so_ly_do} lý do ở vòng 1; "
+                    f"xu hướng hiện tại {t} (sức mạnh: {strength}). {nhan_dinh} "
+                    "Nếu mua, chỉ mua từng phần (scale-in) và quản lý vốn chặt chẽ."
+                )
             impact += 1.0
 
         return DebateArgument(
@@ -135,48 +175,61 @@ class BearAdvocateAgent:
     NAME = "🐻 Bear Advocate Agent"
     STANCE = "BEAR"
 
-    def argue(self, analyses: dict, round_num: int, bull_prev: list[DebateArgument]) -> DebateArgument:
+    def _ly_do_vong_1(self, analyses: dict) -> tuple[list[str], float]:
+        """Lý do bất lợi của vòng 1 và tổng điểm của chúng (chưa kể câu dự phòng). Vòng 3 đếm lại danh sách này."""
         trend    = analyses.get("trend", {})
-        momentum = analyses.get("momentum", {})
         volume   = analyses.get("volume", {})
-        sr       = analyses.get("support_resistance", {})
         risk     = analyses.get("risk", {})
         news     = analyses.get("news", {})
 
         arguments = []
         impact = 0.0
 
+        t = trend.get("trend", "SIDEWAYS")
+        if "DOWN" in t:
+            arguments.append(f"📉 Xu hướng giá đang ở pha {t} — cấu trúc thị trường bất lợi cho người mua.")
+            impact -= 2.0
+        elif "SIDEWAYS" in t:
+            arguments.append("📉 Thị trường đang sideway — không có lý do rõ ràng để mua vào, tiền sẽ bị giam lạnh.")
+            impact -= 0.5
+
+        vol_ratio = (volume.get("stats", {}) or {}).get("vol_ratio_vs_ma20") or 1.0
+        if vol_ratio < 0.7:
+            arguments.append(
+                f"📊 Khối lượng sụt giảm (chỉ {vol_ratio:.1f}x trung bình) — thiếu sự xác nhận từ dòng tiền. "
+                f"Mọi đợt tăng giá thiếu khối lượng đều là 'bẫy tăng' (bull trap)."
+            )
+            impact -= 1.5
+
+        risk_score = risk.get("risk_score") or 50
+        max_dd = (risk.get("metrics", {}) or {}).get("max_drawdown")
+        if risk_score > 60:
+            sut_giam = (f"Max Drawdown lịch sử = -{max_dd:.1f}%" if _co_so(max_dd)
+                        else f"Max Drawdown lịch sử: {CHUA_CO}")
+            arguments.append(f"🔴 Điểm rủi ro = {risk_score}/100. {sut_giam}. Rủi ro quá cao so với cơ hội.")
+            impact -= 1.5
+
+        news_sent = news.get("overall_sentiment", "")
+        if "NEGATIVE" in news_sent:
+            arguments.append(f"📰 Tin tức tiêu cực ({news_sent}) — môi trường macro bất lợi, áp lực bán từ bên ngoài.")
+            impact -= 1.0
+        return arguments, impact
+
+    def argue(self, analyses: dict, round_num: int, bull_prev: list[DebateArgument]) -> DebateArgument:
+        momentum = analyses.get("momentum", {})
+        sr       = analyses.get("support_resistance", {})
+        risk     = analyses.get("risk", {})
+
+        arguments = []
+        impact = 0.0
+
         if round_num == 1:
             # Phiên 1: Trình bày lập luận GIẢM mạnh nhất
-            t = trend.get("trend", "SIDEWAYS")
-            if "DOWN" in t:
-                arguments.append(f"📉 Xu hướng giá đang ở pha {t} — cấu trúc thị trường bất lợi cho người mua.")
-                impact -= 2.0
-            elif "SIDEWAYS" in t:
-                arguments.append("📉 Thị trường đang sideway — không có lý do rõ ràng để mua vào, tiền sẽ bị giam lạnh.")
-                impact -= 0.5
-
-            vol_ratio = (volume.get("stats", {}) or {}).get("vol_ratio_vs_ma20") or 1.0
-            if vol_ratio < 0.7:
-                arguments.append(
-                    f"📊 Khối lượng sụt giảm (chỉ {vol_ratio:.1f}x trung bình) — thiếu sự xác nhận từ dòng tiền. "
-                    f"Mọi đợt tăng giá thiếu khối lượng đều là 'bẫy tăng' (bull trap)."
-                )
-                impact -= 1.5
-
-            risk_score = risk.get("risk_score") or 50
-            max_dd = (risk.get("metrics", {}) or {}).get("max_drawdown") or 0.0
-            if risk_score > 60:
-                arguments.append(f"🔴 Điểm rủi ro = {risk_score}/100. Max Drawdown lịch sử = -{max_dd:.1f}%. Rủi ro quá cao so với cơ hội.")
-                impact -= 1.5
-
-            news_sent = news.get("overall_sentiment", "")
-            if "NEGATIVE" in news_sent:
-                arguments.append(f"📰 Tin tức tiêu cực ({news_sent}) — môi trường macro bất lợi, áp lực bán từ bên ngoài.")
-                impact -= 1.0
-
+            arguments, impact = self._ly_do_vong_1(analyses)
             if not arguments:
-                arguments.append("⚠️ Thị trường đang ở trạng thái không rõ ràng — tốt nhất là đứng ngoài quan sát thay vì mạo hiểm.")
+                # Vòng 2 của Bull dò chữ "rủi ro"/"risk"/"giảm"/"downtrend" trong câu này: không được chứa chữ nào.
+                arguments.append("⚠️ Phe bán không tìm thấy điểm bất lợi cụ thể nào ở vòng này; "
+                                 "đứng ngoài quan sát chỉ là lựa chọn thận trọng chung, không phải kết luận từ số liệu.")
                 impact -= 0.2
 
         elif round_num == 2:
@@ -189,11 +242,13 @@ class BearAdvocateAgent:
                 )
                 impact -= 1.0
             if "hỗ trợ" in bull_stmts.lower() or "mua" in bull_stmts.lower():
-                levels = sr.get("levels", {})
-                s1 = levels.get("support_1", 0)
+                s1 = (sr.get("levels") or {}).get("support_1")
+                # Không ghi đơn vị: `levels` giữ giá THÔ của bảng (nghìn đồng hoặc đồng tuỳ nguồn).
+                muc = (f"Mức hỗ trợ S1 = {s1:,.2f} có thể bị phá vỡ nếu áp lực bán gia tăng." if _co_so(s1)
+                       else f"{CHUA_CO} mức S1.")
                 arguments.append(
-                    f"🔄 Phản bác Bull về vùng hỗ trợ: Mức S1 = {s1:,.2f} VNĐ có thể bị phá vỡ "
-                    f"nếu áp lực bán gia tăng. Hỗ trợ kỹ thuật không phải bức tường bất khả xâm phạm."
+                    f"🔄 Phản bác Bull về vùng hỗ trợ: {muc} "
+                    "Hỗ trợ kỹ thuật không phải bức tường bất khả xâm phạm."
                 )
                 impact -= 1.0
             rsi = momentum.get("indicators_summary", {}).get("RSI")
@@ -205,12 +260,21 @@ class BearAdvocateAgent:
 
         elif round_num == 3:
             # Phiên 3: Kết luận Bear
-            vol = (risk.get("metrics", {}) or {}).get("volatility_annual") or 0.0
-            arguments.append(
-                f"🏁 Kết luận BEAR: Với biến động hàng năm {vol:.1f}% và nhiều yếu tố rủi ro chưa được giải quyết, "
-                f"chiến lược thận trọng (chờ đợi / giảm tỷ trọng) là tối ưu hơn là mua mới. "
-                f"Kiên nhẫn là lợi thế cạnh tranh của nhà đầu tư cá nhân."
-            )
+            vol = (risk.get("metrics", {}) or {}).get("volatility_annual")
+            bien_dong = (f"Biến động hàng năm {vol:.1f}%" if _co_so(vol)
+                         else f"Biến động hàng năm: {CHUA_CO}")
+            so_ly_do = len(self._ly_do_vong_1(analyses)[0])
+            if so_ly_do:
+                arguments.append(
+                    f"🏁 Kết luận BEAR: {bien_dong}; phe bán nêu được {so_ly_do} lý do ở vòng 1. "
+                    "Chiến lược thận trọng (chờ đợi / giảm tỷ trọng) là tối ưu hơn là mua mới. "
+                    "Kiên nhẫn là lợi thế cạnh tranh của nhà đầu tư cá nhân."
+                )
+            else:
+                arguments.append(
+                    f"🏁 Kết luận BEAR: {bien_dong}; phe bán không nêu được lý do cụ thể nào ở vòng 1. "
+                    "Chờ đợi lúc này chỉ là thận trọng chung, không phải kết luận từ số liệu."
+                )
             impact -= 0.8
 
         return DebateArgument(
@@ -268,12 +332,19 @@ class DevilsAdvocateAgent:
             impact -= 0.5
 
         # Thách thức về black swan
-        vol = risk.get("metrics", {}).get("volatility_annual", 30)
-        max_dd = risk.get("metrics", {}).get("max_drawdown", 15)
-        challenges.append(
-            f"❓ Black Swan Risk: Biến động {vol:.1f}%/năm và MaxDD -{max_dd:.1f}% cho thấy tài sản này "
-            "có thể giảm mạnh bất ngờ. Mô hình kỹ thuật thường thất bại trước các sự kiện đuôi (tail events)."
-        )
+        metrics = risk.get("metrics", {}) or {}
+        vol = metrics.get("volatility_annual")
+        max_dd = metrics.get("max_drawdown")
+        duoi = "Mô hình kỹ thuật thường thất bại trước các sự kiện đuôi (tail events)."
+        if _co_so(vol) and _co_so(max_dd):
+            challenges.append(
+                f"❓ Black Swan Risk: Biến động {vol:.1f}%/năm và MaxDD -{max_dd:.1f}% cho thấy tài sản này "
+                f"có thể giảm mạnh bất ngờ. {duoi}"
+            )
+        else:
+            bien_dong = f"{vol:.1f}%/năm" if _co_so(vol) else CHUA_CO
+            sut_giam = f"-{max_dd:.1f}%" if _co_so(max_dd) else CHUA_CO
+            challenges.append(f"❓ Black Swan Risk: Biến động {bien_dong}; MaxDD {sut_giam}. {duoi}")
         impact -= 0.2
 
         # Câu hỏi về timing
