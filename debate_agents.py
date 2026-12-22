@@ -19,6 +19,18 @@ def _co_so(x) -> bool:
     return isinstance(x, Real) and not isinstance(x, bool) and math.isfinite(x)
 
 
+def suc_manh_de_in(trend: dict) -> str:
+    """Nhãn sức mạnh xu hướng để IN: chỉ khi có ADX (BƯỚC 334, 337).
+
+    Không có ADX thì "YẾU" chỉ là giá trị khởi tạo của `TrendAnalysisAgent` (nó thử `if adx:`), không phải số đo.
+    MỘT định nghĩa cho cả kết luận phe mua và dòng "Xu hướng" của `master_agent` (dòng ấy vào sổ quyết định).
+    """
+    adx = (trend.get("details") or {}).get("adx")
+    if _co_so(adx) and adx:
+        return trend.get("trend_strength") or CHUA_CO
+    return CHUA_CO
+
+
 @dataclass
 class DebateArgument:
     agent_name: str
@@ -139,9 +151,7 @@ class BullAdvocateAgent:
         elif round_num == 3:
             # Phiên 3: Kết luận Bull
             t = trend.get("trend") or CHUA_CO
-            # Không có ADX thì "YẾU" chỉ là giá trị khởi tạo của `TrendAnalysisAgent` (nó thử `if adx:`), không phải số đo.
-            adx = (trend.get("details") or {}).get("adx")
-            strength = (trend.get("trend_strength") or CHUA_CO) if _co_so(adx) and adx else CHUA_CO
+            strength = suc_manh_de_in(trend)
             so_ly_do = len(self._ly_do_vong_1(analyses)[0])
             if so_ly_do == 0:
                 arguments.append(
@@ -199,7 +209,7 @@ class BearAdvocateAgent:
         if vol_ratio < 0.7:
             arguments.append(
                 f"📊 Khối lượng sụt giảm (chỉ {vol_ratio:.1f}x trung bình) — thiếu sự xác nhận từ dòng tiền. "
-                f"Mọi đợt tăng giá thiếu khối lượng đều là 'bẫy tăng' (bull trap)."
+                f"Tăng giá lúc khối lượng thấp thì thiếu xác nhận."
             )
             impact -= 1.5
 
@@ -239,15 +249,20 @@ class BearAdvocateAgent:
             bull_stmts = " ".join([a.statement for a in bull_prev])
             if "dòng tiền" in bull_stmts.lower() or "volume" in bull_stmts.lower():
                 arguments.append(
-                    "🔄 Phản bác Bull về dòng tiền: Dòng tiền vào có thể là tạm thời do các quỹ đang rebalance. "
-                    "Cần xem xét tính bền vững của dòng tiền, không chỉ điểm dữ liệu ngắn hạn."
+                    "🔄 Phản bác Bull về khối lượng: Khối lượng tăng có thể đến từ lực mua lẫn lực bán, nên riêng nó "
+                    "chưa phải lý do để mua. Cần xem các phiên sau trước khi dựa vào nó."
                 )
                 impact -= 1.0
             if "hỗ trợ" in bull_stmts.lower() or "mua" in bull_stmts.lower():
-                s1 = (sr.get("levels") or {}).get("support_1")
-                # Không ghi đơn vị: `levels` giữ giá THÔ của bảng (nghìn đồng hoặc đồng tuỳ nguồn).
-                muc = (f"Mức hỗ trợ S1 = {s1:,.2f} có thể bị phá vỡ nếu áp lực bán gia tăng." if _co_so(s1)
-                       else f"{CHUA_CO} mức S1.")
+                muc_gia = sr.get("levels") or {}
+                s1 = muc_gia.get("support_1")
+                # `levels` giữ giá THÔ của bảng; `price_multiplier` của nó đổi ra VNĐ. Vắng hệ số thì không ghi đơn vị.
+                he_so = muc_gia.get("price_multiplier")
+                if _co_so(s1):
+                    so = f"{s1 * he_so:,.0f} VNĐ" if _co_so(he_so) else f"{s1:,.2f}"
+                    muc = f"Mức hỗ trợ S1 = {so} có thể bị phá vỡ nếu áp lực bán gia tăng."
+                else:
+                    muc = f"{CHUA_CO} mức S1."
                 arguments.append(
                     f"🔄 Phản bác Bull về vùng hỗ trợ: {muc} "
                     "Hỗ trợ kỹ thuật không phải bức tường bất khả xâm phạm."
@@ -444,7 +459,7 @@ class DebateModerator:
         if sharpe > 1:   key_opportunities.append(f"Sharpe Ratio tốt: {sharpe:.2f} — hiệu quả sinh lời lịch sử")
         if rsi < 40:     key_opportunities.append(f"RSI quá bán: {rsi:.1f} — vùng tích lũy hấp dẫn")
         t = trend.get("trend", "")
-        if "UPTREND" in t: key_opportunities.append(f"Xu hướng {t} được xác nhận bởi nhiều chỉ báo")
+        if "UPTREND" in t: key_opportunities.append(f"Xu hướng giá đang ở pha {t}")
         key_opportunities.append("Chiến lược mua từng phần (DCA) giảm thiểu rủi ro timing")
         key_opportunities.append("Stop-loss kỷ luật bảo vệ vốn, giữ tỷ lệ Risk:Reward tích cực")
 

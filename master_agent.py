@@ -1,6 +1,6 @@
-from data_collectors import MarketDataPacket
+from data_collectors import NHAN_TIN_TUC, NHAN_TRADINGVIEW, MarketDataPacket, da_hoi_nguon
 from news_sentiment_agent import NewsSentimentAgent
-from debate_agents import DebateModerator, SafetyHarnessGuardrails
+from debate_agents import DebateModerator, SafetyHarnessGuardrails, suc_manh_de_in
 from fundamental_agent import FundamentalAgent
 from analysis_agents import (
     TrendAnalysisAgent, MomentumAgent,
@@ -264,13 +264,18 @@ class MasterConsensusAgent:
 
         # ── Luận điểm tổng hợp ────────────────────────────────────────
         key_reasons = [
-            f"📈 Xu hướng: {trend_res['trend']} (Sức mạnh: {trend_res['trend_strength']})",
+            f"📈 Xu hướng: {trend_res['trend']} (Sức mạnh: {suc_manh_de_in(trend_res)})",
             f"⚡ Động lượng: {momentum_res['momentum_signal']}",
             f"📊 Khối lượng: {volume_res['volume_signal']}",
             f"📍 Vùng giá: {sr_res['position']}",
             f"🛡️ Mức rủi ro: {risk_res['risk_level']}",
-            f"📡 TradingView MCP: {tv_rec} (Osc: {packet.tv_oscillators} | MA: {packet.tv_moving_averages})",
-            f"📰 Tin tức: {news_res.get('overall_sentiment','N/A')} ({news_res.get('total_articles',0)} bài)",
+            # Đường quét/backtest không hỏi hai nguồn này: "NEUTRAL" và "0 bài" ở đó là mặc định, không phải số đọc được.
+            (f"📡 TradingView MCP: {tv_rec} (Osc: {packet.tv_oscillators} | MA: {packet.tv_moving_averages})"
+             if da_hoi_nguon(packet, NHAN_TRADINGVIEW)
+             else "📡 TradingView MCP: lượt quét không hỏi TradingView"),
+            (f"📰 Tin tức: {news_res.get('overall_sentiment','N/A')} ({news_res.get('total_articles',0)} bài)"
+             if packet.news_packet or da_hoi_nguon(packet, NHAN_TIN_TUC)
+             else "📰 Tin tức: lượt quét không thu tin"),
             (f"📑 Cơ bản ({fund_res.get('nhom') or '?'}, BCTC "
              f"{fund_res.get('nam')}): {fund_res['xep_hang']} "
              f"{fund_res['diem']:.0f}/100 · ảnh hưởng điểm "
