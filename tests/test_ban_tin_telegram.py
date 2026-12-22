@@ -432,6 +432,31 @@ def _co_tuc(ma, ngay, so_tien=400.0):
     return {"code": ma, "type": "DIVIDEND", "dividend": so_tien, "effectiveDate": ngay}
 
 
+def _niem_yet(ma, ngay, so=3000000.0):
+    return {"code": ma, "type": "LISTED", "numberOfShares": so, "effectiveDate": ngay}
+
+
+class HaiYeuCau:
+    """Nguồn giả trả lời RIÊNG cho yêu cầu 📅 và yêu cầu 📦 (BƯỚC 342); mỗi bên là danh sách dòng
+    hoặc một ngoại lệ."""
+
+    def __init__(self, quyen=(), moi=()):
+        self.quyen, self.moi, self.goi = quyen, moi, []
+
+    def __call__(self, tham_so):
+        self.goi.append(tham_so)
+        tra = self.moi if "~type:LISTED~" in tham_so["q"] else self.quyen
+        if isinstance(tra, Exception):
+            raise tra
+        return {"data": list(tra), "totalElements": len(tra)}
+
+
+def _chua_co_cp_moi():
+    so_ma = len(vn100_symbols.CUSTOM_WATCHLIST_SYMBOLS)
+    return (f"📦 Trong 5 phiên tới, chưa có đợt cổ phiếu mới nào được công bố cho {so_ma} mã theo dõi "
+            "(nguồn: VNDirect).")
+
+
 def _chuan_bi(tmp_path, monkeypatch, sheet=None, hom_nay=D, vni=None, ngay=None, su_kien=None,
               cli=None):
     cli = cli or _cli()
@@ -546,18 +571,47 @@ def test_ban_tin_cu_la_tien_to_nguyen_van_roi_mot_dong_trong_roi_khoi(tmp_path, 
     assert moi == cu + "\n\n" + "\n".join([
         f"📅 Ngày không hưởng quyền trong 5 phiên tới ({so_ma} mã theo dõi, nguồn: VNDirect):",
         "• 12/10 HCM: cổ tức tiền 400 đ/cp",
-        "Giá sẽ giảm kỹ thuật vào ngày ghi ở mỗi dòng."])
+        "Giá sẽ giảm kỹ thuật vào ngày ghi ở mỗi dòng."]) + "\n\n" + _chua_co_cp_moi()
     assert "::warning::" not in capsys.readouterr().out
+
+
+def test_khoi_co_phieu_moi_dung_SAU_khoi_quyen(tmp_path, monkeypatch, capsys):
+    gia = HaiYeuCau(quyen=[_co_tuc("HCM", "2026-10-12")], moi=[_niem_yet("DXG", "2026-10-13")])
+    cu, moi, _ = _van_cu_va_moi(tmp_path, monkeypatch, su_kien=gia)
+    so_ma = len(vn100_symbols.CUSTOM_WATCHLIST_SYMBOLS)
+    truoc, sau = moi.split("\n\n📦 ")
+    assert truoc.startswith(cu + "\n\n📅 ") and truoc.endswith("vào ngày ghi ở mỗi dòng.")
+    assert sau == (f"Cổ phiếu mới được giao dịch trong 5 phiên tới ({so_ma} mã theo dõi, nguồn: VNDirect):"
+                   "\n• 13/10 DXG: thêm 3,000,000 cp")
+    assert "::warning::" not in capsys.readouterr().out
+
+
+def test_hong_yeu_cau_co_phieu_moi_KHONG_dung_toi_khoi_quyen(tmp_path, monkeypatch, capsys):
+    gia = HaiYeuCau(quyen=[_co_tuc("HCM", "2026-10-12")], moi=lsk.LichSuKienLoi("HTTP 403"))
+    cu, moi, _ = _van_cu_va_moi(tmp_path, monkeypatch, su_kien=gia)
+    assert moi.startswith(cu + "\n\n📅 Ngày không hưởng quyền") and "• 12/10 HCM" in moi
+    assert moi.endswith("\n\n📦 Chưa đọc được lịch cổ phiếu mới về sàn từ VNDirect: HTTP 403.")
+    out = capsys.readouterr().out
+    assert out.count("::warning::") == 1 and "::warning::Cổ phiếu mới về sàn: HTTP 403\n" in out
+
+
+def test_hong_yeu_cau_quyen_KHONG_dung_toi_khoi_co_phieu_moi(tmp_path, monkeypatch, capsys):
+    gia = HaiYeuCau(quyen=lsk.LichSuKienLoi("HTTP 403"), moi=[_niem_yet("DXG", "2026-10-13")])
+    cu, moi, _ = _van_cu_va_moi(tmp_path, monkeypatch, su_kien=gia)
+    assert moi.startswith(cu + "\n\n📅 Chưa đọc được lịch sự kiện từ VNDirect: HTTP 403.\n\n📦 Cổ phiếu mới")
+    assert moi.endswith("• 13/10 DXG: thêm 3,000,000 cp")
+    out = capsys.readouterr().out
+    assert out.count("::warning::") == 1 and "::warning::Lịch sự kiện: HTTP 403\n" in out
 
 
 def test_cua_so_tinh_tu_NGAY_BAN_TIN_va_hoi_ca_ro_run_daily_quet(tmp_path, monkeypatch):
     gia = SuKienGia()
     ma, ra, _ = _chuan_bi(tmp_path, monkeypatch, hom_nay="2026-10-10", su_kien=gia)   # quét trễ
     assert ma == 0 and ra["ngay"] == "2026-10-09"
-    (tham_so,) = gia.goi
     ro = ",".join(vn100_symbols.CUSTOM_WATCHLIST_SYMBOLS)
-    assert tham_so["q"] == (f"locale:VN~code:{ro}~type:DIVIDEND,STOCKDIV,KINDDIV,ISSUE"
-                            "~effectiveDate:gte:2026-10-10~effectiveDate:lte:2026-10-16")
+    assert [t["q"] for t in gia.goi] == [
+        f"locale:VN~code:{ro}~type:{loai}~effectiveDate:gte:2026-10-10~effectiveDate:lte:2026-10-16"
+        for loai in ("DIVIDEND,STOCKDIV,KINDDIV,ISSUE", "LISTED")]
 
 
 def test_ro_cua_khoi_la_DUNG_ro_run_daily_nhap():
@@ -577,12 +631,14 @@ def test_ro_cua_khoi_la_DUNG_ro_run_daily_nhap():
 def test_lich_su_kien_hong_van_co_ban_tin_ma_thoat_0_va_canh_bao(tmp_path, monkeypatch, capsys,
                                                                  loi, ly_do):
     cu, moi, ra = _van_cu_va_moi(tmp_path, monkeypatch, su_kien=SuKienGia(loi=loi))
-    assert moi == f"{cu}\n\n📅 Chưa đọc được lịch sự kiện từ VNDirect: {ly_do}."
+    assert moi == (f"{cu}\n\n📅 Chưa đọc được lịch sự kiện từ VNDirect: {ly_do}."
+                   f"\n\n📦 Chưa đọc được lịch cổ phiếu mới về sàn từ VNDirect: {ly_do}.")
     out = capsys.readouterr().out
     assert f"::warning::Lịch sự kiện: {ly_do}\n" in out and "::error::" not in out
+    assert f"::warning::Cổ phiếu mới về sàn: {ly_do}\n" in out
 
 
-def test_nguon_hong_that_thi_dung_HAI_lan_goi_roi_van_ra_ban_tin(tmp_path, monkeypatch):
+def test_nguon_hong_that_thi_moi_khoi_dung_HAI_lan_goi_roi_van_ra_ban_tin(tmp_path, monkeypatch):
     goi = []
 
     def get(url, **kw):
@@ -594,7 +650,7 @@ def test_nguon_hong_that_thi_dung_HAI_lan_goi_roi_van_ra_ban_tin(tmp_path, monke
     monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "dau_ra.txt"))
     assert cli.chuan_bi(_args(cli), keo=lambda: (j, bc), vni=lambda: _vni(("2026-10-09", 1717, 1700)),
                         hom_nay=D, thu_muc=tmp_path / "tm", ngu=nghi.append) == 0
-    assert (goi, nghi) == ([4, 4], [0.5])
+    assert (goi, nghi) == ([4, 4, 4, 4], [0.5, 0.5])
     assert "ConnectTimeout sau 2 lần thử" in (tmp_path / "tm" / "tin.txt").read_text(encoding="utf-8")
 
 
