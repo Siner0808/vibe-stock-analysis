@@ -1,8 +1,9 @@
-"""Gác `lich_su_kien` — ngày giao dịch không hưởng quyền của mã đang xem, CHỈ ĐỂ HIỆN (BƯỚC 339, D1).
+"""Gác `lich_su_kien` — ngày giao dịch không hưởng quyền, CHỈ ĐỂ HIỆN (BƯỚC 339 và 340, D1).
 
 Không mạng: `requests.get` và `http` đều được thay. Dòng mẫu là dòng THẬT đọc từ VNDirect
-ngày 22/12/2026. Bốn tầng: (1) phân tích và chữ hiện, (2) gọi mạng và thử lại, (3) dây nối ở
-`app.py` chạy thật qua `st.cache_data`, (4) không đường nào khác nhập module (AST).
+ngày 22/12/2026. Năm tầng: (1) phân tích và chữ hiện, (2) gọi mạng và thử lại, (3) dây nối ở
+`app.py` chạy thật qua `st.cache_data`, (4) khối của cả rổ trong bản tin (BƯỚC 340; phần nối vào
+bản tin gác ở `tests/test_ban_tin_telegram.py`), (5) không đường nào khác nhập module (AST).
 """
 from __future__ import annotations
 
@@ -367,7 +368,181 @@ def test_nguon_sap_thi_van_ve_duoc_dong_loi_va_chu_duoc_escape():
     assert kw == {"unsafe_allow_html": True}
 
 
-# ───────────────────────── chỉ app.py được nhập ─────────────────────────
+# ───────────────────────── khối của cả rổ trong bản tin (BƯỚC 340) ─────────────────────────
+
+RO = ("DHG", "HCM", "HDB", "BAF", "ACB")
+NGAY_BT = "2026-12-22"          # 5 phiên sau: 23 · 24 · 25 · 28 · 29/12
+DHG = {"code": "DHG", "type": "DIVIDEND", "dividend": 6000.0, "effectiveDate": "2026-12-24",
+       "locale": "VN"}
+DAU_KHOI = "📅 Ngày không hưởng quyền trong 5 phiên tới (5 mã theo dõi, nguồn: VNDirect):"
+CHUA_CO_KHOI = ("📅 Trong 5 phiên tới, chưa có sự kiện làm đổi giá (cổ tức, cổ phiếu thưởng, quyền "
+                "mua) được công bố cho mã nào trong 5 mã theo dõi (nguồn: VNDirect).")
+LOI_KHOI = "📅 Chưa đọc được lịch sự kiện từ VNDirect: "
+GIAM = "Giá sẽ giảm kỹ thuật vào ngày ghi ở mỗi dòng."
+HON_HOP = ("Giá sẽ giảm kỹ thuật vào ngày ghi ở mỗi dòng; riêng dòng chỉ có quyền mua thì giá tham "
+           "chiếu chỉ được điều chỉnh giảm khi giá phát hành thấp hơn giá thị trường.")
+
+
+def _quyen(ma: str, ngay: str) -> dict:
+    return _dong(BAF, code=ma, effectiveDate=ngay)
+
+
+def _khoi(cac_dong: list, ngay: str = NGAY_BT, ro=RO, tong=None):
+    du_lieu = {"data": cac_dong, "totalElements": len(cac_dong) if tong is None else tong}
+    return lsk.khoi_ban_tin(ro, ngay, http=lambda _: du_lieu)
+
+
+def test_khoi_co_su_kien_ra_dung_chu_va_khong_co_ly_do_loi():
+    assert _khoi([DHG, HCM]) == ("\n".join([
+        DAU_KHOI,
+        "• 24/12 DHG: cổ tức tiền 6,000 đ/cp",
+        "• 28/12 HCM: cổ tức tiền 400 đ/cp",
+        GIAM]), "")
+
+
+def test_khoi_hoi_MOT_luot_cho_ca_ro_dung_hai_dau_ngay():
+    goi = []
+
+    def http(tham_so):
+        goi.append(tham_so)
+        return {"data": [], "totalElements": 0}
+
+    assert lsk.khoi_ban_tin(RO, NGAY_BT, http=http) == (CHUA_CO_KHOI, "")
+    assert goi == [{
+        "q": "locale:VN~code:DHG,HCM,HDB,BAF,ACB~type:DIVIDEND,STOCKDIV,KINDDIV,ISSUE"
+             "~effectiveDate:gte:2026-12-23~effectiveDate:lte:2026-12-29",
+        "sort": "effectiveDate:asc", "size": 100}]
+
+
+def test_khoi_khong_co_http_thi_di_dung_requests_get_mot_lan(monkeypatch):
+    goi, nghi = _mang(monkeypatch, _phan_hoi(200, {"data": [DHG], "totalElements": 1}))
+    chu, ly_do = lsk.khoi_ban_tin(RO, NGAY_BT, ngu=nghi.append)
+    assert "• 24/12 DHG" in chu and ly_do == "" and len(goi) == 1
+    assert goi[0][1]["headers"]["User-Agent"] == USER_AGENT and goi[0][1]["timeout"] == 4
+
+
+def test_khoi_chua_co_su_kien_noi_dung_so_ma_cua_ro():
+    assert _khoi([]) == (CHUA_CO_KHOI, "")
+    chu, _ = _khoi([], ro=("DHG", "HCM"))
+    assert "cho mã nào trong 2 mã theo dõi" in chu
+    chu, _ = _khoi([DHG], ro=("DHG", "HCM", "ACB"))
+    assert "(3 mã theo dõi, nguồn: VNDirect)" in chu
+
+
+@pytest.mark.parametrize("hong, ly_do", [
+    (_phan_hoi(503), "HTTP 503 sau 2 lần thử"),
+    (requests.exceptions.ReadTimeout(), "ReadTimeout sau 2 lần thử"),
+])
+def test_khoi_nguon_hong_thi_thu_hai_lan_roi_noi_chua_doc_duoc(monkeypatch, hong, ly_do):
+    goi, nghi = _mang(monkeypatch, hong, hong)
+    assert lsk.khoi_ban_tin(RO, NGAY_BT, ngu=nghi.append) == (f"{LOI_KHOI}{ly_do}.", ly_do)
+    assert (len(goi), nghi) == (2, [0.5])
+
+
+@pytest.mark.parametrize("cac_dong, tong", [
+    ([DHG, HCM], 3),                                          # danh sách bị cắt
+    ([DHG, _dong(HCM, code="SSI")], None),                    # mã không hỏi
+    ([DHG, _dong(HCM, code=...)], None),
+    ([DHG, _dong(HCM, code=["HCM"])], None),
+    ([DHG, "HCM"], None),
+    ([DHG, _dong(HCM, effectiveDate=...), HCM], None),        # một dòng hỏng giữa các dòng tốt
+    ([DHG, _dong(HCM, dividend="400")], None),
+    ([DHG, _dong(HCM, type=...)], None),
+], ids=["bi_cat", "ma_la", "thieu_ma", "ma_la_list", "dong_la_chu", "thieu_ngay", "so_la_chu",
+        "thieu_loai"])
+def test_khoi_mot_dong_khong_doc_duoc_lam_CA_khoi_thanh_loi(cac_dong, tong):
+    assert _khoi(cac_dong, tong=tong) == (f"{LOI_KHOI}phản hồi không đúng dạng.",
+                                          "phản hồi không đúng dạng")
+
+
+@pytest.mark.parametrize("ro", [(), ("DHG", "hcm"), ("DHG", "HCM,SSI")])
+def test_khoi_ro_sai_dang_thi_KHONG_goi_mang(ro):
+    def cam(_):
+        raise AssertionError("không được gọi mạng")
+    assert lsk.khoi_ban_tin(ro, NGAY_BT, http=cam) == (
+        f"{LOI_KHOI}mã không đúng dạng.", "mã không đúng dạng")
+
+
+def test_khoi_cua_so_la_5_phien_SAU_ngay_ban_tin():
+    assert lsk.cac_phien_toi(NGAY_BT) == (
+        "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28", "2026-12-29")
+    cac_dong = [_dong(HCM, code=ma, effectiveDate=ngay) for ma, ngay in
+                [("DHG", "2026-12-22"), ("HCM", "2026-12-23"), ("HDB", "2026-12-29"),
+                 ("BAF", "2026-12-30")]]
+    chu, ly_do = _khoi(cac_dong)          # nguồn giả trả cả bốn: phía ta vẫn phải lọc
+    assert ly_do == ""
+    assert chu.splitlines()[1:-1] == ["• 23/12 HCM: cổ tức tiền 400 đ/cp",
+                                      "• 29/12 HDB: cổ tức tiền 400 đ/cp"]
+
+
+def test_khoi_chi_co_dong_ngoai_cua_so_thi_noi_chua_co():
+    assert _khoi([_dong(HCM, effectiveDate="2026-12-30")]) == (CHUA_CO_KHOI, "")
+
+
+def test_khoi_ngay_khong_phai_phien_trong_khoang_van_hien_khong_bi_bo():
+    chu, _ = _khoi([_dong(HCM, effectiveDate="2026-12-26")])          # thứ Bảy
+    assert chu.splitlines()[1] == "• 26/12 HCM: cổ tức tiền 400 đ/cp"
+
+
+def test_khoi_hai_su_kien_cung_ma_cung_ngay_len_mot_dong_theo_thu_tu_loai():
+    chu, _ = _khoi([_dong(HDB_THUONG, effectiveDate="2026-12-24"),
+                    _dong(HDB_CO_PHIEU, effectiveDate="2026-12-24")])
+    assert chu.splitlines() == [
+        DAU_KHOI, "• 24/12 HDB: cổ tức cổ phiếu tỷ lệ 100:25 + cổ phiếu thưởng tỷ lệ 100:5", GIAM]
+
+
+def test_khoi_xep_theo_ngay_roi_toi_ma_ke_ca_qua_nam_moi():
+    cac_dong = [_dong(HCM, code=ma, effectiveDate=ngay) for ma, ngay in
+                [("ACB", "2027-01-04"), ("HCM", "2026-12-29"), ("DHG", "2026-12-29"),
+                 ("HDB", "2027-01-05"), ("BAF", "2027-01-06")]]
+    chu, _ = _khoi(cac_dong, ngay="2026-12-28")
+    assert [d.split(":")[0] for d in chu.splitlines()[1:-1]] == [
+        "• 29/12 DHG", "• 29/12 HCM", "• 04/01 ACB", "• 05/01 HDB"]
+
+
+@pytest.mark.parametrize("cac_dong, cau", [
+    ([_quyen("BAF", "2026-12-24"), _quyen("ACB", "2026-12-28")], CHU_QUYEN),
+    ([_quyen("BAF", "2026-12-24"), DHG], HON_HOP),
+    ([DHG, _quyen("BAF", "2026-12-28")], HON_HOP),
+    ([DHG, _quyen("DHG", "2026-12-24")], GIAM),          # một dòng vừa cổ tức vừa quyền mua
+    ([DHG, HCM], GIAM),
+], ids=["toan_quyen_mua", "quyen_mua_truoc", "quyen_mua_sau", "cung_mot_dong", "khong_quyen_mua"])
+def test_khoi_cau_cuoi_theo_cac_dong_dang_hien(cac_dong, cau):
+    chu, _ = _khoi(cac_dong)
+    assert chu.splitlines()[-1] == cau
+
+
+def test_khoi_lich_het_thi_NOI_lich_va_KHONG_hoi_nguon():
+    def cam(_):
+        raise AssertionError("không được gọi mạng")
+    assert lsk.khoi_ban_tin(RO, "2027-12-30", http=cam) == (
+        "📅 Chưa xác định được 5 phiên tới sau 30/12/2027 (bảng lịch giao dịch phủ tới "
+        "31/12/2027), nên chưa tra ngày không hưởng quyền.",
+        "bảng lịch giao dịch không đủ 5 phiên sau 2027-12-30")
+    assert lsk.cac_phien_toi("2027-12-24")[-1] == "2027-12-31"      # vừa đủ thì vẫn tra
+    assert _khoi([], ngay="2027-12-24") == (CHUA_CO_KHOI, "")
+
+
+@pytest.mark.parametrize("loi, ly_do", [
+    (RuntimeError("dòng một\n::error::hai"), "RuntimeError"),
+    (KeyError("data"), "KeyError"),
+    (lsk.LichSuKienLoi("dòng một\n::error::hai\r\nba"), "dòng một ::error::hai ba"),
+])
+def test_khoi_KHONG_NEM_va_ly_do_nam_tren_MOT_dong(loi, ly_do):
+    def http(_):
+        raise loi
+    assert lsk.khoi_ban_tin(RO, NGAY_BT, http=http) == (f"{LOI_KHOI}{ly_do}.", ly_do)
+
+
+def test_khoi_hong_o_cho_khac_nguon_cung_khong_nem(monkeypatch):
+    def no(*a, **k):
+        raise TypeError("lỗi trong phần dựng chữ")
+    monkeypatch.setattr(lsk, "_chu_khoi", no)
+    assert _khoi([DHG]) == (f"{LOI_KHOI}TypeError.", "TypeError")
+    assert lsk.khoi_ban_tin(RO, "không phải ngày")[1] == "ValueError"
+
+
+# ───────────────────────── chỉ hai nơi được nhập ─────────────────────────
 
 def _nhap_lich_su_kien(cay) -> bool:
     for n in ast.walk(cay):
@@ -394,7 +569,7 @@ def test_may_do_nhap_bat_duoc_moi_kieu_nhap(nguon):
     assert _nhap_lich_su_kien(ast.parse(nguon))
 
 
-def test_CHI_app_py_duoc_nhap_lich_su_kien():
+def test_CHI_app_va_cong_cu_gui_ban_tin_duoc_nhap_lich_su_kien():
     quan_the = list(GOC.glob("*.py"))
     for thu_muc in ("tools", "backtest"):
         quan_the += list(duyet_repo.duyet(GOC / thu_muc, "*.py"))
@@ -403,4 +578,4 @@ def test_CHI_app_py_duoc_nhap_lich_su_kien():
             "backtest/data.py", "tools/doc_so_that.py"} <= ten, "quần thể quét bị hụt"
     nhap = sorted(p.relative_to(GOC).as_posix() for p in quan_the
                   if _nhap_lich_su_kien(ast.parse(p.read_text(encoding="utf-8-sig"))))
-    assert nhap == ["app.py"]
+    assert nhap == ["app.py", "tools/gui_ban_tin_telegram.py"]

@@ -1,13 +1,14 @@
-"""Lịch sự kiện quyền của MỘT mã: ngày giao dịch không hưởng quyền (GDKHQ) sắp tới (BƯỚC 339, mốc D1).
+"""Lịch sự kiện quyền: ngày giao dịch không hưởng quyền (GDKHQ) sắp tới (BƯỚC 339 và 340, mốc D1).
 
-CHỈ ĐỂ HIỆN. Không vào điểm, lệnh ảo, backtest hay phép đo: chỉ `app.py` được nhập module
-này (gác AST ở `tests/test_lich_su_kien.py`).
+CHỈ ĐỂ HIỆN. Không vào điểm, lệnh ảo, backtest hay phép đo: chỉ `app.py` (dòng của MỘT mã đang
+xem) và `tools/gui_ban_tin_telegram.py` (khối trong bản tin, MỘT lượt đọc cho cả rổ; BƯỚC 340)
+được nhập module này (gác AST ở `tests/test_lich_su_kien.py`).
 
 NGUỒN — MỘT nguồn, không trộn: điểm cuối công khai `v4/events` của VNDirect, không khoá, không
 đăng nhập, User-Agent là tên dự án (`nguon_gia_cong_khai.USER_AGENT`). `effectiveDate` của nó là
 ngày GDKHQ (khớp ba sự kiện đã biết từ nơi khác: HDB 09/10/2026, TCB 29/10/2026, BID 08/12/2026,
 leader đo 22/12/2026). Đây là API riêng của web công ty chứng khoán, có thể đổi hoặc chặn bất cứ
-lúc nào; khi đó dòng trên app nói "chưa đọc được", không bao giờ nói "không có sự kiện".
+lúc nào; khi đó chữ hiện ra nói "chưa đọc được", không bao giờ nói "không có sự kiện".
 
 BỐN LOẠI làm đổi giá (người dùng chốt 22/12/2026): cổ tức tiền (`DIVIDEND`), cổ tức cổ phiếu
 (`STOCKDIV`), cổ phiếu thưởng (`KINDDIV`), quyền mua (`ISSUE`). Loại khác bị bỏ qua có chủ đích.
@@ -18,8 +19,8 @@ VÌ SAO QUYỀN MUA NÓI "CÓ THỂ": quy chế giao dịch HOSE (QĐ 352/QĐ-SG
 
 LUẬT
   1. Không bịa: thiếu số tiền, tỷ lệ hay giá thì nói nguồn chưa ghi.
-  2. Một dòng không đọc được (thiếu ngày, sai kiểu, mã khác, danh sách bị cắt) làm CẢ dòng chữ
-     thành trạng thái lỗi. Không bao giờ lặng lẽ bỏ một dòng.
+  2. Một dòng không đọc được (thiếu ngày, sai kiểu, mã không hỏi, danh sách bị cắt) làm CẢ dòng
+     chữ (hay CẢ khối) thành trạng thái lỗi. Không bao giờ lặng lẽ bỏ một dòng.
   3. Lỗi không bao giờ trông giống "chưa có sự kiện".
 
 Không đọc/ghi đĩa, không đọc khoá. `requests` chỉ nhập bên trong hàm gọi mạng.
@@ -30,7 +31,7 @@ import math
 import re
 import time
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from itertools import groupby
 
 import lich_giao_dich as _lgd
@@ -45,6 +46,7 @@ SO_LAN_THU = 2                      # 1 lần đầu + 1 lần thử lại
 NGHI_GIUA_LAN_THU_GIAY = 0.5
 TTL_DUOC_GIAY = 3600                # app đệm kết quả ĐỌC ĐƯỢC
 TTL_LOI_GIAY = 300                  # app đệm trạng thái LỖI, ngắn hơn
+SO_PHIEN_TOI = 5                    # khối trong bản tin: số phiên SAU ngày bản tin
 MA_HOP_LE = re.compile(r"[A-Z0-9]{3,10}")
 _NGAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
@@ -59,6 +61,9 @@ CAU_GIAM = "Giá sẽ giảm kỹ thuật vào ngày này."
 CAU_GIAM_HOM_NAY = "Giá giảm kỹ thuật trong hôm nay."
 CAU_QUYEN_MUA = ("Giá tham chiếu có thể được điều chỉnh giảm: quyền mua chỉ điều chỉnh "
                  "khi giá phát hành thấp hơn giá thị trường.")
+CAU_KHOI_GIAM = "Giá sẽ giảm kỹ thuật vào ngày ghi ở mỗi dòng."
+CAU_KHOI_HON_HOP = ("Giá sẽ giảm kỹ thuật vào ngày ghi ở mỗi dòng; riêng dòng chỉ có quyền mua thì "
+                    "giá tham chiếu chỉ được điều chỉnh giảm khi giá phát hành thấp hơn giá thị trường.")
 
 
 class LichSuKienLoi(RuntimeError):
@@ -106,18 +111,24 @@ def _so_duong(x) -> float | None:
     return float(x) if x > 0 else None
 
 
-def phan_tich(du_lieu, ma: str, hom_nay: str) -> tuple[SuKien, ...]:
-    """Phản hồi thô -> sự kiện làm đổi giá từ `hom_nay` trở đi, ngày gần trước.
-
-    Ném `LichSuKienLoi` khi BẤT KỲ dòng nào không đọc được hoặc danh sách bị cắt.
-    """
-    hom_nay = _ngay_iso(hom_nay)
+def _cac_dong(du_lieu) -> list:
+    """Danh sách dòng của phản hồi; ném khi sai dạng hoặc bị cắt."""
     if not isinstance(du_lieu, dict) or not isinstance(du_lieu.get("data"), list):
         raise LichSuKienLoi(SAI_DANG)
     cac_dong = du_lieu["data"]
     tong = du_lieu.get("totalElements")
     if isinstance(tong, int) and tong > len(cac_dong):
         raise LichSuKienLoi(SAI_DANG)
+    return cac_dong
+
+
+def phan_tich(du_lieu, ma: str, hom_nay: str) -> tuple[SuKien, ...]:
+    """Phản hồi thô -> sự kiện làm đổi giá từ `hom_nay` trở đi, ngày gần trước.
+
+    Ném `LichSuKienLoi` khi BẤT KỲ dòng nào không đọc được hoặc danh sách bị cắt.
+    """
+    hom_nay = _ngay_iso(hom_nay)
+    cac_dong = _cac_dong(du_lieu)
     ra = []
     for d in cac_dong:
         if not isinstance(d, dict) or d.get("code") != ma:
@@ -160,6 +171,27 @@ def _goi_mot_lan(tham_so: dict):
         raise LichSuKienLoi(SAI_DANG) from e
 
 
+def _tham_so(cac_code: str, tu_ngay: str, toi_ngay: str | None = None) -> dict:
+    """`cac_code` là một mã hoặc nhiều mã nối bằng dấu phẩy; hai đầu ngày đều tính cả."""
+    q = f"locale:VN~code:{cac_code}~type:{','.join(LOAI)}~effectiveDate:gte:{tu_ngay}"
+    if toi_ngay is not None:
+        q += f"~effectiveDate:lte:{toi_ngay}"
+    return {"q": q, "sort": "effectiveDate:asc", "size": CO_TRANG}
+
+
+def _tai(tham_so: dict, http, ngu):
+    """Gọi nguồn; lỗi tạm thì thử lại, hết lượt thì ném."""
+    http = http or _goi_mot_lan
+    ngu = ngu or time.sleep
+    for lan in range(SO_LAN_THU):
+        try:
+            return http(tham_so)
+        except _LoiTam as e:
+            if lan == SO_LAN_THU - 1:
+                raise LichSuKienLoi(f"{e} sau {SO_LAN_THU} lần thử") from e
+            ngu(NGHI_GIUA_LAN_THU_GIAY)
+
+
 def lay(ma: str, hom_nay: str, *, http=None, ngu=None) -> KetQua:
     """Đọc lịch của `ma` từ `hom_nay`. Trả `CO` hoặc `KHONG_CO`; hỏng thì NÉM `LichSuKienLoi`.
 
@@ -167,23 +199,36 @@ def lay(ma: str, hom_nay: str, *, http=None, ngu=None) -> KetQua:
     """
     if not MA_HOP_LE.fullmatch(ma):
         raise LichSuKienLoi(MA_SAI_DANG)
-    http = http or _goi_mot_lan
-    ngu = ngu or time.sleep
-    tham_so = {
-        "q": f"locale:VN~code:{ma}~type:{','.join(LOAI)}~effectiveDate:gte:{_ngay_iso(hom_nay)}",
-        "sort": "effectiveDate:asc",
-        "size": CO_TRANG,
-    }
-    for lan in range(SO_LAN_THU):
-        try:
-            du_lieu = http(tham_so)
-            break
-        except _LoiTam as e:
-            if lan == SO_LAN_THU - 1:
-                raise LichSuKienLoi(f"{e} sau {SO_LAN_THU} lần thử") from e
-            ngu(NGHI_GIUA_LAN_THU_GIAY)
+    du_lieu = _tai(_tham_so(ma, _ngay_iso(hom_nay)), http, ngu)
     su_kien = phan_tich(du_lieu, ma, hom_nay)
     return KetQua(CO if su_kien else KHONG_CO, su_kien)
+
+
+def lay_nhieu(cac_ma, sau_ngay: str, toi_ngay: str, *, http=None,
+              ngu=None) -> dict[str, tuple[SuKien, ...]]:
+    """MỘT lượt đọc cho nhiều mã: sự kiện có `sau_ngay` < ngày GDKHQ <= `toi_ngay`, theo mã.
+
+    Mã không có sự kiện thì không có trong dict. Dòng của mã không hỏi, dòng không đọc được hay danh
+    sách bị cắt làm CẢ lượt đọc thành lỗi (ném `LichSuKienLoi`); dòng ngoài khoảng ngày chỉ bị lọc.
+    """
+    cac_ma = tuple(cac_ma)
+    if not cac_ma or not all(MA_HOP_LE.fullmatch(m) for m in cac_ma):
+        raise LichSuKienLoi(MA_SAI_DANG)
+    tu_ngay = (date.fromisoformat(_ngay_iso(sau_ngay)) + timedelta(days=1)).isoformat()
+    toi_ngay = _ngay_iso(toi_ngay)
+    du_lieu = _tai(_tham_so(",".join(cac_ma), tu_ngay, toi_ngay), http, ngu)
+    theo_ma: dict[str, list] = {}
+    for d in _cac_dong(du_lieu):
+        ma = d.get("code") if isinstance(d, dict) else None
+        if ma not in cac_ma:
+            raise LichSuKienLoi(SAI_DANG)
+        theo_ma.setdefault(ma, []).append(d)
+    ra = {}
+    for ma, cac_dong in theo_ma.items():
+        trong = tuple(s for s in phan_tich({"data": cac_dong}, ma, tu_ngay) if s.ngay <= toi_ngay)
+        if trong:
+            ra[ma] = trong
+    return ra
 
 
 def ket_qua_loi(e: BaseException) -> KetQua:
@@ -251,3 +296,61 @@ def dong_chu(ma: str, kq: KetQua, hom_nay: str) -> str:
     if sau:
         chu += f" Sau đó: {'; '.join(sau)}."
     return chu
+
+
+# ──────────────────────────── Khối trong bản tin Telegram (BƯỚC 340) ────────────────────────────
+
+def cac_phien_toi(ngay: str) -> tuple[str, ...] | None:
+    """`SO_PHIEN_TOI` phiên đầu tiên SAU `ngay` (không tính `ngay`); None khi bảng lịch không đủ."""
+    d = date.fromisoformat(ngay)
+    ra = []
+    while len(ra) < SO_PHIEN_TOI:
+        d += timedelta(days=1)
+        co = _lgd.co_phien(d.isoformat())
+        if co is None:
+            return None
+        if co:
+            ra.append(d.isoformat())
+    return tuple(ra)
+
+
+def _chu_khoi(theo_ma: dict, so_ma: int) -> str:
+    """Một dòng chữ cho mỗi (ngày, mã), ngày gần trước rồi tới mã."""
+    if not theo_ma:
+        return (f"📅 Trong {SO_PHIEN_TOI} phiên tới, chưa có sự kiện làm đổi giá (cổ tức, cổ phiếu "
+                f"thưởng, quyền mua) được công bố cho mã nào trong {so_ma} mã theo dõi "
+                f"(nguồn: {NGUON}).")
+    cac_dong = sorted((ngay, ma, tuple(nhom))
+                      for ma, su_kien in theo_ma.items()
+                      for ngay, nhom in groupby(su_kien, key=lambda s: s.ngay))
+    chi_quyen_mua = [all(s.loai == "ISSUE" for s in nhom) for _, _, nhom in cac_dong]
+    if all(chi_quyen_mua):
+        cau = CAU_QUYEN_MUA
+    elif any(chi_quyen_mua):
+        cau = CAU_KHOI_HON_HOP
+    else:
+        cau = CAU_KHOI_GIAM
+    dau = (f"📅 Ngày không hưởng quyền trong {SO_PHIEN_TOI} phiên tới "
+           f"({so_ma} mã theo dõi, nguồn: {NGUON}):")
+    than = [f"• {date.fromisoformat(ngay):%d/%m} {ma}: {' + '.join(_mo_ta(s) for s in nhom)}"
+            for ngay, ma, nhom in cac_dong]
+    return "\n".join([dau, *than, cau])
+
+
+def khoi_ban_tin(cac_ma, ngay: str, *, http=None, ngu=None) -> tuple[str, str]:
+    """(khối chữ cho bản tin ngày `ngay`, lý do MỘT DÒNG nếu khối báo lỗi, không thì ""). KHÔNG NÉM.
+
+    Khối này là phần phụ của bản tin: hỏng kiểu gì cũng chỉ được thành một câu "chưa đọc được".
+    """
+    try:
+        cac_ma = tuple(cac_ma)
+        phien = cac_phien_toi(ngay)
+        if phien is None:
+            chu = (f"📅 Chưa xác định được {SO_PHIEN_TOI} phiên tới sau {_ngay_vn(ngay)} (bảng lịch "
+                   f"giao dịch phủ tới {_ngay_vn(_lgd.PHU_TOI)}), nên chưa tra ngày không hưởng quyền.")
+            return chu, f"bảng lịch giao dịch không đủ {SO_PHIEN_TOI} phiên sau {ngay}"
+        theo_ma = lay_nhieu(cac_ma, ngay, phien[-1], http=http, ngu=ngu)
+        return _chu_khoi(theo_ma, len(cac_ma)), ""
+    except Exception as e:
+        ly_do = " ".join(ket_qua_loi(e).ly_do.split())
+        return f"📅 Chưa đọc được lịch sự kiện từ {NGUON}: {ly_do}.", ly_do
