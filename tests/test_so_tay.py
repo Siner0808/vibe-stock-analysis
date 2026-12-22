@@ -7,6 +7,7 @@ khuôn khác.
 """
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -155,6 +156,125 @@ def test_GHI_cau_AM_co_tu_kiem_thi_nhan(so_tam):
                            _tu_kiem_cau_am="grep -n 'mau' CLAUDE.md docs/HANDOFF.md -> 0 dong noi nguoc"),
                   so=so_tam, ngay="2026-09-27")
     assert dong["khong_tim_thay_gi"] is True and dong["phat_hien"] == []
+
+
+# ── BƯỚC 338: đường MẶC ĐỊNH (đọc git thật) của mục `khong_bat_buoc_vi` ─────
+#
+# Mọi ca `khong_bat_buoc_vi` khác trong file này TIÊM `cham_luat`, nên đường người dùng
+# thật sự chạy (không tiêm) không có gác nào. Ba ca dưới đi đường ấy trên repo git tạm.
+
+#: Lý do khác nhau cho từng BƯỚC: lý do dán lại là lỗi của chính gác sổ.
+def _ly_do(n: int) -> str:
+    return f"BUOC {n} chi ghi ket qua luot soat, khong doi luat hay ket luan do"
+
+
+def _git_tam(repo, *args) -> str:
+    env = {k: v for k, v in os.environ.items() if k != "GIT_DIR"}
+    r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t",
+                        "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", *args],
+                       cwd=str(repo), env=env, capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, f"git {' '.join(args)} loi: {r.stderr}"
+    return r.stdout
+
+
+def _commit_buoc(repo, n: int, files: dict) -> None:
+    """Một commit đưa `## BƯỚC n ` vào STATE cùng các file khác (hình dạng squash)."""
+    state = repo / "docs" / "STATE.md"
+    state.write_text(state.read_text(encoding="utf-8") + f"## BƯỚC {n} — x\nnoi dung\n",
+                     encoding="utf-8", newline="\n")
+    for ten, noi_dung in files.items():
+        (repo / ten).write_text(noi_dung, encoding="utf-8", newline="\n")
+    _git_tam(repo, "add", "-A")
+    _git_tam(repo, "commit", "-q", "-m", f"BUOC {n}")
+
+
+@pytest.fixture
+def kho_ghi(tmp_path, monkeypatch):
+    """Repo tạm: 170 và 171 chỉ sửa tài liệu thường, 172 sửa CLAUDE.md; 173 chưa vào.
+
+    `so_tay` được trỏ vào repo này (`GOC`), `NEO_LICH_SU` trỏ vào commit gốc của nó.
+    Trả `(repo, ghi_so)`; `ghi_so(*n)` dựng một sổ tạm đã có các mục khai ô ấy."""
+    import buoc_cham_luat as b
+
+    repo = tmp_path / "kho"
+    (repo / "docs").mkdir(parents=True)
+    _git_tam(repo, "init", "-q", "-b", "main")
+    (repo / "docs" / "STATE.md").write_text("# So\n", encoding="utf-8", newline="\n")
+    (repo / "CLAUDE.md").write_text("luat 1\n", encoding="utf-8", newline="\n")
+    _git_tam(repo, "add", "-A")
+    _git_tam(repo, "commit", "-q", "-m", "goc")
+    neo = _git_tam(repo, "rev-parse", "HEAD").strip()
+    _commit_buoc(repo, 170, {"docs/x.md": "170\n"})
+    _commit_buoc(repo, 171, {"docs/x.md": "171\n"})
+    _commit_buoc(repo, 172, {"CLAUDE.md": "luat 1\nluat 2\n"})
+    monkeypatch.setattr(st, "GOC", repo)
+    monkeypatch.setattr(b, "NEO_LICH_SU", neo)
+
+    def ghi_so(*ds, moc: int = 164):
+        so = tmp_path / "so.json"
+        muc = {f"BƯỚC {n}": {"ngay": "2026-12-01", "khong_bat_buoc_vi": _ly_do(n)} for n in ds}
+        muc["BƯỚC 169"] = {"ngay": "2026-12-01", "cau_hoi": "muc da hoi that"}
+        so.write_text(json.dumps({"_moc_chi_hoi_khi_doi_luat": moc, "soat": muc},
+                                 ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return so
+
+    return repo, ghi_so
+
+
+def test_GHI_mac_dinh_doc_git_MOT_LUOT_cho_MOI_muc_khai_o_ay(kho_ghi, monkeypatch):
+    """Gác TỐC ĐỘ không dùng đồng hồ: dù sổ có bao nhiêu mục cũ, lịch sử chỉ được đọc
+    bằng ĐÚNG MỘT lượt `git log` (không `-G`). Kèm: mục mới được ghi (đáp án đúng)."""
+    import buoc_cham_luat as b
+
+    _, ghi_so = kho_ghi
+    so = ghi_so(170, 171, moc=170)          # 170 dung BANG moc: van phai nam trong luot doc
+    lenh_log = []
+    that = b._git
+
+    def dem(repo, *args):
+        if args[0] == "log":
+            lenh_log.append(args)
+        return that(repo, *args)
+
+    monkeypatch.setattr(b, "_git", dem)
+    dong = st.ghi({"buoc": "BƯỚC 173", "khong_bat_buoc_vi": _ly_do(173)}, so=so,
+                  ngay="2026-12-02")
+    assert dong["khong_bat_buoc_vi"] == _ly_do(173)
+    assert len(lenh_log) == 1, lenh_log
+    assert not any(a.startswith("-G") for a in lenh_log[0]), lenh_log
+    assert any(a.endswith("..main") for a in lenh_log[0]), "mat neo lich su"
+
+
+def test_GHI_mac_dinh_van_xet_MUC_CU__muc_cu_cham_luat_thi_TU_CHOI(kho_ghi):
+    """Gác sổ xét MỌI mục khai ô ấy, không chỉ mục đang ghi: 172 đã sửa CLAUDE.md."""
+    _, ghi_so = kho_ghi
+    so = ghi_so(170, 172)
+    truoc = so.read_bytes()
+    with pytest.raises(st.TuChoi) as e:
+        st.ghi({"buoc": "BƯỚC 173", "khong_bat_buoc_vi": _ly_do(173)}, so=so)
+    assert "BƯỚC 172" in str(e.value) and "CLAUDE.md" in str(e.value), e.value
+    assert "BƯỚC 170" not in str(e.value) and "BƯỚC 173" not in str(e.value), e.value
+    assert so.read_bytes() == truoc
+
+
+@pytest.mark.parametrize("n, sua_luat", [(172, True), (171, False), (173, False), (173, True)])
+def test_GHI_mac_dinh_phan_chinh_muc_DANG_GHI_nhu_tung_BUOC(kho_ghi, n, sua_luat):
+    """Mục đang ghi: BƯỚC đã vào gốc (171, 172) và BƯỚC còn trên cây làm việc (173).
+    Đường một lượt phải nhận/từ chối đúng như `file_cua_buoc` từng BƯỚC."""
+    import buoc_cham_luat as b
+
+    repo, ghi_so = kho_ghi
+    if n == 173 and sua_luat:
+        (repo / "CLAUDE.md").write_text("luat chua commit\n", encoding="utf-8", newline="\n")
+    cham_le = b.file_luat_bi_cham(b.file_cua_buoc(repo, n, neo=b.NEO_LICH_SU)[0])
+    assert bool(cham_le) is sua_luat, (n, cham_le)
+    so = ghi_so()
+    muc = {"buoc": f"BƯỚC {n}", "khong_bat_buoc_vi": _ly_do(n)}
+    if sua_luat:
+        with pytest.raises(st.TuChoi, match="CHAM file luat"):
+            st.ghi(muc, so=so)
+    else:
+        assert st.ghi(muc, so=so)["khong_bat_buoc_vi"] == _ly_do(n)
 
 
 # ── dòng lệnh ────────────────────────────────────────────────────────────
