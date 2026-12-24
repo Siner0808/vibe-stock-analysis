@@ -539,7 +539,9 @@ def _ten_goi(cay):
 def test_chi_app_nhap_module_luat():
     nguoi = {p.relative_to(GOC).as_posix() for p in _file_ma_nguon()
              if "lua_chon_nguoi_dung" in _nhap(ast.parse(p.read_text(encoding="utf-8")))}
-    assert nguoi == {"app.py"}, nguoi
+    # BƯỚC 344: thêm `so_voi_agent.py` — bảng so đọc trạng thái lệnh của người dùng; chính nó cũng chỉ `app.py`
+    # được nhập (gác ở `tests/test_so_voi_agent.py`), nên luật vẫn không tới đường giao dịch.
+    assert nguoi == {"app.py", "so_voi_agent.py"}, nguoi
 
 
 def test_chi_app_goi_ham_doc_ghi_tab_lua_chon():
@@ -648,7 +650,9 @@ def _chay_tab(st, kho, khi=None, gia=None):
             return kho
 
     ns = {"st": st, "pd": pd, "load_stock_data": load_stock_data, "end_str": khi.date().isoformat(),
-          "now_vn": lambda: khi, "_gss_doc": _Gss, "_doc_lua_chon": _Doc()}
+          "now_vn": lambda: khi, "_gss_doc": _Gss, "_doc_lua_chon": _Doc(),
+          # BƯỚC 344: bảng so có gác riêng ở `tests/test_so_voi_agent.py`
+          "_khoi_so_voi_agent": lambda dong: None}
     exec(compile(ast.Module(body=than, type_ignores=[]), "app.py", "exec"), ns)
     ns["_khoi_ban_so_voi_agent"]()
     return da_tai

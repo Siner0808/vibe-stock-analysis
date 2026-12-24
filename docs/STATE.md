@@ -31909,3 +31909,59 @@ Bảy câu trả lời ở vòng grilling:
 ### Sổ tay, đánh số, cổng
 
 BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 343`. **Đánh số:** BƯỚC 343; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7330 → 7432 (+102). **Năm cổng:** chạy một lần trên đúng commit đẩy lên bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_343/nam_cong`; kết quả ở mô tả PR.
+
+## BƯỚC 344 — TAB "🆚 Bạn so với agent", BƯỚC 2/2: BẢNG SO LỆNH ĐÃ ĐÓNG CỦA NGƯỜI DÙNG VỚI AGENT, CHÊNH SO VỚI RỔ MỖI LỆNH; CỔ TỨC TIỀN CỘNG CHO AGENT CHỈ TRONG BẢNG NÀY (24/12/2026)
+
+**Mốc:** D4
+
+Phiên con của leader. Nhánh `app/bang-so-voi-agent-344` từ `origin/main` `f41e0b5` (PR #386); worktree ngoài repo `vibe_wt_344`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_344/`. **Sổ, luật, C5, đường quét, bản tin của agent không đổi; không chạm file luật nào; phiên con không đọc và không ghi Google Sheets thật, không đọc lãi lỗ tiến-về-trước của agent.**
+
+### Người dùng chọn (24/12/2026)
+
+*"Chênh so với rổ, mỗi lệnh (Recommended)"* · *"Từ lệnh đầu của bạn (Recommended)"* · *"Mỗi bên đủ 113 lệnh đóng (Recommended)"* (và khoảng tin cậy của phần chênh loại được số 0) · hỏi *"Bạn đồng ý cộng cổ tức tiền vào lãi của agent trong bảng so không?"*, người dùng: *"đồng ý công cổ tức"*.
+
+### Làm gì
+
+- `so_voi_agent.py` — module thuần: kỳ so, cộng cổ tức, loại lệnh có sự kiện quyền, rổ chung qua `paper_runner.build_benchmark`, mỗi bên qua `paper_metrics.vs_benchmark`, khoảng tin cậy của phần chênh, câu kết luận, chữ hiện. Chỉ `app.py` nhập (gác AST).
+- `lua_chon_nguoi_dung.ngay_mua_dau` — ngày (giờ VN) ghi lệnh mua đầu tiên chưa huỷ.
+- `app.py`: khối "So với agent" dưới ba danh sách, nút riêng *"📊 So với agent"*; giá 71 mã qua `VNStockCollectorAgent().collect` bằng 3 luồng, đệm 1800 giây; sự kiện quyền đọc TỪNG mã qua `lich_su_kien.lay_nhieu` (một lượt cho 71 mã bị cắt ở 100 dòng: hôm nay 25 dòng cho khoảng 3,7 tháng). Màn hình: một bảng ba dòng (Bạn · Agent · Bạn trừ agent), một dòng kết luận, một dòng số lệnh không tính, một ô gập "Cách tính và giới hạn"; cảnh báo chỉ hiện khi dữ liệu thiếu.
+
+**Cổ tức và cơ sở giá.** Sổ agent ghi giá THÔ lúc khớp (`paper_trading.PaperTradingJournal.fill_pending`, `fill_closing`); `chinh_thang_gia` chỉ chia giá vào khi lệch quá 5% và ghi ngày quét vào `nhat_ky.boi_canh`. Cộng: giá ra của bản sao lệnh + tổng D, D có ngày vào < ngày GDKHQ ≤ ngày ra và ngày GDKHQ sau ngày quét của lần chỉnh cuối. Đo ngày 24/12/2026 (`../vibe_logs_344/do_bac_dieu_chinh.py`): tại 13 trong 14 ngày GDKHQ cổ tức tiền kiểm được từ 04/09, chuỗi Entrade lệch giá thô VNDirect đúng (P − D)/P (lệch ≤ 0,001), tức `so_tien` là đ trên một cổ phiếu chưa điều chỉnh và chuỗi giá của rổ và của người dùng đã mang cổ tức.
+
+### QUYẾT ĐỊNH CỦA LEADER (ủy quyền 22/11/2026)
+
+Từ đề bài: rổ = 71 mã đang quét, MỘT rổ cho hai bên; nguồn cổ tức `lich_su_kien.lay_nhieu`; lệnh mang nhãn `SU_KIEN_TRONG_LUC_GIU` không tính, như C5; đọc sự kiện hỏng thì hiện dòng agent chưa cộng và nói ra; nút tải riêng; dưới 10 lệnh giữ như `vs_benchmark`; chỉ để hiện.
+
+Chín câu trả lời ở vòng grilling:
+
+1. Khoảng tin cậy mỗi bên 95%; của phần chênh ở `Z_BIEN_HAI` (2,30, khoảng 97,9%) vì bảng được mở đi mở lại — hai nhóm bootstrap độc lập. Người dùng chỉ đòi khoảng của phần chênh loại được số 0; mức chặt hơn là của leader. Cả hai giới hạn (lệnh chồng thời gian nên khoảng thật rộng hơn; 2,30 không bảo đảm khi xem không giới hạn) viết trên app.
+2. Công thức cổ tức như trên; lệnh đã chỉnh thang không nhận lại sự kiện đã nằm trong giá vào.
+3. (Khác đề xuất của phiên con) 3 luồng, không phải 6; đệm 1800 giây; hiện giờ tải cạnh bảng.
+4. Cổ tức tính GỘP ở mọi bên (chưa trừ thuế 5%).
+5. Đọc sự kiện hỏng (một mã bất kỳ): dòng agent chưa cộng, nói ra, kết luận ép về *"chưa đủ để kết luận"*.
+6. Cổ tức mà nguồn chưa ghi số tiền: loại lệnh ấy và đếm.
+7. Một mã không tải được giá: vẫn hiện số, nói *"Rổ tính trên k/71 mã"*, kết luận ép về *"chưa đủ để kết luận"*.
+8. Kỳ so: ngày tín hiệu agent từ ngày (giờ VN) ghi lệnh MUA đầu tiên chưa huỷ; lệnh sàn không nhận vẫn tính là đã ghi. Đang giữ: bạn đang giữ hoặc chờ bán; agent `OPEN` và `CLOSING`.
+9. (Khác đề xuất của phiên con) Lệnh agent có `STOCKDIV` · `KINDDIV` · `ISSUE` trong lúc giữ mà chưa nằm trong giá đã chỉnh thì LOẠI và đếm vào *"sự kiện quyền"*, không chỉ ghi một câu: chỉ ghi câu thì còn một chiều lệch in được *"bạn hơn"*.
+
+Phiên con tự quyết thêm (báo leader trong báo cáo cuối): giá tải gọi thẳng `VNStockCollectorAgent().collect`, không qua `nen_su_kien_quyen.tai_that` (module ấy có gác chỉ cho các dụng cụ và `run_daily` nhập); nhật ký chỉnh giá không đọc được thì loại lệnh và đếm.
+
+### Phép kiểm
+
+- `tests/test_so_voi_agent.py`: lệnh BỊA, không mạng; ba hàm của `app.py` chạy với `st` giả; năm ca cổ tức leader đòi (trước lần chỉnh thang, sau lần chỉnh, ngày GDKHQ trùng ngày vào, trùng ngày ra, lệnh và dòng sổ của người gọi không đổi).
+- Đột biến: 58/59 đỏ; phát sống là phát TƯƠNG ĐƯƠNG (lệnh chưa bán có giá ra rỗng nên lọc hay không đều không vào trung bình). Lượt đầu còn một phát sống thật: khoảng tin cậy của phần chênh không rút lại một nhóm mà không test nào thấy; đã thêm test (`../vibe_logs_344/dot_bien_344.py`, lượt chạy lại `dot_bien_344b.py`).
+- Chạy CẢ app dưới `AppTest` (`../vibe_logs_344/chay_app_344.py`: Sheets trong bộ nhớ, `GoogleSheet` thật bị chặn, lệnh agent BỊA, `vnstock_auth.ensure_api_key` bị thay; giá và sự kiện thật): không ngoại lệ; lần bấm đầu 18,3 giây (một lượt đo, máy này), vẽ lại khi giá còn trong đệm 0,7 giây.
+- Hai gác cũ đổi: `tests/test_lua_chon_nguoi_dung.py` nhận `so_voi_agent.py` là bên thứ hai được nhập `lua_chon_nguoi_dung`, và bơm hàm giả cho khối bảng so.
+
+### Giới hạn đã biết
+
+1. **OIL:** nguồn giá và nguồn sự kiện đặt ngày không hưởng quyền lệch nhau vài phiên (`do_oil.py`: Entrade đặt bậc (P − D)/P trước 28/08, VNDirect ghi GDKHQ 04/09 và giá tham chiếu sàn đổi ngày 04/09). Một lệnh qua khoảng ấy có thể lệch một đợt cổ tức ở phía người dùng hoặc rổ.
+2. Một mã không bao giờ tải được giá nữa sẽ chặn kết luận cho tới khi đổi danh sách 71 mã.
+3. Sự kiện hiếm mà bảng không xử: cổ tức tiền có ngày GDKHQ sau lần quét mà giá đã được nguồn điều chỉnh trước ngày ấy; lệnh khớp do lượt quét bù chạy SAU một ngày GDKHQ (giá vào đã mang điều chỉnh) — chưa gặp, chưa đo.
+4. Sửa tay trên Google Sheets app không phát hiện được (nêu trên app).
+5. Chưa xem bằng mắt trong trình duyệt (chỉ `AppTest`); chưa thử trên Streamlit Cloud.
+6. Với σ ≈ 7%/lệnh mỗi bên và 113 lệnh mỗi bên, phần chênh phải quá khoảng 2,1 điểm mới loại được số 0 (ƯỚC LƯỢNG, `6,967·√(2/113)·2,30`): câu *"bạn hơn"* / *"agent hơn"* sẽ hiếm khi hiện.
+
+### Sổ tay, đánh số, cổng
+
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 344`. **Đánh số:** BƯỚC 344; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7432 → 7496 (+64). **Năm cổng:** chạy một lần trên đúng commit đẩy lên bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_344/nam_cong`; kết quả ở mô tả PR.
