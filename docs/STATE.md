@@ -31887,6 +31887,7 @@ Bảy câu trả lời ở vòng grilling:
 - `tests/test_lua_chon_nguoi_dung.py`: 102 ca, không mạng, sổ `InMemorySheet`; ba hàm của `app.py` chạy với `st` giả. Đáp số giá tính tay (mua 20,050, bán 20,950, lãi ròng 4.0288%).
 - Đột biến **61/61 đỏ** (42 module luật, 7 `sheets_store`, 12 `app.py`), phát đầu là luật không nhìn trộm; mọi phát đều biên dịch được: `../vibe_logs_343/dot_bien_343.py`.
 - Chạy CẢ app dưới `AppTest` (`../vibe_logs_343/chay_app_343.py`: Sheets trong bộ nhớ, `GoogleSheet` thật bị chặn, giá từ nguồn công khai): không ngoại lệ ở các bước xem, tải giá, mua, mua lần hai (bị từ chối), huỷ. Số hiện ra đến từ một sổ GIẢ nên không ghi ở đây.
+- Một gác cũ đổi số: `tests/test_so_bai_hoc.py` đếm số lời gọi `load_stock_data` trực tiếp trong `app.py`, 2 → 3 (thêm lời gọi của `_nen_lua_chon`). Lượt năm cổng đầu (commit `4808b51`) đỏ cổng 1 và cổng 4 đúng ở chỗ ấy.
 
 ### Giả thuyết bị bác · ước lượng đã sai
 
