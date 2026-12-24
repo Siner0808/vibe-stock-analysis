@@ -550,12 +550,21 @@ def _doc_ke_hoach():
     return _gss.load_ke_hoach_from_google_sheets(_gss.backend_doc_chung())
 
 
+@st.cache_data(ttl=_gss_doc.TTL_DOC_APP, show_spinner=False)
+def _doc_lua_chon():
+    """Tab `lua_chon` — lệnh ảo CỦA NGƯỜI DÙNG (BƯỚC 343), CHỈ ĐỌC. `None` = kho ngoài chưa cấu hình."""
+    import sheets_store as _ss
+    b = _gss_doc.backend_doc_chung()
+    return None if b is None else _ss.doc_lua_chon(b)
+
+
 def _lam_moi_so():
     """Nút "Đọc lại sổ": xoá ba bản đệm của app VÀ bản đã đọc dùng chung, lượt vẽ kế đọc lại Sheets."""
     _gss_doc.lam_moi_doc()
     _doc_nhat_ky.clear()
     _doc_so_ban_tin.clear()
     _doc_ke_hoach.clear()
+    _doc_lua_chon.clear()
 
 
 # Sổ lệnh cho tab "Vị thế" và "Lịch sử giao dịch" (BƯỚC 175): CÙNG lần đọc (cùng
@@ -1022,6 +1031,101 @@ def _khoi_san_dau():
     cau = _sd.cau_trung_duong_that(_sd.ten_trung_duong_that(dv))
     if cau:
         st.caption(cau)
+
+
+def _nen_lua_chon(ma, tu_ngay):
+    """Nến ĐÃ ĐÓNG của `ma` cho tab lệnh ảo; None khi CHƯA bấm “Tải giá” hoặc lượt tải lỗi."""
+    if not st.session_state.get("lua_chon_co_gia"):
+        return None
+    import lua_chon_nguoi_dung as _lc
+    import san_giao_dich as _sg
+    df, tt, _ = load_stock_data(ma, tu_ngay, end_str, _sg.san_cua(ma, end_str))
+    if tt != "OK" or df is None or df.empty:
+        return None
+    return _lc.nen_da_dong(df, now_vn())
+
+
+def _ghi_lua_chon(hanh_dong, ma):
+    """Thêm MỘT dòng vào tab `lua_chon` của Sheets thật, đọc MỚI ngay trước khi ghi."""
+    import lua_chon_nguoi_dung as _lc
+    import sheets_store as _ss
+    b = _gss_doc.get_backend()
+    if b is None:
+        raise _lc.TuChoi("Kho ngoài (Google Sheets) chưa cấu hình nên không ghi được.")
+    return _lc.ghi(lambda: _ss.doc_lua_chon(b), lambda d: _ss.them_lua_chon(b, d),
+                   hanh_dong, ma, now_vn, _nen_lua_chon)
+
+
+def _khoi_ban_so_voi_agent():
+    """Tab "🆚 Bạn so với agent" (D4, BƯỚC 343), bước 1: người dùng tự ghi lệnh ẢO và xem chúng.
+
+    Chưa có phép so nào với agent. Nút ghi chỉ có khi máy này bật khoá ghi; giá chỉ tải sau khi bấm nút.
+    """
+    import lua_chon_nguoi_dung as _lc
+    import sheets_store as _ss
+    from vn100_symbols import CUSTOM_WATCHLIST_SYMBOLS as _MA_CHON
+    st.markdown("##### 🆚 Bạn so với agent — lệnh ảo của bạn")
+    st.caption(_lc.CAU_LENH_AO)
+    st.caption(_lc.CAU_T2)
+    if st.button("📥 Tải giá", key="lua_chon_tai_gia"):
+        st.session_state["lua_chon_co_gia"] = True
+    if _ss.cho_phep_ghi_lua_chon():
+        _ma = st.selectbox("Mã", _MA_CHON, key="lua_chon_ma")
+        _hanh_dong = None
+        for _cot, _nhan, _hd in zip(st.columns(3), ("Mua ảo", "Bán ảo", "Huỷ lệnh chờ"),
+                                    (_lc.MUA, _lc.BAN, _lc.HUY)):
+            if _cot.button(_nhan, key=f"lua_chon_{_hd}", width="stretch"):
+                _hanh_dong = _hd
+        if _hanh_dong:
+            try:
+                st.success(_lc.cau_da_ghi(_ghi_lua_chon(_hanh_dong, _ma)))
+            except _lc.TuChoi as _e:
+                st.error(str(_e))
+            except Exception as _e:
+                st.error(f"⚠️ Chưa ghi được — {type(_e).__name__}: {_e}")
+            _doc_lua_chon.clear()
+    else:
+        st.caption(_lc.CAU_CHI_XEM)
+    try:
+        _dong = _doc_lua_chon()
+    except Exception as _e:
+        st.warning(f"⚠️ Chưa đọc được sổ lệnh của bạn — {type(_e).__name__}: {_e}")
+        return
+    if _dong is None:
+        st.info("Kho ngoài (Google Sheets) chưa cấu hình nên chưa có sổ lệnh của bạn.")
+        return
+    if not _dong:
+        st.info("Chưa có lệnh ảo nào.")
+        return
+    if not st.session_state.get("lua_chon_co_gia"):
+        st.info(_lc.CAU_CHUA_TAI_GIA)
+        st.dataframe(pd.DataFrame(_lc.bang_dong_tho(_dong)), width="stretch", hide_index=True)
+        return
+    _nen = {}
+    with st.spinner("Tải giá…"):
+        for _m in sorted({str(d["symbol"]) for d in _dong}):
+            _tu = _lc.tu_ngay_tai_gia(_dong, _m)
+            if _tu:
+                _nen[_m] = _nen_lua_chon(_m, _tu)
+    _ket = _lc.dien_bien(_dong, _nen)
+    _bang = _lc.cac_bang(_ket, now_vn())
+    _thieu = [_m for _m, _n in _nen.items() if not _n]
+    if _thieu:
+        st.warning(f"⚠️ Chưa tải được giá: {', '.join(_thieu)}. Lệnh của các mã này chưa biết đã khớp chưa.")
+    for _ten, _khoa, _rong in (("Chờ khớp", "cho_khop", "Không có lệnh nào chờ khớp."),
+                               ("Đang giữ", "dang_giu", "Không giữ mã nào."),
+                               ("Đã bán", "da_ban", "Chưa có lệnh nào đã bán.")):
+        st.markdown(f"**{_ten}**")
+        if _bang[_khoa]:
+            st.dataframe(pd.DataFrame(_bang[_khoa]), width="stretch", hide_index=True)
+        else:
+            st.caption(_rong)
+    st.caption("Lệnh đang giữ chưa được tính vào kết quả nào.")
+    if _bang["khong_khop"]:
+        st.markdown("**Đã huỷ / không khớp**")
+        st.dataframe(pd.DataFrame(_bang["khong_khop"]), width="stretch", hide_index=True)
+    for _cau in _ket.bo_qua:
+        st.warning(f"⚠️ Bỏ qua {_cau}.")
 
 
 def _tip(chuoi) -> str:
@@ -2247,7 +2351,7 @@ with col_debate:
 # 7. TAB BOX (Bên dưới)
 # ═══════════════════════════════════════════════════════════════════
 num_open_positions = len(real_open_trades)
-t_pos, t_hist, t_tin, t_rep, t_fund, t_pipe, t_acct, t_bong, t_san_dau, t_suc_khoe = st.tabs([
+t_pos, t_hist, t_tin, t_rep, t_fund, t_pipe, t_acct, t_bong, t_san_dau, t_suc_khoe, t_ban_so = st.tabs([
     f"📌 Vị thế Danh mục ({num_open_positions})",
     f"📜 Lịch sử giao dịch ({so_lenh_dong:,})" if so_lenh_perf else "📜 Lịch sử giao dịch",
     "📰 Bản tin",
@@ -2262,6 +2366,7 @@ t_pos, t_hist, t_tin, t_rep, t_fund, t_pipe, t_acct, t_bong, t_san_dau, t_suc_kh
     "🔬 Kiểm định chiến lược",
     "🏟️ Sân đấu",
     "🩺 Sức khoẻ",
+    "🆚 Bạn so với agent",
 ])
 
 with t_pos:
@@ -2934,6 +3039,9 @@ with t_suc_khoe:
             f"xanh {_sk_dem[_sk.XANH]} · vàng {_sk_dem[_sk.VANG]} · đỏ {_sk_dem[_sk.DO]} · "
             f"chưa kiểm được {_sk_dem[_sk.CHUA_KIEM_DUOC]}. Cùng bảng này ở dòng lệnh: "
             "`python tools/suc_khoe.py`.")
+
+with t_ban_so:
+    _khoi_ban_so_voi_agent()
 
 # ── 8. FOOTER BAR ──────────────────────────────────────────────────
 # Đã bỏ "Gemini" (21/08/2026): chữ đó xuất hiện ĐÚNG MỘT LẦN trong

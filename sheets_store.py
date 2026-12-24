@@ -111,6 +111,12 @@ TAB_DECISIONS = "decisions"
 TAB_NHAT_KY = "nhat_ky"
 TAB_KE_HOACH = "ke_hoach"
 TAB_HAU_KIEM = "hau_kiem"
+#: Lệnh mua/bán ẢO do người dùng tự ghi (BƯỚC 343). KHÔNG thuộc sổ của agent: `push`/`pull` không chạm.
+#: Chỉ lưu quyết định, không lưu giá; luật ở `lua_chon_nguoi_dung` (file này KHÔNG nhập module ấy).
+TAB_LUA_CHON = "lua_chon"
+LUA_CHON_COLS = ("seq", "ghi_luc", "symbol", "hanh_dong")
+#: Khoá trong `.streamlit/secrets.toml` CỦA MÁY NGƯỜI DÙNG mở đường ghi tab `lua_chon`.
+KHOA_GHI_LUA_CHON = "CHO_PHEP_GHI_LUA_CHON"
 
 
 class SheetError(RuntimeError):
@@ -503,6 +509,48 @@ def them_hau_kiem(backend: SheetBackend, dong: list[dict]) -> int:
     backend.append_rows(
         TAB_HAU_KIEM, [[_to_cell(c, d.get(c)) for c in HAU_KIEM_COLS] for d in dong])
     return len(dong)
+
+
+def cho_phep_ghi_lua_chon(duong: Optional[pathlib.Path] = None) -> bool:
+    """Cửa ghi tab `lua_chon`, ĐÓNG mặc định: chỉ mở khi file secrets của máy này có khoá
+    `CHO_PHEP_GHI_LUA_CHON = true` ở mức ngoài cùng.
+
+    Đọc THẲNG file (không `st.secrets`). File vắng, khoá vắng, sai kiểu (chữ "true", số 1)
+    hay không đọc được đều là ĐÓNG: ở đây mọi nghi ngờ nghiêng về chỉ-xem.
+    """
+    p = pathlib.Path(DUONG_SECRETS if duong is None else duong)
+    try:
+        import toml
+        return toml.load(str(p)).get(KHOA_GHI_LUA_CHON) is True
+    except Exception:
+        return False
+
+
+def doc_lua_chon(backend: SheetBackend) -> list[dict]:
+    """CHỈ ĐỌC tab `lua_chon`. Tab rỗng hay chưa có thì `[]`; tiêu đề lệch thì NỔ."""
+    return _doc_tab(backend, TAB_LUA_CHON, LUA_CHON_COLS)
+
+
+def them_lua_chon(backend: SheetBackend, dong: dict,
+                  duong_secrets: Optional[pathlib.Path] = None) -> None:
+    """CHỈ THÊM một dòng vào tab `lua_chon` (BƯỚC 343). Không sửa, không xoá dòng nào.
+
+    Tự từ chối khi cửa ghi đóng, không tin nút bấm ở app. `seq` phải lớn hơn mọi `seq` đang có
+    (đọc lại ngay trước khi ghi), tiêu đề lệch thì NỔ; tab rỗng thì ghi tiêu đề trước.
+    """
+    if not cho_phep_ghi_lua_chon(duong_secrets):
+        raise SheetError(f"Máy này chưa bật {KHOA_GHI_LUA_CHON} nên không ghi tab '{TAB_LUA_CHON}'.")
+    hien_co = _co_du_lieu(backend.read_rows(TAB_LUA_CHON))
+    if hien_co:
+        _kiem_tra_header(TAB_LUA_CHON, hien_co[0], LUA_CHON_COLS)
+        i = LUA_CHON_COLS.index("seq")
+        lon_nhat = max((int(r[i]) for r in hien_co[1:]), default=0)
+        if int(dong["seq"]) <= lon_nhat:
+            raise SheetError(f"Tab '{TAB_LUA_CHON}': seq {dong['seq']} không lớn hơn {lon_nhat} đang có "
+                             "(có dòng vừa được ghi nơi khác). Không ghi.")
+    else:
+        backend.write_all(TAB_LUA_CHON, [list(LUA_CHON_COLS)])
+    backend.append_rows(TAB_LUA_CHON, [[_to_cell(c, dong.get(c)) for c in LUA_CHON_COLS]])
 
 
 def _dem_dong(rows: list[list[str]]) -> int:
