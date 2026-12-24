@@ -12,8 +12,9 @@ Ba lệnh con, workflow `gui-ban-tin-telegram.yml` gọi lần lượt:
   gửi (không phải phiên, sổ chưa có ngày mới) là mã thoát 0 với `san_sang=false`; không đọc được
   sổ là mã thoát 2 (job đỏ — GitHub gửi email). Sau bản tin nó nối một khối "ngày không hưởng
   quyền trong 5 phiên tới" của cả rổ quét (`lich_su_kien.khoi_ban_tin`, nguồn VNDirect, CHỈ ĐỂ HIỆN,
-  BƯỚC 340). Không đọc được thì khối nói vậy và log mang một `::warning::`, mã thoát vẫn 0. Không
-  có bản tin thì không gọi VNDirect.
+  BƯỚC 340). Sau nó là khối "cổ phiếu mới được giao dịch trong 5 phiên tới" (`lich_su_kien.khoi_cp_moi`,
+  yêu cầu riêng, BƯỚC 342). Khối nào không đọc được thì khối đó nói vậy và log mang một `::warning::`,
+  mã thoát vẫn 0. Không có bản tin thì không gọi VNDirect.
 · `gui` — đọc `tin.txt`, tách ≤ 4096 ký tự, POST `sendMessage`. Thiếu `TELEGRAM_BOT_TOKEN` hay
   `TELEGRAM_CHAT_ID` thì `::warning::` rồi thoát 0 (chưa cấu hình không phải sự cố). Telegram trả
   lỗi thì thoát 1. Gửi XONG mới ghi dấu `.ban_tin_telegram/da_gui/<ngày>.txt` (workflow lưu dấu
@@ -147,9 +148,9 @@ def _hom_nay_vn() -> str:
     return datetime.datetime.now(MUI_GIO_VN).date().isoformat()
 
 
-def _canh_bao_lich(ly_do: str) -> str:
+def _canh_bao_lich(ly_do: str, ten: str = "Lịch sự kiện") -> str:
     """Một lệnh `::warning::`; ép lý do về MỘT dòng và khoá `%` để nó không chèn được lệnh khác."""
-    return "::warning::Lịch sự kiện: " + " ".join(ly_do.split()).replace("%", "%25")
+    return f"::warning::{ten}: " + " ".join(ly_do.split()).replace("%", "%25")
 
 
 def chuan_bi(a, keo=None, vni=None, hom_nay=None, thu_muc: Path | None = None,
@@ -195,7 +196,11 @@ def chuan_bi(a, keo=None, vni=None, hom_nay=None, thu_muc: Path | None = None,
                                                http=su_kien_http, ngu=ngu)
     if loi_lich:
         print(_canh_bao_lich(loi_lich))
-    van_ban = f"{van_ban}\n\n{khoi}"
+    khoi_moi, loi_moi = lich_su_kien.khoi_cp_moi(CUSTOM_WATCHLIST_SYMBOLS, ngay,
+                                                 http=su_kien_http, ngu=ngu)
+    if loi_moi:
+        print(_canh_bao_lich(loi_moi, "Cổ phiếu mới về sàn"))
+    van_ban = f"{van_ban}\n\n{khoi}\n\n{khoi_moi}"
     thu_muc.mkdir(parents=True, exist_ok=True)
     (thu_muc / TEP_TIN).write_text(van_ban, encoding="utf-8")
     print(f"Đã dựng bản tin ngày {ngay}: {len(van_ban)} ký tự, "

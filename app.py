@@ -47,7 +47,7 @@ import chuoi_chi_so as _cc          # Dow phần 2 (BƯỚC 313): bốn alias d�
 import dow_hai_chi_so as _d2
 import lich_giao_dich as _lgd
 import cau_truc_gia as _ctg2        # alias riêng: `_ctg` là của gác phần 1
-import lich_su_kien as _lsk         # ngày GDKHQ của mã đang xem, CHỈ ĐỂ HIỆN (BƯỚC 339)
+import lich_su_kien as _lsk         # ngày GDKHQ và cổ phiếu mới về sàn của mã đang xem, CHỈ ĐỂ HIỆN (339, 342)
 
 # ── Animated Brand Logo Generator ─────────────────────────────────
 def get_animated_logo_html(size=44, uid="sb"):
@@ -1999,6 +1999,20 @@ def _su_kien_cua_ma(ma: str, hom_nay: str):
         return _lsk.ket_qua_loi(e)
 
 
+# Cổ phiếu mới về sàn (BƯỚC 342): yêu cầu RIÊNG, cùng hai lớp đệm, nên hỏng cái này không đụng cái kia.
+@st.cache_data(ttl=_lsk.TTL_DUOC_GIAY, show_spinner=False)
+def _cp_moi_doc_duoc(ma: str, hom_nay: str):
+    return _lsk.lay_cp_moi(ma, hom_nay)
+
+
+@st.cache_data(ttl=_lsk.TTL_LOI_GIAY, show_spinner=False)
+def _cp_moi_cua_ma(ma: str, hom_nay: str):
+    try:
+        return _cp_moi_doc_duoc(ma, hom_nay)
+    except Exception as e:
+        return _lsk.ket_qua_loi(e)
+
+
 # ═══════════════════════════════════════════════════════════════════
 # 6. SPLIT DASHBOARD (Chart 65% | Debate Council 35%)
 # ═══════════════════════════════════════════════════════════════════
@@ -2026,6 +2040,11 @@ with col_chart:
     _chu_sk = _lsk.dong_chu(symbol, _su_kien_cua_ma(symbol, _hom_nay_sk), _hom_nay_sk)
     st.markdown(f'<div class="su-kien" title="Nguồn: {_lsk.NGUON}">'
                 f'{_html.escape(_chu_sk)}</div>', unsafe_allow_html=True)
+    # Cổ phiếu mới về sàn trong 20 phiên tới (BƯỚC 342): không có đợt nào thì không có dòng.
+    _chu_cp_moi = _lsk.dong_cp_moi(symbol, _cp_moi_cua_ma(symbol, _hom_nay_sk), _hom_nay_sk)
+    if _chu_cp_moi:
+        st.markdown(f'<div class="su-kien" title="Nguồn: {_lsk.NGUON}">'
+                    f'{_html.escape(_chu_cp_moi)}</div>', unsafe_allow_html=True)
 
     # ── BA KHUNG THỜI GIAN D-W-M — CHỈ ĐỂ HIỆN (BƯỚC 171, mốc B5) ─────
     #

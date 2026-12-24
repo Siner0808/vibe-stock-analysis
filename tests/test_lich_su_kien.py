@@ -1,4 +1,5 @@
-"""Gác `lich_su_kien` — ngày giao dịch không hưởng quyền, CHỈ ĐỂ HIỆN (BƯỚC 339 và 340, D1).
+"""Gác `lich_su_kien` — ngày giao dịch không hưởng quyền (BƯỚC 339 và 340) và cổ phiếu mới về sàn
+(BƯỚC 342), CHỈ ĐỂ HIỆN, mốc D1.
 
 Không mạng: `requests.get` và `http` đều được thay. Dòng mẫu là dòng THẬT đọc từ VNDirect
 ngày 22/12/2026. Năm tầng: (1) phân tích và chữ hiện, (2) gọi mạng và thử lại, (3) dây nối ở
@@ -540,6 +541,355 @@ def test_khoi_hong_o_cho_khac_nguon_cung_khong_nem(monkeypatch):
     monkeypatch.setattr(lsk, "_chu_khoi", no)
     assert _khoi([DHG]) == (f"{LOI_KHOI}TypeError.", "TypeError")
     assert lsk.khoi_ban_tin(RO, "không phải ngày")[1] == "ValueError"
+
+
+# ───────────────────────── cổ phiếu mới về sàn (BƯỚC 342) ─────────────────────────
+
+def _niem_yet(ma: str, ngay: str, so) -> dict:
+    return {"code": ma, "type": "LISTED", "typeDesc": "GD bổ sung", "numberOfShares": so,
+            "effectiveDate": ngay, "locale": "VN"}
+
+
+# Số và ngày là dòng THẬT đọc ngày 22/12/2026.
+DXG_BA_DOT = [_niem_yet("DXG", "2026-12-28", so) for so in (390642.0, 2250000.0, 388824.0)]
+PDR = _niem_yet("PDR", "2026-12-23", 18000000.0)
+NVL = _niem_yet("NVL", "2027-01-04", 163658391.0)
+PNJ_HAI_DOT = [_niem_yet("PNJ", "2027-01-06", so) for so in (1305599.0, 2623998.0)]
+VHM_GIAM = _niem_yet("VHM", "2025-01-03", -246955484.0)      # giảm cổ phiếu, không phải cổ phiếu mới
+CHU_DXG = "📦 28/12/2026 (còn 4 phiên): thêm 3,029,466 cp được giao dịch."
+LOI_CP = "📦 Chưa đọc được lịch cổ phiếu mới về sàn của DXG từ VNDirect: "
+
+
+def _nguon(cac_dong: list, tong=None):
+    return lambda _: {"data": cac_dong, "totalElements": len(cac_dong) if tong is None else tong}
+
+
+def _chu_cp(ma: str, cac_dong: list, hom_nay: str = HOM_NAY) -> str:
+    return lsk.dong_cp_moi(ma, lsk.lay_cp_moi(ma, hom_nay, http=_nguon(cac_dong)), hom_nay)
+
+
+def test_hang_so_cua_dong_cp_moi():
+    assert (lsk.LOAI_CP_MOI, lsk.SO_PHIEN_CP_MOI_APP, lsk.SO_PHIEN_TOI) == ("LISTED", 20, 5)
+    assert lsk.LOAI == ("DIVIDEND", "STOCKDIV", "KINDDIV", "ISSUE")
+
+
+def test_ca_DXG_that_ba_dot_cong_lai_ra_dung_cau_nguoi_dung_da_xem():
+    kq = lsk.lay_cp_moi("DXG", HOM_NAY, http=_nguon(DXG_BA_DOT))
+    assert kq == lsk.KetQua(lsk.CO, (lsk.CoPhieuMoi("2026-12-28", 3029466.0),))
+    assert lsk.dong_cp_moi("DXG", kq, HOM_NAY) == CHU_DXG
+
+
+@pytest.mark.parametrize("ma, cac_dong, chu", [
+    ("PDR", [PDR], "📦 23/12/2026 (còn 1 phiên): thêm 18,000,000 cp được giao dịch."),
+    ("NVL", [NVL], "📦 04/01/2027 (còn 8 phiên): thêm 163,658,391 cp được giao dịch."),
+    ("PNJ", PNJ_HAI_DOT, "📦 06/01/2027 (còn 10 phiên): thêm 3,929,597 cp được giao dịch."),
+])
+def test_cac_ma_that_khac(ma, cac_dong, chu):
+    assert _chu_cp(ma, cac_dong) == chu
+
+
+def test_yeu_cau_RIENG_chi_LISTED_chan_ca_hai_dau_ngay(monkeypatch):
+    goi, nghi = _mang(monkeypatch, _phan_hoi(200, {"data": DXG_BA_DOT, "totalElements": 3}))
+    assert lsk.lay_cp_moi("DXG", HOM_NAY, ngu=nghi.append).trang_thai == lsk.CO
+    (url, kw), = goi
+    assert url == "https://api-finfo.vndirect.com.vn/v4/events"
+    assert kw["params"] == {
+        "q": "locale:VN~code:DXG~type:LISTED~effectiveDate:gte:2026-12-22~effectiveDate:lte:2027-01-20",
+        "sort": "effectiveDate:asc", "size": 100}
+    assert kw["headers"] == {"User-Agent": USER_AGENT, "Accept": "*/*"}
+    assert (kw["timeout"], nghi) == (4, [])
+
+
+def test_20_phien_SAU_hom_nay_ket_thuc_o_20_01():
+    phien = lsk.cac_phien_toi(HOM_NAY, lsk.SO_PHIEN_CP_MOI_APP)
+    assert (len(phien), phien[0], phien[-1]) == (20, "2026-12-23", "2027-01-20")
+
+
+@pytest.mark.parametrize("ngay, chu", [
+    ("2026-12-21", ""),                                                       # đã qua
+    ("2026-12-22", "📦 Hôm nay (22/12/2026): thêm 500 cp được giao dịch."),    # hôm nay tính
+    ("2027-01-20", "📦 20/01/2027 (còn 20 phiên): thêm 500 cp được giao dịch."),
+    ("2027-01-21", ""),                                                       # quá phiên thứ 20
+])
+def test_hai_bien_cua_cua_so(ngay, chu):
+    assert _chu_cp("DXG", [_niem_yet("DXG", ngay, 500.0)]) == chu
+
+
+def test_nhieu_ngay_len_mot_dong_gan_truoc_xa_sau():
+    cac_dong = [_niem_yet("PDR", "2027-01-06", 3929597.0), _niem_yet("PDR", "2027-01-20", 7.0), PDR]
+    assert _chu_cp("PDR", cac_dong) == (
+        "📦 23/12/2026 (còn 1 phiên): thêm 18,000,000 cp được giao dịch. Sau đó: 06/01/2027 (còn 10 phiên) "
+        "— thêm 3,929,597 cp; 20/01/2027 (còn 20 phiên) — thêm 7 cp.")
+
+
+def test_ngay_khong_phai_phien_trong_cua_so_van_hien_khong_kem_so_phien():
+    assert _chu_cp("DXG", [_niem_yet("DXG", "2026-12-26", 500.0)]) == (       # thứ Bảy
+        "📦 26/12/2026: thêm 500 cp được giao dịch.")
+
+
+def test_dong_am_VHM_that_KHONG_phai_co_phieu_moi():
+    # Dòng thật ở ngày thật (bảng lịch của repo không phủ 01/2025 nên đi qua hàm phân tích thuần) ...
+    assert lsk.phan_tich_cp_moi({"data": [VHM_GIAM]}, "VHM", "2025-01-02", "2025-02-07") == ()
+    # ... và đúng số ấy đặt vào cửa sổ hôm nay, qua đường của app.
+    kq = lsk.lay_cp_moi("VHM", HOM_NAY, http=_nguon([_dong(VHM_GIAM, effectiveDate="2026-12-23")]))
+    assert kq == lsk.KetQua(lsk.KHONG_CO)
+    assert lsk.dong_cp_moi("VHM", kq, HOM_NAY) == ""
+
+
+def test_dong_am_bo_TRUOC_khi_cong_khong_tru_vao_dong_duong():
+    am = _niem_yet("DXG", "2026-12-28", -3000000.0)
+    assert _chu_cp("DXG", [*DXG_BA_DOT, am]) == CHU_DXG
+    assert _chu_cp("DXG", [am, _niem_yet("DXG", "2026-12-28", 3000000.0)]) == (
+        "📦 28/12/2026 (còn 4 phiên): thêm 3,000,000 cp được giao dịch.")
+
+
+def test_loai_khac_bi_bo_du_thieu_ngay_va_so():
+    khac = [_dong(HCM, code="DXG", effectiveDate=...), _dong(HCM, code="DXG", type="meetingRight")]
+    assert _chu_cp("DXG", khac) == ""
+    assert _chu_cp("DXG", khac + DXG_BA_DOT) == CHU_DXG
+
+
+def test_khong_co_dot_nao_thi_KHONG_co_dong():
+    assert _chu_cp("ACB", []) == ""
+
+
+def _cp_hong(**doi) -> list:
+    return [DXG_BA_DOT[0], _dong(DXG_BA_DOT[1], **doi)]
+
+
+CP_HONG = {
+    "thieu_so": _nguon(_cp_hong(numberOfShares=...)),
+    "so_None": _nguon(_cp_hong(numberOfShares=None)),
+    "so_0": _nguon(_cp_hong(numberOfShares=0)),
+    "so_0_thuc": _nguon(_cp_hong(numberOfShares=0.0)),
+    "so_la_chu": _nguon(_cp_hong(numberOfShares="2250000")),
+    "so_dung_sai": _nguon(_cp_hong(numberOfShares=True)),
+    "so_nan": _nguon(_cp_hong(numberOfShares=float("nan"))),
+    "so_vo_cung": _nguon(_cp_hong(numberOfShares=float("inf"))),
+    "so_am_vo_cung": _nguon(_cp_hong(numberOfShares=float("-inf"))),
+    "thieu_ngay": _nguon(_cp_hong(effectiveDate=...)),
+    "ngay_kieu_viet": _nguon(_cp_hong(effectiveDate="28/12/2026")),
+    "thieu_loai": _nguon(_cp_hong(type=...)),
+    "loai_la_so": _nguon(_cp_hong(type=1)),
+    "ma_khac": _nguon(_cp_hong(code="SSI")),
+    "thieu_ma": _nguon(_cp_hong(code=...)),
+    "dong_la_chu": _nguon(["DXG"]),
+    "bi_cat": _nguon(DXG_BA_DOT, tong=4),
+    "thieu_data": lambda _: {"totalElements": 0},
+}
+
+
+@pytest.mark.parametrize("ten", sorted(CP_HONG))
+def test_dong_khong_doc_duoc_thanh_LOI_khong_bao_gio_thanh_khong_co(ten):
+    with pytest.raises(lsk.LichSuKienLoi) as e:
+        lsk.lay_cp_moi("DXG", HOM_NAY, http=CP_HONG[ten])
+    assert lsk.dong_cp_moi("DXG", lsk.ket_qua_loi(e.value), HOM_NAY) == LOI_CP + "phản hồi không đúng dạng."
+
+
+def test_nguon_hong_thi_thu_hai_lan_roi_noi_chua_doc_duoc(monkeypatch):
+    goi, nghi = _mang(monkeypatch, _phan_hoi(503), _phan_hoi(503))
+    with pytest.raises(lsk.LichSuKienLoi) as e:
+        lsk.lay_cp_moi("DXG", HOM_NAY, ngu=nghi.append)
+    assert lsk.dong_cp_moi("DXG", lsk.ket_qua_loi(e.value), HOM_NAY) == LOI_CP + "HTTP 503 sau 2 lần thử."
+    assert (len(goi), nghi) == (2, [0.5])
+
+
+@pytest.mark.parametrize("ma", ["", "dxg", "DXG,SSI", "DXG~type:x"])
+def test_cp_moi_ma_sai_dang_thi_KHONG_goi_mang(ma):
+    def cam(_):
+        raise AssertionError("không được gọi mạng")
+    with pytest.raises(lsk.LichSuKienLoi) as e:
+        lsk.lay_cp_moi(ma, HOM_NAY, http=cam)
+    assert str(e.value) == "mã không đúng dạng"
+
+
+def test_lich_khong_du_20_phien_thi_NOI_va_KHONG_hoi_nguon():
+    def cam(_):
+        raise AssertionError("không được gọi mạng")
+    kq = lsk.lay_cp_moi("DXG", "2027-12-06", http=cam)
+    assert kq == lsk.KetQua(lsk.HET_LICH)
+    assert lsk.dong_cp_moi("DXG", kq, "2027-12-06") == (
+        "📦 Chưa xác định được 20 phiên tới sau 06/12/2027 (bảng lịch giao dịch phủ tới 31/12/2027), nên "
+        "chưa tra cổ phiếu mới về sàn.")
+    assert lsk.lay_cp_moi("DXG", "2027-12-03", http=_nguon([])).trang_thai == lsk.KHONG_CO   # vừa đủ
+
+
+# ── dây nối dòng 📦 ở app.py ──
+
+def test_hai_lop_dem_cp_moi_dung_dung_hai_TTL():
+    assert [ast.unparse(d) for d in _ham_app("_cp_moi_doc_duoc").decorator_list] == [
+        "st.cache_data(ttl=_lsk.TTL_DUOC_GIAY, show_spinner=False)"]
+    assert [ast.unparse(d) for d in _ham_app("_cp_moi_cua_ma").decorator_list] == [
+        "st.cache_data(ttl=_lsk.TTL_LOI_GIAY, show_spinner=False)"]
+
+
+def _hai_lop_dem_cp(lay_cp_moi):
+    gia = SimpleNamespace(lay_cp_moi=lay_cp_moi, ket_qua_loi=lsk.ket_qua_loi,
+                          TTL_DUOC_GIAY=lsk.TTL_DUOC_GIAY, TTL_LOI_GIAY=lsk.TTL_LOI_GIAY)
+    mt = _chay_cau_lenh([_ham_app("_cp_moi_doc_duoc"), _ham_app("_cp_moi_cua_ma")], {"st": st, "_lsk": gia})
+    mt["_cp_moi_doc_duoc"].clear()
+    mt["_cp_moi_cua_ma"].clear()
+    return mt
+
+
+def test_cp_moi_doc_duoc_thi_lop_TRONG_giu_loi_thi_KHONG():
+    goi = []
+
+    def lay(ma, hom_nay):
+        goi.append((ma, hom_nay))
+        if ma == "HONG":
+            raise lsk.LichSuKienLoi("HTTP 503 sau 2 lần thử")
+        return lsk.KetQua(lsk.KHONG_CO)
+
+    doc = _hai_lop_dem_cp(lay)["_cp_moi_cua_ma"]
+    assert doc("DXG", HOM_NAY).trang_thai == lsk.KHONG_CO
+    assert doc("HONG", HOM_NAY) == lsk.KetQua(lsk.LOI, ly_do="HTTP 503 sau 2 lần thử")
+    doc("DXG", HOM_NAY), doc("HONG", HOM_NAY)
+    assert len(goi) == 2
+    doc.clear()                      # lớp ngoài hết hạn
+    doc("DXG", HOM_NAY), doc("HONG", HOM_NAY)
+    assert [m for m, _ in goi] == ["DXG", "HONG", "HONG"]
+
+
+def _ve_hai_dong(kq_quyen, kq_cp) -> list:
+    """Chạy NGUYÊN năm câu lệnh của `app.py` từ `_hom_nay_sk`: dòng 📅 rồi dòng 📦."""
+    than, dau = _khoi_ve()
+    radio = next(i for i, s in enumerate(than) if "khung_thoi_gian_chon" in ast.unparse(s))
+    assert dau + 4 < radio and ast.unparse(than[dau + 4]).startswith("if _chu_cp_moi:")
+    ve = []
+
+    def doc(kq):
+        def f(ma, hom_nay):
+            assert (ma, hom_nay) == ("DXG", HOM_NAY)
+            return kq
+        return f
+
+    _chay_cau_lenh(than[dau:dau + 5], {
+        "st": SimpleNamespace(markdown=lambda chu, **kw: ve.append((chu, kw))), "_html": html,
+        "symbol": "DXG", "now_vn": lambda: __import__("datetime").datetime(2026, 12, 22, 10, 0),
+        "_su_kien_cua_ma": doc(kq_quyen), "_cp_moi_cua_ma": doc(kq_cp), "_lsk": lsk})
+    assert all(kw == {"unsafe_allow_html": True} for _, kw in ve)
+    return [chu for chu, _ in ve]
+
+
+def _o(chu: str) -> str:
+    return f'<div class="su-kien" title="Nguồn: VNDirect">{chu}</div>'
+
+
+CHUA_CO_APP = ("📅 Chưa có sự kiện nào làm đổi giá (cổ tức, cổ phiếu thưởng, quyền mua) được công bố cho "
+               "DXG (nguồn: VNDirect).")
+CO_CP = lsk.KetQua(lsk.CO, (lsk.CoPhieuMoi("2026-12-28", 3029466.0),))
+
+
+def test_app_ma_khong_co_gi_sap_ve_thi_KHONG_co_dong_cp_moi():
+    assert _ve_hai_dong(lsk.KetQua(lsk.KHONG_CO), lsk.KetQua(lsk.KHONG_CO)) == [_o(CHUA_CO_APP)]
+
+
+def test_app_dong_cp_moi_nam_DUOI_dong_quyen():
+    assert _ve_hai_dong(lsk.KetQua(lsk.KHONG_CO), CO_CP) == [_o(CHUA_CO_APP), _o(CHU_DXG)]
+
+
+def test_app_hai_dong_doc_lap_va_loi_duoc_escape():
+    hong = lsk.KetQua(lsk.LOI, ly_do="<b>x</b>")
+    loi_an_toan = "&lt;b&gt;x&lt;/b&gt;."
+    assert _ve_hai_dong(lsk.KetQua(lsk.KHONG_CO), hong) == [_o(CHUA_CO_APP), _o(LOI_CP + loi_an_toan)]
+    assert _ve_hai_dong(hong, CO_CP) == [
+        _o("📅 Chưa đọc được lịch sự kiện của DXG từ VNDirect: " + loi_an_toan), _o(CHU_DXG)]
+
+
+# ── khối 📦 trong bản tin ──
+
+DAU_CP = "📦 Cổ phiếu mới được giao dịch trong 5 phiên tới (5 mã theo dõi, nguồn: VNDirect):"
+CHUA_CO_CP = ("📦 Trong 5 phiên tới, chưa có đợt cổ phiếu mới nào được công bố cho 5 mã theo dõi "
+              "(nguồn: VNDirect).")
+LOI_KHOI_CP = "📦 Chưa đọc được lịch cổ phiếu mới về sàn từ VNDirect: "
+RO_CP = ("PDR", "DXG", "NVL", "PNJ", "VHM")
+
+
+def _khoi_cp(cac_dong: list, ngay: str = NGAY_BT, ro=RO_CP, tong=None):
+    return lsk.khoi_cp_moi(ro, ngay, http=_nguon(cac_dong, tong))
+
+
+def test_khoi_cp_moi_ra_dung_chu_va_cong_cac_dot():
+    assert _khoi_cp([PDR, *DXG_BA_DOT, NVL, *PNJ_HAI_DOT]) == ("\n".join([
+        DAU_CP,
+        "• 23/12 PDR: thêm 18,000,000 cp",
+        "• 28/12 DXG: thêm 3,029,466 cp"]), "")
+
+
+def test_khoi_cp_moi_hoi_MOT_luot_rieng_dung_hai_dau_ngay():
+    goi = []
+
+    def http(tham_so):
+        goi.append(tham_so)
+        return {"data": [], "totalElements": 0}
+
+    assert lsk.khoi_cp_moi(RO_CP, NGAY_BT, http=http) == (CHUA_CO_CP, "")
+    assert goi == [{
+        "q": "locale:VN~code:PDR,DXG,NVL,PNJ,VHM~type:LISTED"
+             "~effectiveDate:gte:2026-12-23~effectiveDate:lte:2026-12-29",
+        "sort": "effectiveDate:asc", "size": 100}]
+
+
+def test_khoi_cp_moi_hai_bien_va_xep_theo_ngay_roi_ma_ke_ca_qua_nam_moi():
+    cac_dong = [_niem_yet(ma, ngay, 5.0) for ma, ngay in
+                [("PDR", "2027-01-05"), ("VHM", "2026-12-29"), ("DXG", "2026-12-29"), ("NVL", "2027-01-04"),
+                 ("PNJ", "2026-12-28"), ("PNJ", "2027-01-06")]]
+    chu, ly_do = _khoi_cp(cac_dong, ngay="2026-12-28")     # cửa sổ 29/12 → 05/01
+    assert ly_do == ""
+    assert chu.splitlines()[1:] == ["• 29/12 DXG: thêm 5 cp", "• 29/12 VHM: thêm 5 cp",
+                                    "• 04/01 NVL: thêm 5 cp", "• 05/01 PDR: thêm 5 cp"]
+
+
+def test_khoi_cp_moi_chi_co_dong_am_thi_noi_chua_co():
+    assert _khoi_cp([_niem_yet("VHM", "2026-12-23", -246955484.0)]) == (CHUA_CO_CP, "")
+
+
+def test_khoi_cp_moi_so_ma_va_so_phien_duoc_TINH():
+    chu, _ = _khoi_cp([], ro=("DXG", "PDR"))
+    assert "công bố cho 2 mã theo dõi" in chu
+    chu, _ = _khoi_cp([PDR], ro=("DXG", "PDR", "NVL"))
+    assert "(3 mã theo dõi, nguồn: VNDirect)" in chu
+
+
+def test_khoi_cp_moi_so_phien_trong_chu_suy_tu_hang_so(monkeypatch):
+    monkeypatch.setattr(lsk, "SO_PHIEN_TOI", 3)
+    monkeypatch.setattr(lsk, "cac_phien_toi", lambda ngay: ("2026-12-23", "2026-12-24", "2026-12-25"))
+    assert _khoi_cp([])[0].startswith("📦 Trong 3 phiên tới,")
+    assert "trong 3 phiên tới" in _khoi_cp([PDR])[0]
+
+
+@pytest.mark.parametrize("cac_dong, tong", [
+    ([PDR], 2),
+    ([PDR, _niem_yet("SSI", "2026-12-23", 5.0)], None),
+    ([PDR, _niem_yet("DXG", "2026-12-28", 0.0)], None),
+    ([PDR, _dong(NVL, effectiveDate=...)], None),
+    ([PDR, "DXG"], None),
+], ids=["bi_cat", "ma_la", "so_0", "thieu_ngay", "dong_la_chu"])
+def test_khoi_cp_moi_mot_dong_khong_doc_duoc_lam_CA_khoi_thanh_loi(cac_dong, tong):
+    assert _khoi_cp(cac_dong, tong=tong) == (f"{LOI_KHOI_CP}phản hồi không đúng dạng.",
+                                             "phản hồi không đúng dạng")
+
+
+@pytest.mark.parametrize("loi, ly_do", [
+    (RuntimeError("x"), "RuntimeError"),
+    (lsk.LichSuKienLoi("dòng một\n::error::hai\r\nba"), "dòng một ::error::hai ba"),
+])
+def test_khoi_cp_moi_KHONG_NEM_va_ly_do_nam_tren_MOT_dong(loi, ly_do):
+    def http(_):
+        raise loi
+    assert lsk.khoi_cp_moi(RO_CP, NGAY_BT, http=http) == (f"{LOI_KHOI_CP}{ly_do}.", ly_do)
+
+
+def test_khoi_cp_moi_ro_sai_dang_va_lich_het_thi_KHONG_goi_mang():
+    def cam(_):
+        raise AssertionError("không được gọi mạng")
+    assert lsk.khoi_cp_moi(("dxg",), NGAY_BT, http=cam) == (
+        f"{LOI_KHOI_CP}mã không đúng dạng.", "mã không đúng dạng")
+    assert lsk.khoi_cp_moi(RO_CP, "2027-12-30", http=cam) == (
+        "📦 Chưa xác định được 5 phiên tới sau 30/12/2027 (bảng lịch giao dịch phủ tới 31/12/2027), nên "
+        "chưa tra cổ phiếu mới về sàn.",
+        "bảng lịch giao dịch không đủ 5 phiên sau 2027-12-30")
 
 
 # ───────────────────────── chỉ hai nơi được nhập ─────────────────────────
