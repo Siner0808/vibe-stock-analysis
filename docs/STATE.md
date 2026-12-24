@@ -31835,3 +31835,76 @@ Chưa có: *"📦 Trong 5 phiên tới, chưa có đợt cổ phiếu mới nào
 ### Sổ tay, đánh số, cổng
 
 BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 342`. **Đánh số:** BƯỚC 342; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7267 → 7330 (+63). **Năm cổng:** chạy một lần trên đúng commit đẩy lên bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_342/nam_cong`; kết quả ở mô tả PR.
+
+## BƯỚC 343 — TAB "🆚 Bạn so với agent", BƯỚC 1/2: NGƯỜI DÙNG GHI LỆNH MUA/BÁN ẢO TRÊN MÁY MÌNH, GIÁ LUÔN LẤY TỪ PHIÊN KẾ TIẾP (24/12/2026)
+
+**Mốc:** D4
+
+Mốc D4 (*Chế độ "bạn so với agent"*, `docs/LO-TRINH.md`), mở sớm theo lựa chọn của người dùng. Phiên con của leader. Nhánh `app/ban-so-voi-agent-343` từ `origin/main` `6a5ee8a` (PR #385); worktree ngoài repo `vibe_wt_343`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_343/`. **Sổ, luật, đường quét, bản tin của agent không đổi; không chạm file luật nào; phiên con không đọc và không ghi Google Sheets thật.**
+
+### Người dùng chọn (24/12/2026; nhãn là lựa chọn người dùng bấm, chữ sau dấu gạch là của leader)
+
+- Tin mở việc: *"làm theo đề xuất của bạn đi"*.
+- *"App trên máy bạn (Recommended)"* — nút ghi chỉ hiện khi mở app trên máy người dùng; app trên mạng chỉ xem; một tab MỚI trên Google Sheets, tách khỏi sổ của agent.
+- *"Bạn tự bấm bán (Recommended)"* — lệnh chưa bán hiện riêng là đang giữ, không tính vào kết quả.
+- *"71 mã agent đang quét (Recommended)"*.
+- *"Chênh so với rổ, mỗi lệnh (Recommended)"* · *"Từ lệnh đầu của bạn (Recommended)"* · *"Mỗi bên đủ 113 lệnh đóng (Recommended)"* (và khoảng tin cậy của phần chênh loại được số 0) — ba câu này cho BƯỚC 344.
+- *"Duyệt, làm luôn (Recommended)"* — hai bước; sổ chỉ lưu mã, mua hay bán, giờ ghi; mỗi mã một lệnh một lúc; không sửa, không xoá; ghi nhầm thì huỷ được trước khi khớp.
+
+### Làm gì
+
+- `lua_chon_nguoi_dung.py` — module thuần chứa luật: phiên khớp, huỷ, kiểm trạng thái, khớp lệnh, bảng hiện. Khớp bằng CHÍNH `paper_trading.PaperTradingJournal.fill_pending` và `fill_closing` trên một sổ nháp `:memory:` (trượt giá, lô chẵn, trần 10% khối lượng, phiên kịch trần/sàn một giá, phí `ROUND_TRIP_COST_PCT`), không chép luật lần thứ hai.
+- `sheets_store`: tab MỚI `lua_chon`, cột `seq, ghi_luc, symbol, hanh_dong` (`MUA` / `BAN` / `HUY`); `doc_lua_chon`, `them_lua_chon` (chỉ thêm; tiêu đề lệch thì nổ; `seq` không lớn hơn thì không ghi), `cho_phep_ghi_lua_chon`. `push()` và `pull()` không đụng tab.
+- `app.py`: tab đứng cuối. Giá chỉ tải sau khi bấm *"📥 Tải giá"*; chưa bấm thì hiện các dòng đã ghi và nói chưa tải giá. Ba danh sách *Chờ khớp · Đang giữ · Đã bán*, thêm *Đã huỷ / không khớp* khi có. Nút *Mua ảo · Bán ảo · Huỷ lệnh chờ* chỉ có khi cửa ghi mở.
+- Cửa ghi ĐÓNG mặc định: `CHO_PHEP_GHI_LUA_CHON = true` ở mức trên cùng của `.streamlit/secrets.toml` (mẫu ở `secrets.toml.example`). Vắng, `false`, sai kiểu, nằm trong một `[mục]` hay đọc hỏng đều là chỉ xem. Hàm ghi tự từ chối, không chỉ ẩn nút.
+
+**Người dùng muốn ghi lệnh:** thêm dòng khoá ấy vào `.streamlit/secrets.toml` trên máy, phía trên `[gcp_service_account]`. Dòng đầu tiên được ghi sẽ tạo tab `lua_chon`.
+
+### QUYẾT ĐỊNH CỦA LEADER (ủy quyền 22/11/2026)
+
+Từ đề bài: chỉ lưu quyết định, không lưu giá; phiên khớp = phiên đầu tiên mở cửa (09:00 ICT) SAU `ghi_luc`, giờ do máy đóng (luật không nhìn trộm); khớp như agent; giá suy lại lúc đọc từ một chuỗi đã điều chỉnh, thiếu thì nói thiếu và không hiện số; cửa ghi đóng mặc định; đọc lại sổ ngay trước khi thêm; cách ly module; một dòng nói lệnh ảo, không so sánh, không khen chê, không ô lý do.
+
+Bảy câu trả lời ở vòng grilling:
+
+1. Mỗi lệnh mua của người dùng cỡ `round(CO_MUC_TIEU_PCT, 1)` = 6,7% của 1 tỷ (khoảng 67 triệu đồng); chỉ dùng cho trượt giá, lô chẵn và trần 10% khối lượng.
+2. Không mô phỏng T+2: bán khớp ở phiên mở cửa kế tiếp, sớm nhất là phiên sau phiên mua. **Sự thật: ngoài thực tế cổ phiếu mua về chỉ bán được từ chiều ngày T+2; CẢ HAI sổ bỏ qua điều ấy.** Tab có một dòng nói rõ.
+3. *Bán ảo* chỉ nhận khi lệnh mua đã khớp trên nến ĐÃ ĐÓNG (từ 15:30 phiên khớp), không thì *"lệnh mua chưa khớp"*; giá không tải được mà trạng thái phụ thuộc vào nó thì từ chối cả mua lẫn bán; huỷ chỉ cần lịch. Khi lệnh bán đang chờ, lệnh mua mới cùng mã bị từ chối tới khi bán khớp.
+4. Kịch trần/sàn, từ chối vì chưa đủ một lô, khớp một phần: như agent. Huỷ chỉ trước 09:00 của phiên khớp (cả lệnh bán đang chờ vì kịch sàn). Danh sách *Đã huỷ / không khớp* chỉ hiện khi không rỗng.
+5. Phiên khớp mà mã không có nến (HUT · MBS · PVS · SHS nghỉ 24–25/12): khớp ở nến đã đóng đầu tiên của mã từ đó; hạn huỷ vẫn là 09:00 của phiên khớp theo lịch.
+6. (Khác đề xuất của phiên con) Giá chỉ tải sau nút *"📥 Tải giá"*, vì `st.tabs` chạy mọi tab ở mỗi lượt; mua một mã chưa có dòng nào thì không cần giá; hành động phụ thuộc giá thì đòi bấm trước; chỉ tải mã có trong sổ, qua `load_stock_data` có đệm.
+7. Tab đứng cuối, sau *"🩺 Sức khoẻ"*.
+
+### Còn mở — câu của người dùng
+
+- **T+2:** cả hai sổ cho bán từ T+1. Đổi thì đổi cả sổ agent (đổi luật).
+
+### Còn mở — cho BƯỚC 344
+
+- **Cổ tức tiền mặt nhỏ chỉ tính một bên:** lãi của người dùng tính trên chuỗi giá đã điều chỉnh lúc đọc; sổ agent chỉ chỉnh thang khi lệch quá `NGUONG_LECH` 5% (`chinh_thang_gia.py`). Bảng so phải xử lý hoặc nói ra.
+
+### Phép kiểm
+
+- `tests/test_lua_chon_nguoi_dung.py`: 102 ca, không mạng, sổ `InMemorySheet`; ba hàm của `app.py` chạy với `st` giả. Đáp số giá tính tay (mua 20,050, bán 20,950, lãi ròng 4.0288%).
+- Đột biến **61/61 đỏ** (42 module luật, 7 `sheets_store`, 12 `app.py`), phát đầu là luật không nhìn trộm; mọi phát đều biên dịch được: `../vibe_logs_343/dot_bien_343.py`.
+- Chạy CẢ app dưới `AppTest` (`../vibe_logs_343/chay_app_343.py`: Sheets trong bộ nhớ, `GoogleSheet` thật bị chặn, giá từ nguồn công khai): không ngoại lệ ở các bước xem, tải giá, mua, mua lần hai (bị từ chối), huỷ. Số hiện ra đến từ một sổ GIẢ nên không ghi ở đây.
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Một phát đột biến viết sai:** *"tải cả 71 mã"* sống sót vì là phát TƯƠNG ĐƯƠNG (mã không có dòng thì `tu_ngay_tai_gia` trả `None` nên không tải), không phải gác thủng; thay bằng phát làm tải thừa thật.
+- Lượt đột biến đầu còn một phát sống thật: lệnh bán thứ hai trong sổ dời được phiên khớp của lệnh đầu mà không test nào thấy; đã thêm test.
+- Một đáp số viết tay của test bảng sai chữ số cuối (+1.53% thay vì +1.54%); sửa test sau khi tính lại.
+
+### Còn lại · chưa kiểm
+
+1. Tab `lua_chon` CHƯA có trên Google Sheets thật; đường ghi thật (`add_worksheet`, `append_rows`) chưa chạy cho tab này.
+2. Chưa xem bằng mắt trong trình duyệt (chỉ `AppTest`).
+3. Tab trên Streamlit Cloud chưa thử.
+4. Khoá chống ghi đôi chỉ trong một tiến trình app; hai app chạy cùng lúc vẫn có cửa sổ đua giữa đọc và thêm.
+5. Sửa tay trên Google Sheets (xoá dòng, đổi giờ) app không phát hiện được — BƯỚC 344 phải nêu khi đọc số.
+6. Cửa sổ giá khoảng 784 phiên: lệnh cũ hơn cửa sổ không còn nến nên không hiện số (sau khoảng ba năm, ƯỚC LƯỢNG).
+7. Nguồn thiếu một nến (không phải tạm ngừng) cũng khớp ở nến kế tiếp; app không phân biệt được.
+8. Lịch giao dịch phủ tới 31/12/2027: sau đó không ghi được lệnh mới.
+
+### Sổ tay, đánh số, cổng
+
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 343`. **Đánh số:** BƯỚC 343; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7330 → 7432 (+102). **Năm cổng:** chạy một lần trên đúng commit đẩy lên bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_343/nam_cong`; kết quả ở mô tả PR.
