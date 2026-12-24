@@ -17,7 +17,7 @@ phiên kịch trần/sàn một giá và phí là ĐÚNG bản của sổ lệnh
 cũng không (`CAU_T2` nói ra cho người dùng).
 
 Đường giao dịch, chấm điểm, đo, `run_daily` và `sheets_store` KHÔNG nhập file này (gác AST ở
-`tests/test_lua_chon_nguoi_dung.py`); chỉ `app.py` nhập.
+`tests/test_lua_chon_nguoi_dung.py`); chỉ `app.py` và bảng so `so_voi_agent` (BƯỚC 344) nhập.
 """
 from __future__ import annotations
 
@@ -171,6 +171,19 @@ def tu_ngay_tai_gia(dong: list[dict], ma: str) -> Optional[str]:
     if not cac:
         return None
     return (min(cac).astimezone(VN_TZ).date() - timedelta(days=NGAY_LUI_TAI_GIA)).isoformat()
+
+
+def ngay_mua_dau(dong: list[dict]) -> Optional[str]:
+    """Ngày (giờ VN) ghi lệnh MUA đầu tiên CHƯA bị huỷ; None khi chưa có. Kỳ so với agent bắt đầu từ đây (BƯỚC 344).
+
+    Lệnh sàn không nhận (kịch trần, chưa đủ một lô) vẫn là lệnh đã ghi. Dòng sổ không dùng được thì không tính.
+    """
+    tot, _ = _doc_dong(dong)
+    ngay = []
+    for ma in {d["symbol"] for d in tot}:
+        con, _, _ = _hieu_luc([d for d in tot if d["symbol"] == ma])
+        ngay += [d["luc"].astimezone(VN_TZ).date().isoformat() for d in con if d["hanh_dong"] == MUA]
+    return min(ngay, default=None)
 
 
 def nen_da_dong(df, bay_gio: datetime) -> list[dict]:

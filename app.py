@@ -1057,9 +1057,9 @@ def _ghi_lua_chon(hanh_dong, ma):
 
 
 def _khoi_ban_so_voi_agent():
-    """Tab "🆚 Bạn so với agent" (D4, BƯỚC 343), bước 1: người dùng tự ghi lệnh ẢO và xem chúng.
+    """Tab "🆚 Bạn so với agent" (D4): người dùng tự ghi lệnh ẢO và xem chúng (BƯỚC 343), rồi bảng so (BƯỚC 344).
 
-    Chưa có phép so nào với agent. Nút ghi chỉ có khi máy này bật khoá ghi; giá chỉ tải sau khi bấm nút.
+    Nút ghi chỉ có khi máy này bật khoá ghi; giá chỉ tải sau khi bấm nút, danh sách và bảng so mỗi thứ một nút.
     """
     import lua_chon_nguoi_dung as _lc
     import sheets_store as _ss
@@ -1096,10 +1096,12 @@ def _khoi_ban_so_voi_agent():
         return
     if not _dong:
         st.info("Chưa có lệnh ảo nào.")
+        st.caption("Bảng so với agent hiện ra sau lệnh mua đầu tiên của bạn.")
         return
     if not st.session_state.get("lua_chon_co_gia"):
         st.info(_lc.CAU_CHUA_TAI_GIA)
         st.dataframe(pd.DataFrame(_lc.bang_dong_tho(_dong)), width="stretch", hide_index=True)
+        _khoi_so_voi_agent(_dong)
         return
     _nen = {}
     with st.spinner("Tải giá…"):
@@ -1126,6 +1128,96 @@ def _khoi_ban_so_voi_agent():
         st.dataframe(pd.DataFrame(_bang["khong_khop"]), width="stretch", hide_index=True)
     for _cau in _ket.bo_qua:
         st.warning(f"⚠️ Bỏ qua {_cau}.")
+    _khoi_so_voi_agent(_dong)
+
+
+#: Bảng so (BƯỚC 344): ít luồng và đệm lâu để nhẹ tay với điểm cuối công khai, không khoá; nến đã đóng đổi mỗi ngày
+#: một lần.
+_SO_LUONG_BANG_SO = 3
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def _tai_gia_bang_so(cac_ma, tu_ngay, den_ngay):
+    """(giờ bắt đầu tải, {mã: khung giá}) cho bảng so; mã tải hỏng thì VẮNG. Không gọi `st` trong luồng."""
+    import concurrent.futures
+    import san_giao_dich as _sg
+
+    def _mot(ma):
+        try:
+            kq = VNStockCollectorAgent().collect(ma, tu_ngay, den_ngay, exchange=_sg.san_cua(ma, den_ngay))
+        except Exception:
+            return ma, None
+        df = kq.get("df")
+        return ma, df if kq.get("status") == "OK" and df is not None and len(df) else None
+
+    gio = now_vn()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=_SO_LUONG_BANG_SO) as ho:
+        ra = list(ho.map(_mot, cac_ma))
+    return gio, {ma: df for ma, df in ra if df is not None}
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def _su_kien_bang_so(cac_ma, sau_ngay, toi_ngay):
+    """{mã: sự kiện quyền} có `sau_ngay` < ngày GDKHQ <= `toi_ngay`, đọc TỪNG mã (một lượt cho nhiều mã bị cắt ở
+    100 dòng). Một mã hỏng thì NÉM: lỗi không được đệm, và không bao giờ thành "không có cổ tức"."""
+    import concurrent.futures
+    ra = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=_SO_LUONG_BANG_SO) as ho:
+        for d in ho.map(lambda ma: _lsk.lay_nhieu([ma], sau_ngay, toi_ngay), cac_ma):
+            ra.update(d)
+    return ra
+
+
+def _khoi_so_voi_agent(dong):
+    """Khối "So với agent" (BƯỚC 344) — CHỈ HIỆN. Giá 71 mã và sự kiện quyền chỉ tải sau nút riêng.
+
+    Bấm lại nút là tải mới. Phép so nằm ở `so_voi_agent` (hàm thuần); ở đây chỉ đọc và hiện.
+    """
+    import lua_chon_nguoi_dung as _lc
+    import so_voi_agent as _sv
+    import su_kien_quyen as _skq
+    from vn100_symbols import CUSTOM_WATCHLIST_SYMBOLS as _MA_CHON
+    st.markdown("##### So với agent")
+    if st.button("📊 So với agent", key="so_agent_chay"):
+        st.session_state["so_agent_da_bam"] = True
+        _tai_gia_bang_so.clear()
+        _su_kien_bang_so.clear()
+    if not st.session_state.get("so_agent_da_bam"):
+        st.caption(f"Chưa so. Bấm nút trên để tải giá {len(_MA_CHON)} mã và sự kiện quyền.")
+        return
+    if so_lenh_loi:
+        st.warning(f"⚠️ Chưa so được — {so_lenh_loi}")
+        return
+    try:
+        ngay_dau = _lc.ngay_mua_dau(dong)
+        if ngay_dau is None:
+            st.info("Chưa có lệnh mua nào còn hiệu lực, nên chưa có kỳ so.")
+            return
+        with st.spinner(f"Tải giá {len(_MA_CHON)} mã và sự kiện quyền…"):
+            gio, khung = _tai_gia_bang_so(tuple(_MA_CHON), _sv.ngay_bat_dau_tai(ngay_dau), end_str)
+            nen = {m: _lc.nen_da_dong(df, gio) for m, df in khung.items()}
+            trong_ky = [t for t in _sv.lenh_agent_trong_ky(so_lenh_tat_ca, ngay_dau) if t.status == "CLOSED"]
+            id_quyen = _skq.id_su_kien_trong_luc_giu(trong_ky, {
+                m: _skq.dung_nen(df["time"], df["open"], df["low"], df["high"], price_multiplier(df))
+                for m, df in khung.items()})
+            try:
+                su_kien = _su_kien_bang_so(tuple(sorted({t.symbol for t in trong_ky})), ngay_dau, end_str)
+            except Exception:
+                su_kien = None
+        ket = _sv.so_sanh(lenh_nguoi_dung=_lc.dien_bien(dong, nen).lenh, lenh_agent=so_lenh_tat_ca,
+                          nhat_ky=_doc_so_ban_tin()["nhat_ky"], nen=nen, su_kien=su_kien, id_quyen=id_quyen,
+                          ngay_dau=ngay_dau, tong_ma=len(_MA_CHON))
+    except Exception as _e:
+        st.warning(f"⚠️ Chưa dựng được bảng so — {type(_e).__name__}: {_e}")
+        return
+    st.dataframe(pd.DataFrame(_sv.bang(ket)), width="stretch", hide_index=True)
+    st.caption(_sv.cau_gio_tai(gio))
+    st.markdown(_sv.cau_phan_quyet(ket))
+    st.caption(_sv.cau_khong_tinh(ket))
+    for _cau in _sv.canh_bao(ket):
+        st.warning(f"⚠️ {_cau}")
+    with st.expander("Cách tính và giới hạn", expanded=False):
+        st.markdown("\n".join(f"- {_cau}" for _cau in _sv.ghi_chu(ket)))
 
 
 def _tip(chuoi) -> str:
