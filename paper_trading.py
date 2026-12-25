@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from bisect import bisect_right
 from pathlib import Path
 from dataclasses import dataclass
 from typing import Any, Optional, Protocol
@@ -503,6 +504,20 @@ BIEN_DO_KIEM_GIA_MO = max(EXCHANGE_LIMITS.values())
 EXIT_SIGNAL_THRESHOLD = 45  # điểm rơi xuống dưới mức này -> đóng theo nguyên tắc
 MAX_HOLD_SESSIONS = 60      # trần thời gian nắm giữ
 
+#: LUẬT T+2 Ở SỔ ẢO (BƯỚC 347): lệnh mua khớp từ ngày này trở đi chỉ bán được khi cổ phiếu
+#: đã về. T+1 không bán được gì; T+2 chỉ lệnh đặt sẵn (cắt lỗ, chốt lời cứng) khớp, ở
+#: `min(SL, giá đóng cửa)`; từ T+3 như cũ. Lệnh mua khớp TRƯỚC ngày này giữ luật cũ, nên sổ
+#: đã có và mọi phát lại quá khứ không đổi. Chỉ `CauHinhVao.tu_module()` đọc hằng này.
+T2_TU_NGAY = "2026-12-28"
+#: Hai mốc của phép đo: phủ MỌI lệnh mua (walk-forward mặc định) và tắt hẳn (lượt đối
+#: chứng `--khong-t2`; thị trường giả mang ngày 2100, không lịch phiên nào phủ).
+T2_MOI_LENH = "0000-00-00"
+T2_TAT = "9999-12-31"
+#: Phiên thứ mấy sau phiên mua thì lệnh đặt sẵn khớp được, và thì lệnh bán theo tín hiệu,
+#: theo trần thời gian hay do người dùng bấm khớp được (ở giá mở cửa).
+T2_PHIEN_DAT_SAN = 2
+T2_PHIEN_BAN = 3
+
 #: Luật VÀO của một cấu hình: `MO_CUA_SAU` là đường thật (khớp ở giá mở cửa phiên sau tín hiệu);
 #: `KE_HOACH_B6` dành cho Lát 4 của C1 (`docs/thiet-ke-c1-san-dau.md` mục 7). Là CỜ CHỌN — đối
 #: tượng `luat_khop` truyền cho `fill_pending` được dựng ở bộ phát lại, không nằm trong cấu hình.
@@ -533,6 +548,7 @@ class CauHinhVao:
     exit_signal_threshold: float
     max_hold_sessions: int
     chot_loi_cung: bool
+    t2_tu_ngay: str
     luat_vao: str = "MO_CUA_SAU"
 
     def __post_init__(self) -> None:
@@ -556,12 +572,60 @@ class CauHinhVao:
             exit_signal_threshold=EXIT_SIGNAL_THRESHOLD,
             max_hold_sessions=MAX_HOLD_SESSIONS,
             chot_loi_cung=CHOT_LOI_CUNG,
+            t2_tu_ngay=T2_TU_NGAY,
             luat_vao="MO_CUA_SAU")
 
 
 def dung_cau_hinh(cau_hinh: "CauHinhVao | None") -> "CauHinhVao":
     """`cau_hinh` nếu có; không thì `CauHinhVao.tu_module()` (hành vi trước BƯỚC 239)."""
     return CauHinhVao.tu_module() if cau_hinh is None else cau_hinh
+
+
+class LichKhongPhu(RuntimeError):
+    """Không đếm được phiên giữa hai ngày: luật T+2 không đoán."""
+
+
+def so_phien_sau(ngay_mua: str, ngay: str, lich_phien: "tuple[str, ...] | None" = None) -> int:
+    """Số phiên thị trường trong khoảng (`ngay_mua`, `ngay`].
+
+    `lich_phien` — ngày phiên tăng dần mà bên gọi tự dựng (walk-forward: hợp ngày nến của dữ
+    liệu đang chạy). Thiếu thì lịch phiên công bố (`lich_giao_dich`). Ngoài phạm vi thì NỔ.
+    """
+    a, b = str(ngay_mua)[:10], str(ngay)[:10]
+    if lich_phien is None:
+        from lich_giao_dich import cac_phien
+        phien = cac_phien(a, b)
+        if phien is None:
+            raise LichKhongPhu(
+                f"không đếm được phiên {a} -> {b}: ngoài lịch phiên công bố, cần thêm năm mới "
+                "vào `lich_giao_dich.NGAY_NGHI`")
+        return len(phien)
+    if not lich_phien or a < lich_phien[0] or b > lich_phien[-1]:
+        raise LichKhongPhu(f"không đếm được phiên {a} -> {b}: ngoài lịch phiên của lượt chạy")
+    return bisect_right(lich_phien, b) - bisect_right(lich_phien, a)
+
+
+def phien_thu(ngay_mua: str, so: int) -> Optional[str]:
+    """Phiên thứ `so` sau `ngay_mua` theo lịch công bố; None khi lịch không phủ tới đó."""
+    from datetime import date, timedelta
+
+    from lich_giao_dich import co_phien
+    d, con = date.fromisoformat(str(ngay_mua)[:10]), so
+    while con > 0:
+        d += timedelta(days=1)
+        co = co_phien(d.isoformat())
+        if co is None:
+            return None
+        if co:
+            con -= 1
+    return d.isoformat()
+
+
+def ban_o_phien_dat_san(ngay_mua, ngay_ra, cau_hinh: "CauHinhVao | None" = None) -> bool:
+    """Lệnh theo luật T+2 mà bán ở đúng phiên T+2 — phiên chỉ lệnh đặt sẵn bán được."""
+    if str(ngay_mua or "")[:10] < dung_cau_hinh(cau_hinh).t2_tu_ngay:
+        return False
+    return so_phien_sau(ngay_mua, ngay_ra) == T2_PHIEN_DAT_SAN
 
 
 class NguonThiTruong(Protocol):
@@ -684,6 +748,9 @@ class PaperTradingJournal:
                 nguoi_goi = "?"
             guard_not_real_ledger(path, caller=nguoi_goi)
         self.duong_dan = str(path)
+        #: Lịch phiên để đếm T+2; None = lịch công bố (`lich_giao_dich`). Walk-forward gán
+        #: hợp ngày nến của dữ liệu đang chạy, vì dữ liệu cũ hơn lịch công bố (BƯỚC 347).
+        self.lich_phien: Optional[tuple[str, ...]] = None
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA synchronous = OFF;")
@@ -1242,13 +1309,23 @@ class PaperTradingJournal:
         return float(lenh.gia_binh_quan), round(size_pct * ty_le, 4)
 
     # ─────────────────── Đóng lệnh ────────────────────────────────────
+    def _phien_sau_mua(self, ngay_mua, ngay: str, cau_hinh: "CauHinhVao") -> Optional[int]:
+        """Số phiên sau phiên mua khi luật T+2 phủ lệnh này; None khi lệnh mua trước mốc."""
+        if str(ngay_mua or "")[:10] < cau_hinh.t2_tu_ngay:
+            return None
+        return so_phien_sau(ngay_mua, ngay, self.lich_phien)
+
     def _lenh_dat_san(self, r, symbol: str, session_date: str, bar: dict,
                       cau_hinh: "CauHinhVao | None" = None):
         """Nhánh LỆNH ĐẶT SẴN của MỘT vị thế đang mở: cắt lỗ, và chốt lời khi bật
         `CHOT_LOI_CUNG`. Lệnh dừng đã nằm ở sàn nên khớp ở BẤT KỲ phiên nào giá
         chạm — không cần ai chấm điểm phiên ấy.
 
-        `cau_hinh` — thiếu thì `CauHinhVao.tu_module()`; ở đây chỉ `chot_loi_cung` được đọc.
+        `cau_hinh` — thiếu thì `CauHinhVao.tu_module()`; ở đây đọc `chot_loi_cung` và `t2_tu_ngay`.
+
+        LUẬT T+2 (BƯỚC 347), chỉ với lệnh mua từ `t2_tu_ngay`: T+1 không bán được; T+2 khớp ở
+        `min(SL, giá đóng cửa)` (chốt lời: `min(TP, giá đóng cửa)`) vì nến ngày không nói giá
+        chạm trước hay sau lúc cổ phiếu về, nên lấy phía bất lợi; từ T+3 như cũ.
 
         MỘT bản cho hai đường (ĐO 29, BƯỚC 212): `evaluate_open` ở phiên chấm, và
         `xet_lenh_dat_san` ở phiên CHỈ-KHỚP của walk-forward. Trước BƯỚC 212 phiên
@@ -1275,17 +1352,24 @@ class PaperTradingJournal:
             # Không đóng, không nâng stop; phiên sau xét lại như thường — giá
             # còn dưới SL thì khớp ở min(SL, giá mở cửa) ngay dưới (ĐO 28).
             return CHO_PHIEN_MO_KHOA
+        if not (low <= sl or (cau_hinh.chot_loi_cung and high >= tp)):
+            return None
+        sau_mua = self._phien_sau_mua(r["entry_date"], session_date, cau_hinh)
+        if sau_mua is not None and sau_mua < T2_PHIEN_DAT_SAN:
+            return None                   # T+1: cổ phiếu chưa về, không lệnh nào bán được
+        vua_ve = sau_mua == T2_PHIEN_DAT_SAN
+
         if low <= sl:
             # Gap xuống DƯỚI SL: phiên MỞ CỬA đã dưới mức cắt lỗ, nên
             # lệnh dừng chỉ khớp được ở giá mở cửa, không phải ở SL.
             # Bản cũ luôn ghi đúng giá SL — giả định có lợi mà bất biến
             # 3 cấm. Audit 25/09/2026, ma_giao_dich-03.
+            # Phiên cổ phiếu vừa về (T+2) thì giá mở cửa đã qua rồi: lấy giá đóng cửa.
             reason = ExitReason.STOP_LOSS
-            price = min(sl, float(bar["open"]))
-        elif cau_hinh.chot_loi_cung and high >= tp:
-            reason, price = ExitReason.TAKE_PROFIT, tp
+            price = min(sl, float(bar["close"] if vua_ve else bar["open"]))
         else:
-            return None
+            reason = ExitReason.TAKE_PROFIT
+            price = min(tp, float(bar["close"])) if vua_ve else tp
 
         if reason == ExitReason.STOP_LOSS:
             try:
@@ -1453,7 +1537,8 @@ class PaperTradingJournal:
         return closed
 
     def fill_closing(self, symbol: str, session_date: str,
-                     open_price: float, nen: dict | None = None) -> int:
+                     open_price: float, nen: dict | None = None,
+                     cau_hinh: "CauHinhVao | None" = None) -> int:
         """Khớp các lệnh CLOSING ở giá mở cửa của phiên SAU phiên có tín hiệu ra.
 
         Hai chốt, cả hai do audit 25/09/2026 tìm ra (`docs/STATE.md` BƯỚC 121):
@@ -1471,7 +1556,11 @@ class PaperTradingJournal:
 
         Lệnh CLOSING đời cũ không mang ngày tín hiệu (`exit_date` rỗng) thì
         khớp như trước — không có dữ kiện nào để chặn nó.
+
+        LUẬT T+2 (BƯỚC 347): lệnh mua từ `cau_hinh.t2_tu_ngay` chờ tới phiên T+3, vì giá mở
+        cửa của phiên T+2 có trước lúc cổ phiếu về. Chờ như chờ qua phiên kịch sàn.
         """
+        cau_hinh = dung_cau_hinh(cau_hinh)
         rows = self.db.execute(
             "SELECT id, entry_date, exit_date, size_pct FROM trades"
             " WHERE symbol=? AND status=?",
@@ -1481,6 +1570,9 @@ class PaperTradingJournal:
             ngay_tin_hieu = str(r["exit_date"] or "")[:10]
             if ngay_tin_hieu and session_date[:10] <= ngay_tin_hieu:
                 continue                      # chưa tới phiên sau tín hiệu
+            sau_mua = self._phien_sau_mua(r["entry_date"], session_date, cau_hinh)
+            if sau_mua is not None and sau_mua < T2_PHIEN_BAN:
+                continue                      # cổ phiếu chưa về ở giá mở cửa phiên này
             if MO_PHONG_TRUOT_GIA and self._khoa_bien(symbol, nen, session_date) == KICH_SAN:
                 continue                      # trắng bên mua: chờ phiên sau (ĐO 28)
             gia = self._gia_ban_that(float(open_price), r["size_pct"], nen,

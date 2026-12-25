@@ -111,6 +111,7 @@ class LenhTrongNgay:
     ty_trong_pct: Optional[float]
     ly_do_ra: Optional[str]
     loi_nhuan_rong_pct: Optional[float]   # chỉ từ nhật ký; None = nhật ký chưa có
+    ngay_vao: str = ""                    # phiên lệnh mua khớp; rỗng = chưa khớp
 
 
 @dataclass(frozen=True)
@@ -288,7 +289,21 @@ def _lenh(l: dict, nk_theo_id: dict[int, dict]) -> LenhTrongNgay:
         gia_vao=_so_thuc(l.get("entry_price")), gia_ra=_so_thuc(l.get("exit_price")),
         ty_trong_pct=_so_thuc(l.get("size_pct")),
         ly_do_ra=(None if l.get("exit_reason") in (None, "") else str(l["exit_reason"])),
-        loi_nhuan_rong_pct=(None if nk is None else _so_thuc(nk.get("loi_nhuan_rong_pct"))))
+        loi_nhuan_rong_pct=(None if nk is None else _so_thuc(nk.get("loi_nhuan_rong_pct"))),
+        ngay_vao=_ngay(l.get("entry_date")))
+
+
+def _duoi_cho_co_phieu(l: LenhTrongNgay, ngay: str) -> str:
+    """Đuôi của một mã có tín hiệu thoát mà luật T+2 chưa cho bán ở phiên kế (BƯỚC 347); rỗng khi không chậm."""
+    if not l.ngay_vao or l.ngay_vao < paper_trading.dung_cau_hinh(None).t2_tu_ngay:
+        return ""
+    ve = paper_trading.phien_thu(l.ngay_vao, paper_trading.T2_PHIEN_BAN)
+    if ve is None:
+        return " (chờ cổ phiếu về)"
+    ke = paper_trading.phien_thu(ngay, 1)
+    if ke is None or ve <= ke:
+        return ""
+    return f" (sớm nhất phiên {ve[8:10]}/{ve[5:7]}, chờ cổ phiếu về)"
 
 
 def _vi_the_cuoi_ngay(lenh: list[dict], ngay: str) -> tuple[int, int]:
@@ -440,7 +455,7 @@ def ban_tin_markdown(bt: BanTin) -> str:
                  + ", ".join(l.ma for l in bt.huy))
     if bt.cho_thoat:
         d.append("- Lệnh có tín hiệu THOÁT ngày này, chờ khớp thoát phiên sau: "
-                 + ", ".join(l.ma for l in bt.cho_thoat))
+                 + ", ".join(l.ma + _duoi_cho_co_phieu(l, bt.ngay) for l in bt.cho_thoat))
     d.append(f"- Cuối ngày: **{bt.dang_mo}** vị thế đang mở, **{bt.dang_cho}** lệnh chờ khớp.")
     d.append("")
 

@@ -120,6 +120,8 @@ hiệu thì không đo được*.
 ## Sổ lệnh giấy, cổng mở lệnh, điều kiện dừng
 
 - **Không đặt lệnh thật.** Agent chuẩn bị → người xác nhận → người đặt lệnh.
+- **T+2 ở sổ ảo** (BƯỚC 347; mua từ `paper_trading.T2_TU_NGAY` = 28/12/2026): T+1 không bán; T+2 chỉ cắt lỗ,
+  chốt lời cứng, ở `min(SL, giá đóng)`. Walk-forward phủ mọi lệnh mua (`--khong-t2` = đối chứng).
 - **Sổ THẬT nằm trên Google Sheets**, không phải `paper_trades.db` ở máy
   (không đọc trạng thái từ file ấy). Đọc trạng thái bằng
   `./.venv/Scripts/python.exe tools/doc_so_that.py`; con số về sổ tự trôi,
@@ -199,20 +201,18 @@ Alpha là thước quyết định (bất biến 6):
 hoặc nêu băm cache của cả hai: cùng mã, cache làm tươi 12/10 và 14/10 cho dòng BẬT · theo ngày
 −1,51% [−2,09 ; −0,91] — chênh do DỮ LIỆU, kết luận không đổi (`docs/STATE.md` BƯỚC 199).
 
-**Máy đo hiện hành — ĐO 28 + ĐO 29 (BƯỚC 209, 212; 20–21/10/2026, cùng cache `acf6dca1…`):** sổ ảo không
-khớp ở phiên kịch trần/sàn một giá (`vong_doi_lenh.khoa_bien`: nến một giá đổi ≥ 0,9 × biên độ của sàn —
-phân loại một nến đã khoá, khác luật màu bảng giá "không suy trần bằng ngưỡng phần trăm" ở trên), và
-walk-forward xét cắt lỗ ở MỌI phiên, cả phiên chỉ-khớp. Dòng BẬT · theo ngày: **650 lệnh, −1,73%
-[−2,28 ; −1,17]**, ngưỡng IS 45 (ĐO 28 riêng: 617 lệnh, −1,68%). ⚠️ Bốn dòng của bảng là MÁY ĐO CŨ: cắt lỗ
-chỉ xét ở phiên chấm; ba dòng chưa chạy lại còn khớp được ở phiên kịch trần/sàn.
+**Máy đo hiện hành — ĐO 28 + 29 (BƯỚC 209, 212; cache `acf6dca1…`):** sổ ảo không khớp ở phiên kịch trần/sàn
+một giá (`vong_doi_lenh.khoa_bien`, ≥ 0,9 × biên độ sàn: phân loại nến đã khoá, KHÔNG phải suy trần); walk-forward xét cắt lỗ ở MỌI phiên. BẬT · theo ngày: **650 lệnh, −1,73% [−2,28 ; −1,17]**,
+ngưỡng IS 45. ⚠️ Bốn dòng bảng là MÁY ĐO CŨ (cắt lỗ chỉ xét phiên chấm; ba dòng chưa chạy lại còn khớp phiên
+kịch trần/sàn).
 
 - Chi phí thực thi (TẮT − BẬT) nay **0,75** (theo mã) · **0,96** (theo ngày)
   điểm mỗi lệnh; cộng thêm ~0,5 điểm/lệnh vì bản mã trước BƯỚC 123 ghi gap
-  dưới SL ở đúng giá SL (115/387 lệnh cắt lỗ bị gap). **Trừ hao 0,75–0,96 +
+  dưới SL ở đúng giá SL. **Trừ hao 0,75–0,96 +
   ~0,5 khi đọc mọi số đo trước 26/09/2026.**
 - **Dòng theo ngày là dòng đáng tin nhất:** nhiều lệnh nhất, chế độ duy nhất
   có danh mục thật (vốn đỉnh đúng 100% = trần vốn CÓ chặn), và loại được
-  số 0. Bốn lần đo độc lập cho cùng kết luận.
+  số 0.
 - **Chỉ so 1↔3 và 2↔4** (cùng ngưỡng, khác mỗi công tắc). Ngưỡng do chính
   lượt chạy chọn trên IS, nên so theo mã với theo ngày là so cả chế độ lẫn
   ngưỡng. Độ trễ khớp đổi thì ngưỡng nhảy (62/50 → 62/45).
@@ -305,6 +305,7 @@ SQLite là máy chạy, Google Sheets là kho bền, **không đồng bộ hai c
 | `trades`, `nhat_ky` | soi gương toàn phần (đổi trạng thái/stop được nâng) |
 | `ke_hoach` | chỉ thêm, khoá (mã, ngày nến) — kế hoạch vào lệnh ghi lúc quét (BƯỚC 195) |
 | `hau_kiem` | chỉ thêm, khoá (`trade_id`, `lan`); ghi bởi `tools/hau_kiem_loi.py` |
+| `lua_chon` | lệnh ảo CỦA NGƯỜI DÙNG, chỉ thêm |
 
 Bốn bất biến (`tests/test_sheets_store.py`, offline nhờ `InMemorySheet`):
 `pull()` **từ chối** ghi vào sổ đang có dữ liệu trừ `allow_overwrite=True`;

@@ -233,7 +233,7 @@ def test_MO_PHONG_truyen_DUNG_lich_xuong_tung_phien(tmp_path, monkeypatch):
     ghi = []
     monkeypatch.setattr(
         wf, "_chay_mot_phien",
-        lambda so, sym, df, t, nguong, chi_khop=False:
+        lambda so, sym, df, t, nguong, chi_khop=False, **_kw:
             ghi.append((sym, t, chi_khop)))
 
     df = _du_lieu_nho()
@@ -281,7 +281,7 @@ def test_CA_HAI_che_do_deu_truyen_lich_dung(tmp_path, monkeypatch):
     ghi = []
     monkeypatch.setattr(
         wf, "_chay_mot_phien",
-        lambda so, sym, df, t, nguong, chi_khop=False:
+        lambda so, sym, df, t, nguong, chi_khop=False, **_kw:
             ghi.append((sym, t, chi_khop)))
 
     du_lieu = {"AAA": _du_lieu_nho(), "BBB": _du_lieu_nho()}

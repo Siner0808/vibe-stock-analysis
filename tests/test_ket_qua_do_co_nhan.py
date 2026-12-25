@@ -844,7 +844,8 @@ def test_file_that_hom_nay_khong_co_muc_nao_ge_38_va_ĐO_le_37_duoc_dem():
     # BƯỚC 303 ký ĐO 38 (mục ≥ 38 ĐẦU TIÊN), BƯỚC 306 ký ĐO 39 (Dow phần 2, mục ≥ 38 THỨ HAI): gác cấu trúc canh cả hai thật
     # (`test_file_that_sach_theo_luat`); ĐO ≤ 37 vẫn 42 mục. Sửa dòng dưới CÓ CHỦ ĐÍCH ở BƯỚC 306 (dòng 845 cũ dặn "thêm mục nữa thì sửa dòng này").
     # BƯỚC 317 ký ĐO 40 (C3 Lát 1, máy soạn ứng viên): sửa dòng dưới CÓ CHỦ ĐÍCH, đúng như dòng dặn.
-    assert [t for t, *_ in muc] == ["ĐO 38", "ĐO 39", "ĐO 40"], "mục >= 38 hôm nay phải là ĐO 38 (BƯỚC 303), ĐO 39 (BƯỚC 306) và ĐO 40 (BƯỚC 317); thêm mục nữa thì sửa dòng này có chủ đích"
+    # BƯỚC 347 ký ĐO 41 (luật T+2 ở sổ ảo): sửa CÓ CHỦ ĐÍCH.
+    assert [t for t, *_ in muc] == ["ĐO 38", "ĐO 39", "ĐO 40", "ĐO 41"], "mục >= 38 hôm nay phải là ĐO 38 (BƯỚC 303), ĐO 39 (BƯỚC 306), ĐO 40 (BƯỚC 317) và ĐO 41 (BƯỚC 347); thêm mục nữa thì sửa dòng này có chủ đích"
     assert len(bo) == 42 and len(ten) == 40, (len(bo), len(ten))
     assert bo == sorted(bo)
 

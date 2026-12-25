@@ -36,7 +36,7 @@ from __future__ import annotations
 import json
 from typing import Any, Optional
 
-from paper_trading import ExitReason, Status, Trade
+from paper_trading import ExitReason, Status, Trade, ban_o_phien_dat_san
 
 #: Thứ tự cột LÀ hợp đồng với tab Google Sheets (P2b) — cùng quy ước
 #: `sheets_store.TRADE_COLS`: đổi thứ tự hay tên là đổi lược đồ.
@@ -275,8 +275,13 @@ def thoat_duoi_cat_lo(sl_ban_dau: float, exit_price: float) -> bool:
 
 def hau_kiem_may(*, sl_ban_dau: float, exit_price: float, exit_reason: str,
                  loi_nhuan_rong_pct: float, R: Optional[float],
-                 alpha: Optional[float], diem: dict[str, float]) -> list[str]:
-    """Nhãn máy cho MỘT lệnh đã đóng. Tất định: cùng đầu vào, cùng nhãn."""
+                 alpha: Optional[float], diem: dict[str, float],
+                 ban_luc_co_phieu_ve: bool = False) -> list[str]:
+    """Nhãn máy cho MỘT lệnh đã đóng. Tất định: cùng đầu vào, cùng nhãn.
+
+    `ban_luc_co_phieu_ve` — cắt lỗ khớp ở đúng phiên T+2 (BƯỚC 347): giá dưới cắt lỗ khi ấy đến từ
+    việc bán ở giá đóng cửa, không phải gap ở giá mở cửa.
+    """
     nhan = []
     lnr = loi_nhuan_rong_pct
     nhan.append("THẮNG" if lnr > 0 else "THUA" if lnr < 0 else "HOÀ")
@@ -286,8 +291,9 @@ def hau_kiem_may(*, sl_ban_dau: float, exit_price: float, exit_reason: str,
         nhan.append(f"{'vượt' if alpha > 0 else 'thua'} rổ {alpha:+.2f} điểm")
     if thoat_duoi_cat_lo(sl_ban_dau, exit_price):
         duoi = (sl_ban_dau - exit_price) / sl_ban_dau * 100.0
-        nhan.append(f"{DAU_NHAN_GAP} {duoi:.2f}% — gap/trượt giá "
-                    "(bất biến 3: gap qua SL khớp ở giá mở cửa)")
+        vi_sao = ("bán ở phiên T+2 khi cổ phiếu vừa về (khớp ở mức thấp hơn giữa cắt lỗ và giá đóng cửa)"
+                  if ban_luc_co_phieu_ve else "gap/trượt giá (bất biến 3: gap qua SL khớp ở giá mở cửa)")
+        nhan.append(f"{DAU_NHAN_GAP} {duoi:.2f}% — {vi_sao}")
     elif exit_reason == ExitReason.STOP_LOSS and exit_price > sl_ban_dau:
         nhan.append("thoát bằng cắt lỗ ĐÃ NÂNG (trailing) — cao hơn cắt lỗ ban đầu")
     if R is not None and R < -1.0:
@@ -366,6 +372,8 @@ def dong_dong_lenh(dong: dict, trade: Trade,
         "hau_kiem_may": " | ".join(hau_kiem_may(
             sl_ban_dau=dong["stop_loss_ban_dau"], exit_price=trade.exit_price,
             exit_reason=trade.exit_reason or "", loi_nhuan_rong_pct=lnr, R=R,
-            alpha=alpha, diem=json.loads(dong["diem_agent"] or "{}"))),
+            alpha=alpha, diem=json.loads(dong["diem_agent"] or "{}"),
+            ban_luc_co_phieu_ve=(trade.exit_reason == ExitReason.STOP_LOSS
+                                 and ban_o_phien_dat_san(trade.entry_date, trade.exit_date)))),
     })
     return moi

@@ -51,7 +51,7 @@ def _cfg(**kw) -> pt.CauHinhVao:
     co = dict(cho_phep_mo_lenh_moi=True, buy_threshold=62, tran_von_cam_ket_pct=100.0,
               cong_vni_bat=True, do_rong_nguong=0, nghi_sau_lo_ngay=0, loc_imom_phan_vi=0,
               chot_sut_giam_nguong=0, chot_sut_giam_phien=20, exit_signal_threshold=45,
-              max_hold_sessions=60, chot_loi_cung=False)
+              max_hold_sessions=60, chot_loi_cung=False, t2_tu_ngay=pt.T2_TU_NGAY)
     co.update(kw)
     return pt.CauHinhVao(**co)
 
@@ -76,11 +76,12 @@ def test_tu_module_doc_DUNG_co_voi_gia_tri_phan_biet(monkeypatch):
     assert sorted(mau) == sorted(CO)
     for k, v in mau.items():
         monkeypatch.setattr(pt, k, v)
+    monkeypatch.setattr(pt, "T2_TU_NGAY", "2031-05-07")          # mốc luật T+2 (BƯỚC 347), không phải cờ bật/tắt
     cau = pt.CauHinhVao.tu_module()
     for k, v in mau.items():
         assert getattr(cau, k.lower()) == v, k
-    assert cau.luat_vao == "MO_CUA_SAU"
-    assert {f.name for f in dataclasses.fields(cau)} == {k.lower() for k in CO} | {"luat_vao"}
+    assert cau.luat_vao == "MO_CUA_SAU" and cau.t2_tu_ngay == "2031-05-07"
+    assert {f.name for f in dataclasses.fields(cau)} == {k.lower() for k in CO} | {"luat_vao", "t2_tu_ngay"}
 
 
 def test_CauHinhVao_bat_bien_va_luat_vao_hop_le():

@@ -107,7 +107,7 @@ def test_cau_ve_gia_khop_noi_DUNG_viec_ma_lam_gia_khop_KHAC_gia_mo_cua():
     x = mot_lenh(dong(("MUA", "ACB", T2, "08:00:00"), ("BAN", "ACB", T3, "16:00:00")), CHUOI)
     assert (CHUOI[1]["open"], x.gia_vao) == (20_000, 20_050)
     assert (CHUOI[3]["open"], x.gia_ra) == (21_000, 20_950)
-    assert lc.CAU_LENH_AO.endswith("cộng trượt giá mô phỏng như sổ của agent.")
+    assert "cộng trượt giá mô phỏng như sổ của agent." in lc.CAU_LENH_AO
     assert lc.CAU_GIA_KHOP == "Giá khớp là giá mở cửa cộng trượt giá mô phỏng, như sổ của agent."
     for cau in (lc.CAU_LENH_AO, lc.cau_da_ghi(dong(("MUA", "ACB", T2, "10:00:00"))[0])):
         assert "Giá là giá mở cửa" not in cau and "khớp ở giá mở cửa" not in cau, cau
