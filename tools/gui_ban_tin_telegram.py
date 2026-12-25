@@ -15,6 +15,10 @@ Ba lệnh con, workflow `gui-ban-tin-telegram.yml` gọi lần lượt:
   BƯỚC 340). Sau nó là khối "cổ phiếu mới được giao dịch trong 5 phiên tới" (`lich_su_kien.khoi_cp_moi`,
   yêu cầu riêng, BƯỚC 342). Khối nào không đọc được thì khối đó nói vậy và log mang một `::warning::`,
   mã thoát vẫn 0. Không có bản tin thì không gọi VNDirect.
+  Ngay sau phần của agent là khối "🧾 Lệnh ảo của bạn" (BƯỚC 346): lệnh ẢO người dùng tự ghi ở tab `lua_chon`, chỉ
+  đọc; không có dòng nào thì không có khối. RIÊNG TƯ: repo và log Actions công khai, nên job KHÔNG in mã, giá, ngày
+  hay số lệnh nào của người dùng — khối được dựng trong `_im_lang`, hỏng thì log chỉ mang một câu cố định và tên
+  loại lỗi, còn số ký tự và số tin in ra là của bản tin KHÔNG kể khối ấy.
 · `gui` — đọc `tin.txt`, tách ≤ 4096 ký tự, POST `sendMessage`. Thiếu `TELEGRAM_BOT_TOKEN` hay
   `TELEGRAM_CHAT_ID` thì `::warning::` rồi thoát 0 (chưa cấu hình không phải sự cố). Telegram trả
   lỗi thì thoát 1. Gửi XONG mới ghi dấu `.ban_tin_telegram/da_gui/<ngày>.txt` (workflow lưu dấu
@@ -23,21 +27,26 @@ Ba lệnh con, workflow `gui-ban-tin-telegram.yml` gọi lần lượt:
   thử secret vừa đặt.
 
 TOKEN KHÔNG BAO GIỜ được in: URL của Bot API chứa token, nên mọi lỗi được che bằng
-`tin_telegram.che_bi_mat` và chỉ in loại lỗi + mã HTTP + `description` của Telegram.
+`tin_telegram.che_bi_mat`; lỗi gọi mạng chỉ in tên loại lỗi (BƯỚC 346: câu lỗi có thể mang nội dung tin), lỗi
+Telegram trả về thì in mã HTTP + `description` của Telegram.
 
 Mã thoát: 0 xong hoặc bỏ qua có chủ đích · 1 Telegram từ chối · 2 không đọc được sổ / dùng sai lệnh.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
 import importlib.util
+import io
 import json
+import logging
 import os
 import sys
 import time
 import urllib.error
 import urllib.request
+import warnings
 from pathlib import Path
 
 GOC = Path(__file__).resolve().parent.parent
@@ -51,6 +60,7 @@ for _luong in (sys.stdout, sys.stderr):
         pass
 
 import ban_tin  # noqa: E402
+import data_quality  # noqa: E402
 import doc_so_that  # noqa: E402
 import lich_su_kien  # noqa: E402
 import tin_telegram as tt  # noqa: E402
@@ -116,7 +126,7 @@ def gui_cac_tin(cac_tin: list[str], token: str, chat_id: str, post=post_http,
                                       "disable_web_page_preview": True})
             except Exception as e:
                 raise LoiTelegram(tt.che_bi_mat(
-                    f"không gọi được Telegram ({type(e).__name__}: {e}); tin "
+                    f"không gọi được Telegram ({type(e).__name__}); tin "
                     f"{i + 1}/{len(cac_tin)} có thể đã tới hoặc chưa", token, chat_id)) from None
             if ma == 200 and than.get("ok") is True:
                 da_gui += 1
@@ -151,6 +161,59 @@ def _hom_nay_vn() -> str:
 def _canh_bao_lich(ly_do: str, ten: str = "Lịch sự kiện") -> str:
     """Một lệnh `::warning::`; ép lý do về MỘT dòng và khoá `%` để nó không chèn được lệnh khác."""
     return f"::warning::{ten}: " + " ".join(ly_do.split()).replace("%", "%25")
+
+
+@contextlib.contextmanager
+def _im_lang():
+    """Trong khối này không gì tới được log của job: stdout, stderr, `warnings` và `logging` (BƯỚC 346)."""
+    muc = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), \
+                warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            yield
+    finally:
+        logging.disable(muc)
+
+
+def _nen_lenh_ao(ma: str, tu_ngay: str, bay_gio: datetime.datetime) -> list | None:
+    """Nến ĐÃ ĐÓNG của `ma` qua đúng đường app dùng (`app.py::_nen_lua_chon`); None khi không tải được.
+
+    Chỉ nhận `status` "OK": hỏng mạng thì `collect` trả giá NGẪU NHIÊN mang "SYNTHETIC".
+    """
+    try:
+        import lua_chon_nguoi_dung as lc
+        from data_collectors import VNStockCollectorAgent
+        from san_giao_dich import san_cua
+
+        den = bay_gio.date().isoformat()
+        kq = VNStockCollectorAgent().collect(ma, tu_ngay, den, exchange=san_cua(ma, den))
+        if kq.get("status") != "OK":
+            return None
+        return lc.nen_da_dong(kq.get("df"), bay_gio)
+    except Exception:
+        return None
+
+
+def khoi_lenh_ao(ngay: str) -> tuple[str, str | None]:
+    """(khối "Lệnh ảo của bạn" của `ngay`, dòng log). Khối rỗng khi chưa ghi dòng nào.
+
+    Không bao giờ ném: sổ hỏng thì khối nói bằng chữ. Dòng log là câu CỐ ĐỊNH, nhiều nhất thêm tên loại lỗi.
+    """
+    with _im_lang():
+        try:
+            import lua_chon_nguoi_dung as lc
+
+            dong = doc_so_that.doc_lua_chon_that()
+            if dong is None:
+                raise LookupError("kho ngoài chưa cấu hình")
+            bay_gio = data_quality.now_vn()
+            khoi, thieu = lc.khoi_ban_tin(dong, ngay, lambda ma, tu: _nen_lenh_ao(ma, tu, bay_gio))
+        except Exception as e:
+            return ("🧾 Chưa đọc được sổ lệnh ảo của bạn.",
+                    f"::warning::Lệnh ảo: chưa đọc được sổ ({type(e).__name__})")
+    return khoi, "::warning::Lệnh ảo: chưa tải được giá một phần." if thieu else None
 
 
 def chuan_bi(a, keo=None, vni=None, hom_nay=None, thu_muc: Path | None = None,
@@ -200,11 +263,15 @@ def chuan_bi(a, keo=None, vni=None, hom_nay=None, thu_muc: Path | None = None,
                                                  http=su_kien_http, ngu=ngu)
     if loi_moi:
         print(_canh_bao_lich(loi_moi, "Cổ phiếu mới về sàn"))
-    van_ban = f"{van_ban}\n\n{khoi}\n\n{khoi_moi}"
+    khoi_ao, log_ao = khoi_lenh_ao(ngay)
+    if log_ao:
+        print(log_ao)
+    khong_ke_lenh_ao = f"{van_ban}\n\n{khoi}\n\n{khoi_moi}"
+    van_ban = "\n\n".join(k for k in (van_ban, khoi_ao, khoi, khoi_moi) if k)
     thu_muc.mkdir(parents=True, exist_ok=True)
     (thu_muc / TEP_TIN).write_text(van_ban, encoding="utf-8")
-    print(f"Đã dựng bản tin ngày {ngay}: {len(van_ban)} ký tự, "
-          f"{len(tt.chia_tin(van_ban))} tin.")
+    print(f"Đã dựng bản tin ngày {ngay}: {len(khong_ke_lenh_ao)} ký tự, "
+          f"{len(tt.chia_tin(khong_ke_lenh_ao))} tin (không tính khối lệnh ảo).")
     ghi_dau_ra({"san_sang": "true", "ngay": ngay, "khoa": tt.khoa_da_gui(ngay)})
     return 0
 
@@ -234,11 +301,11 @@ def gui(a, env=None, post=post_http, ngu=time.sleep, thu_muc: Path | None = None
         print("::error::Bản tin rỗng — không gửi.")
         return 2
     try:
-        n = gui_cac_tin(cac_tin, token, chat_id, post=post, ngu=ngu)
+        gui_cac_tin(cac_tin, token, chat_id, post=post, ngu=ngu)
     except LoiTelegram as e:
         print(f"::error::{e}")
         return 1  # bia-ok: mã thoát tiến trình (1 = Telegram từ chối), không phải số đo
-    print(f"Đã gửi {n} tin Telegram.")
+    print("Đã gửi bản tin Telegram.")
     ngay = (a.ngay or "").strip()
     if ngay:
         dau = thu_muc / THU_MUC_DAU

@@ -26,6 +26,7 @@ sys.path.insert(0, str(GOC))
 
 import duyet_repo  # noqa: E402
 import lich_su_kien as lsk  # noqa: E402
+import sheets_store  # noqa: E402
 import tin_telegram as tt  # noqa: E402
 import vn100_symbols  # noqa: E402
 from paper_trading import BUY_THRESHOLD  # noqa: E402
@@ -61,6 +62,8 @@ def _khong_mang(monkeypatch):
         da_cham.append(a)
         raise AssertionError("test chạm mạng (requests.get)")
     monkeypatch.setattr(requests, "get", no_get)
+    # BƯỚC 346: `chuan-bi` đọc tab `lua_chon`. Ở file này sổ ấy RỖNG — không bao giờ đọc secrets thật.
+    monkeypatch.setattr(sheets_store, "open_from_secrets", lambda *a, **k: sheets_store.InMemorySheet())
     yield
     assert not da_cham, "test chạm mạng (requests.get)"
 
@@ -300,7 +303,8 @@ def test_loi_mang_khong_thu_lai_vi_tin_co_the_da_toi_va_token_bi_che():
     with pytest.raises(cli.LoiTelegram) as e:
         cli.gui_cac_tin(["a", "b"], TOKEN, CHAT, post=post, ngu=lambda s: None)
     assert len(post.goi) == 1                               # KHÔNG gửi lại
-    assert TOKEN not in str(e.value) and "***" in str(e.value) and "URLError" in str(e.value)
+    # BƯỚC 346: chỉ còn tên loại lỗi — câu lỗi (ở đây mang URL chứa token) không được in
+    assert TOKEN not in str(e.value) and "sendMessage" not in str(e.value) and "(URLError)" in str(e.value)
     assert e.value.__cause__ is None                        # `from None`: traceback không mang URL
 
 

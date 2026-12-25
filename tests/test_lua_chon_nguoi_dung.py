@@ -100,6 +100,19 @@ def test_mot_vong_mua_ban_so_tinh_tay():
     assert x.co_khop_pct == 6.7
 
 
+def test_cau_ve_gia_khop_noi_DUNG_viec_ma_lam_gia_khop_KHAC_gia_mo_cua():
+    """Lỗi 218: câu trên app từng nói giá khớp LÀ giá mở cửa. Lệnh đi qua `fill_pending`/`fill_closing` nên mang trượt
+    giá mô phỏng: mở 20.000 thì mua 20.050, mở 21.000 thì bán 20.950. Tắt trượt giá thì câu phải viết lại."""
+    assert pt.MO_PHONG_TRUOT_GIA is True
+    x = mot_lenh(dong(("MUA", "ACB", T2, "08:00:00"), ("BAN", "ACB", T3, "16:00:00")), CHUOI)
+    assert (CHUOI[1]["open"], x.gia_vao) == (20_000, 20_050)
+    assert (CHUOI[3]["open"], x.gia_ra) == (21_000, 20_950)
+    assert lc.CAU_LENH_AO.endswith("cộng trượt giá mô phỏng như sổ của agent.")
+    assert lc.CAU_GIA_KHOP == "Giá khớp là giá mở cửa cộng trượt giá mô phỏng, như sổ của agent."
+    for cau in (lc.CAU_LENH_AO, lc.cau_da_ghi(dong(("MUA", "ACB", T2, "10:00:00"))[0])):
+        assert "Giá là giá mở cửa" not in cau and "khớp ở giá mở cửa" not in cau, cau
+
+
 def test_ghi_luc_09h_khong_duoc_gia_mo_cua_cua_chinh_phien_do():
     truoc = mot_lenh(dong(("MUA", "ACB", T2, "08:59:59")), CHUOI)
     sau = mot_lenh(dong(("MUA", "ACB", T2, "09:00:00")), CHUOI)
@@ -364,7 +377,7 @@ def test_tu_choi_thi_khong_them_dong_nao(tmp_path):
 
 def test_cau_bao_sau_khi_ghi():
     assert lc.cau_da_ghi(dong(("MUA", "ACB", T2, "10:00:00"))[0]) == (
-        "Đã ghi lệnh mua ảo ACB; khớp ở giá mở cửa phiên 06/10/2026.")
+        "Đã ghi lệnh mua ảo ACB; khớp khi mở cửa phiên 06/10/2026.")
     assert lc.cau_da_ghi(dong(("HUY", "ACB", T2, "08:00:00"))[0]) == "Đã huỷ lệnh chờ của ACB."
 
 
@@ -542,14 +555,19 @@ def test_chi_app_nhap_module_luat():
              if "lua_chon_nguoi_dung" in _nhap(ast.parse(p.read_text(encoding="utf-8")))}
     # BƯỚC 344: thêm `so_voi_agent.py` — bảng so đọc trạng thái lệnh của người dùng; chính nó cũng chỉ `app.py`
     # được nhập (gác ở `tests/test_so_voi_agent.py`), nên luật vẫn không tới đường giao dịch.
-    assert nguoi == {"app.py", "so_voi_agent.py"}, nguoi
+    # BƯỚC 346: thêm công cụ gửi bản tin Telegram (khối "Lệnh ảo của bạn", chỉ đọc).
+    assert nguoi == {"app.py", "so_voi_agent.py", "tools/gui_ban_tin_telegram.py"}, nguoi
 
 
 def test_chi_app_goi_ham_doc_ghi_tab_lua_chon():
     ten = {"doc_lua_chon", "them_lua_chon"}
     nguoi = {p.relative_to(GOC).as_posix() for p in _file_ma_nguon()
              if ten & _ten_goi(ast.parse(p.read_text(encoding="utf-8")))}
-    assert nguoi == {"app.py"}, nguoi
+    # BƯỚC 346: `tools/doc_so_that.py` là đường ĐỌC của công cụ gửi bản tin (không ghi).
+    assert nguoi == {"app.py", "tools/doc_so_that.py"}, nguoi
+    ghi = {p.relative_to(GOC).as_posix() for p in _file_ma_nguon()
+           if "them_lua_chon" in _ten_goi(ast.parse(p.read_text(encoding="utf-8")))}
+    assert ghi == {"app.py"}, ghi
 
 
 def test_trong_sheets_store_khong_ham_nao_khac_nhac_tab_lua_chon():
@@ -721,7 +739,7 @@ def test_app_bam_mua_ghi_mot_dong_khong_tai_gia(khoa_mo):
     assert _chay_tab(st, kho) == []
     assert kho.tabs["lua_chon"][1:] == [["1", f"{T2}T08:00:00+07:00", "ACB", "MUA"]]
     assert st.xoa_dem == 1                                  # ghi xong thì bỏ bản đệm, không hiện sổ cũ
-    assert ("success", "Đã ghi lệnh mua ảo ACB; khớp ở giá mở cửa phiên 05/10/2026.") in st.chu
+    assert ("success", "Đã ghi lệnh mua ảo ACB; khớp khi mở cửa phiên 05/10/2026.") in st.chu
 
 
 def test_app_chua_bam_tai_gia_thi_hien_dong_tho_va_KHONG_tai(khoa_dong):
