@@ -32045,4 +32045,4 @@ Từ đề bài: lãi tạm tính = công thức ròng của lệnh đã bán v�
 
 ### Sổ tay, đánh số, cổng
 
-BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 346`. **Đánh số:** BƯỚC 346; **không mở ĐO**; **mở lỗi 218** (lỗi kế **219**, ĐO kế **41**). Mốc số test (cổng 5): 7529 → 7568. **Năm cổng:** chạy một lần trên đúng commit đẩy lên bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_346/nam_cong`; kết quả ở mô tả PR.
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 346`. **Đánh số:** BƯỚC 346; **không mở ĐO**; **mở lỗi 218** (lỗi kế **219**, ĐO kế **41**). Mốc số test (cổng 5): 7529 → 7568. **Năm cổng:** `tools/nam_cong.py --thu-muc-log ../vibe_logs_346/nam_cong` trên đúng commit đẩy lên; kết quả ở mô tả PR. Lượt đầu cổng 1 và 4 đỏ: một kiểm mới đọc mã nguồn bằng `in` mà không khai; đổi sang đọc cây cú pháp, hai phát đột biến cho gác ấy đều đỏ.

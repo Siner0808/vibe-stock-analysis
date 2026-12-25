@@ -505,5 +505,14 @@ def test_doc_lua_chon_that_chi_doc_va_khong_in(monkeypatch, capsys):
 
 def test_cong_cu_gui_khong_nhac_toi_duong_GHI_cua_tab_lua_chon():
     for duong in ("tools/gui_ban_tin_telegram.py", "tools/doc_so_that.py"):
-        nguon = (GOC / duong).read_text(encoding="utf-8")
-        assert "them_lua_chon" not in nguon and "cho_phep_ghi_lua_chon" not in nguon, duong
+        dung = set()                     # mọi tên được dùng: biến, thuộc tính, tên nhập, chuỗi đưa cho getattr
+        for n in ast.walk(ast.parse((GOC / duong).read_text(encoding="utf-8"))):
+            if isinstance(n, ast.Name):
+                dung.add(n.id)
+            elif isinstance(n, ast.Attribute):
+                dung.add(n.attr)
+            elif isinstance(n, ast.alias):
+                dung.add(n.name)
+            elif isinstance(n, ast.Constant) and isinstance(n.value, str):
+                dung.add(n.value)
+        assert not dung & {"them_lua_chon", "cho_phep_ghi_lua_chon"}, duong
