@@ -32046,3 +32046,61 @@ Từ đề bài: lãi tạm tính = công thức ròng của lệnh đã bán v�
 ### Sổ tay, đánh số, cổng
 
 BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 346`. **Đánh số:** BƯỚC 346; **không mở ĐO**; **mở lỗi 218** (lỗi kế **219**, ĐO kế **41**). Mốc số test (cổng 5): 7529 → 7568. **Năm cổng:** `tools/nam_cong.py --thu-muc-log ../vibe_logs_346/nam_cong` trên đúng commit đẩy lên; kết quả ở mô tả PR. Lượt đầu cổng 1 và 4 đỏ: một kiểm mới đọc mã nguồn bằng `in` mà không khai; đổi sang đọc cây cú pháp, hai phát đột biến cho gác ấy đều đỏ.
+
+## BƯỚC 347 — LUẬT T+2 Ở HAI SỔ ẢO: CỔ PHIẾU MUA TỪ 28/12/2026 CHỈ BÁN ĐƯỢC KHI ĐÃ VỀ; ĐO 41 CHẠY LẠI DÒNG WALK-FORWARD CHÍNH (25/12/2026)
+
+**Mốc:** D4
+
+Phiên con của leader. Nhánh `so/luat-t2-347` từ `origin/main` `eb602b2` (PR #389); worktree ngoài repo `vibe_wt_347`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_347/`. **Đổi LUẬT bán của sổ ảo. Điểm, luật vào lệnh, cổng và ngưỡng không đổi; không đặt lệnh thật; không ghi sổ thật; không gửi tin.**
+
+### Người dùng chọn (25/12/2026)
+
+Câu leader hỏi và ô người dùng đáp *"duyệt"* chép nguyên văn ở `docs/TIEU-CHI-DOC-TRUOC.md` mục ĐO 41.
+
+### Luật và làm gì
+
+| phiên (T = phiên lệnh mua khớp) | cắt lỗ / chốt lời cứng | bán theo tín hiệu, trần thời gian, người dùng bấm |
+|---|---|---|
+| T+1 | không | không |
+| T+2 | chạm trong phiên → `min(SL, giá đóng)` (chốt lời: `min(TP, giá đóng)`) | không |
+| từ T+3 | như cũ: `min(SL, giá mở)` | như cũ: giá mở |
+
+- **Một bản cài, ở `paper_trading`:** `CauHinhVao.t2_tu_ngay` = ngày mua đầu tiên bị phủ; hằng `T2_TU_NGAY` = 28/12/2026 nên lệnh mua khớp trước đó và mọi lần dựng lại quá khứ giữ nguyên từng byte. Đường quét thật, đấu trường và sổ người dùng đọc hằng này.
+- **Walk-forward phủ MỌI lệnh mua** (lịch phiên = hợp ngày nến của dữ liệu chạy); `--khong-t2` là đối chứng, `tools/do1_chi_phi_thuc_thi.py` chuyển cờ cho tiến trình con.
+- **Lệnh đang `CLOSING`** chờ tới phiên bán được, như chờ qua phiên kịch sàn. Phiên kịch sàn một giá ở T+2: chờ.
+- **Sổ người dùng:** lệnh bán bấm sớm không bị từ chối mà chờ, khớp khi mở cửa T+3 (đếm từ phiên mua KHỚP THẬT, kể cả mã tạm ngừng), HUỶ được tới 09:00 của phiên sẽ khớp. `CAU_T2`, `CAU_LENH_AO`, `cau_da_ghi`, bảng lệnh và khối Telegram nói đúng phiên.
+- **Chữ của agent:** dòng chờ thoát của bản tin thêm *"(sớm nhất phiên dd/mm, chờ cổ phiếu về)"*; ngày không có mã nào bị chờ thì bản tin giống từng byte. Nhật ký vì sao có nhãn riêng cho lệnh cắt lỗ bán ở T+2.
+- **Lịch giao dịch không phủ** thì nổ `LichKhongPhu`; `run_daily` in `::warning::` cho mã ấy và đi tiếp.
+- `tools/do41_dem_ban_t2.py` đếm lệnh bán theo bậc T+n cho đối chứng (iii), (iv) của ĐO 41.
+
+### QUYẾT ĐỊNH CỦA LEADER (ủy quyền 22/11/2026)
+
+Vòng grilling: một chỗ cài và một trường cấu hình; `min(SL, giá đóng)` ở T+2 là phía bất lợi (bất biến 3); ba câu trên app do leader chữa lời; ĐO 41 thêm kết cục *KTC chứa 0* xét trước các kết cục theo dấu. Thị trường giả tầng 2 TẮT luật.
+
+### Đoạn `CLAUDE.md` bị nén, chép nguyên văn (bản ở `eb602b2`)
+
+> **Máy đo hiện hành — ĐO 28 + ĐO 29 (BƯỚC 209, 212; 20–21/10/2026, cùng cache `acf6dca1…`):** sổ ảo không
+> khớp ở phiên kịch trần/sàn một giá (`vong_doi_lenh.khoa_bien`: nến một giá đổi ≥ 0,9 × biên độ của sàn —
+> phân loại một nến đã khoá, khác luật màu bảng giá "không suy trần bằng ngưỡng phần trăm" ở trên), và
+> walk-forward xét cắt lỗ ở MỌI phiên, cả phiên chỉ-khớp. Dòng BẬT · theo ngày: **650 lệnh, −1,73%
+> [−2,28 ; −1,17]**, ngưỡng IS 45 (ĐO 28 riêng: 617 lệnh, −1,68%). ⚠️ Bốn dòng của bảng là MÁY ĐO CŨ: cắt lỗ
+> chỉ xét ở phiên chấm; ba dòng chưa chạy lại còn khớp được ở phiên kịch trần/sàn.
+
+Cùng lượt, để `CLAUDE.md` dưới trần ký tự, bỏ thêm hai vế: *"(115/387 lệnh cắt lỗ bị gap)"* và *"Bốn lần đo độc lập cho cùng kết luận."*
+
+### Phép kiểm
+
+- `tests/test_luat_t2.py`: từng ô của bảng trên, mã tạm ngừng, ngày lễ xen giữa, lịch không phủ, kịch sàn ở T+2, lệnh mua trước mốc, người dùng bấm bán ở T+1, cờ đi qua `chay` tới cả IS lẫn OOS, câu chữ trên app, bản tin, Telegram, và dụng cụ đếm.
+- Đột biến (`../vibe_logs_347/dot_bien_347.py`, `dot_bien_dem.py`): 49 phát. Lượt đầu 3 sống (cờ không tới OOS; bản tin không xét mốc trước 28/12; dụng cụ đếm coi mọi lệnh T+2 là bán ở giá mở) — thêm hoặc siết kiểm, chạy lại: 49/49 đỏ.
+- Grep người gọi `walkforward`: không workflow nào và không lượt đọc có hẹn nào (`cham_bong`, `cham_xac_nhan`, `dem_moc_tuan`, job tuần, ĐO 27) chạy walk-forward; `tools/san_dau.py` chỉ mượn hàm băm cache của do25.
+
+### Giới hạn đã biết
+
+1. **Thị trường giả tầng 2 chạy KHÔNG luật T+2:** ĐO 37 · 38 và mọi lần dùng sau.
+2. **Chạy lại dụng cụ ĐO cũ nay khác máy:** do2 · do9 · do29 · do30 · do32 đi qua walk-forward nên luật BẬT. Muốn máy cũ thì chạy ở commit trước BƯỚC 347, hoặc truyền `co_t2=False` / `khong_t2=True` ở chỗ gọi (chỉ do1 có cờ `--khong-t2`). Đặt `paper_trading.T2_TU_NGAY` KHÔNG đổi walk-forward. do25 gọi thẳng `run_session` nên theo hằng: dữ liệu quá khứ chạy luật cũ.
+3. Nến ngày không cho biết giờ chạm giá; T+2 lấy phía bất lợi.
+4. Lịch giao dịch chỉ phủ tới hết 2027.
+
+### Sổ tay, đánh số, cổng
+
+BƯỚC đổi luật nên hỏi thật sổ tay: câu và phán quyết ở `docs/soat-notebooklm.json`. **Đánh số:** BƯỚC 347; **mở ĐO 41**; **mở lỗi 219** (lỗi kế **220**, ĐO kế **42**). Mốc số test (cổng 5): 7568 → 7624. **Năm cổng:** `tools/nam_cong.py --thu-muc-log ../vibe_logs_347/nam_cong` trên đúng commit đẩy lên; kết quả ở mô tả PR.
