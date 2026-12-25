@@ -405,6 +405,109 @@ def test_chi_BA_cau_ket_luan():
     assert tra == {"CHUA_DU", "BAN_HON", "AGENT_HON"}
 
 
+# ── 9. Dòng "agent có đang đứng ngoài không" (BƯỚC 345) ──────────────
+NGAY_SO = "2026-12-24"
+KHONG_DOC = "Chưa đọc được sổ của agent nên chưa biết agent có đang đứng ngoài hay không."
+DUNG_NGOAI = ("Agent đang đứng ngoài: ngày 24/12, VN-INDEX 1.571,11 thấp hơn MA50 7,2%. "
+              "Dưới MA50 thì agent không mở lệnh mới.")
+DUNG_NGOAI_KHONG_SO = ("Agent đang đứng ngoài: ngày 24/12, VN-INDEX nằm dưới MA50. "
+                       "Dưới MA50 thì agent không mở lệnh mới.")
+KHONG_BI_CHAN = ("Agent không bị thị trường chặn: ngày 24/12, VN-INDEX không nằm dưới MA50. "
+                 "Mã nào đủ điều kiện thì agent mở lệnh mới.")
+DIEU_KIEN_DUNG = "Agent đang đứng ngoài: ngày 24/12, điều kiện dừng đang đóng việc mở lệnh mới."
+DUOI_NGUONG = "điểm 55 dưới ngưỡng 62"
+
+
+def qd(*hang, ngay=NGAY_SO):
+    """(mã, lý do bỏ qua) -> dòng tab `decisions` đúng hình `doc_so_ban_tin` trả; `seq` tăng theo thứ tự."""
+    return [{"seq": i, "symbol": ma, "signal_date": ngay, "skip_reason": ly_do} for i, (ma, ly_do) in enumerate(hang, 1)]
+
+
+def vni(cuoi=1571.11, ma50=1692.88, ngay=NGAY_SO, so_phien=50):
+    """Chuỗi ngày đã đóng có MA50 tại `ngay` đúng `ma50`, giá đóng `ngay` đúng `cuoi`; thêm MỘT phiên SAU `ngay`."""
+    truoc = (ma50 * 50 - cuoi) / 49
+    ngay_cuoi = date.fromisoformat(ngay)
+    cac_ngay = [(ngay_cuoi - timedelta(days=so_phien - 1 - i)).isoformat() for i in range(so_phien)]
+    sau = (ngay_cuoi + timedelta(days=1)).isoformat()
+    return pd.DataFrame({"time": cac_ngay + [sau], "close": [truoc] * (so_phien - 1) + [cuoi, 3_000.0]})
+
+
+def test_dong_dong_neu_so_do_cua_DUNG_ngay_tin_hieu():
+    # 1571,11 / 1692,88 - 1 = -7,19% -> "7,2%"; phiên SAU ngày tín hiệu (3.000) không được lọt vào MA50 hay giá
+    assert sv.cau_dung_ngoai(qd(("AAA", pt.LY_DO_VNI)), vni()) == DUNG_NGOAI
+
+
+@pytest.mark.parametrize("chuoi", [
+    None,                                               # không tải được VN-Index
+    vni(ngay="2026-12-23").iloc[:-1],                   # chuỗi thiếu phiên 24/12: dừng ở 23/12
+    vni(so_phien=49),                                   # chưa đủ 50 phiên
+    vni(cuoi=1700.0, ma50=1600.0),                      # giá đóng TRÊN MA50: trái với sổ
+    vni(cuoi=1600.0, ma50=1600.0),                      # bằng MA50 thì cổng không đóng
+], ids=["khong_co", "thieu_phien", "chua_du", "tren_ma50", "bang_ma50"])
+def test_khong_co_so_dung_duoc_thi_van_noi_dung_ngoai_nhung_KHONG_so(chuoi):
+    assert sv.cau_dung_ngoai(qd(("AAA", pt.LY_DO_VNI)), chuoi) == DUNG_NGOAI_KHONG_SO
+
+
+def test_hinh_27_10_ma_dang_giu_khong_lam_mo_cong():
+    so_ = qd(*[(f"M{i:02d}", pt.LY_DO_VNI) for i in range(65)], *[(f"G{i}", pt.LY_DO_DANG_GIU) for i in range(6)])
+    assert sv.cau_dung_ngoai(so_, vni()) == DUNG_NGOAI
+
+
+def test_toan_ma_dang_giu_thi_khong_biet():
+    assert sv.cau_dung_ngoai(qd(("AAA", pt.LY_DO_DANG_GIU), ("BBB", pt.LY_DO_DANG_GIU)), vni()) == KHONG_DOC
+
+
+@pytest.mark.parametrize("ly_do", [DUOI_NGUONG, None, "", "chất lượng dữ liệu 'BLOCK' — không dùng được"],
+                         ids=["duoi_nguong", "da_mo_lenh_None", "da_mo_lenh_rong", "chat_luong"])
+def test_ly_do_sau_cong_thi_KHONG_bi_thi_truong_chan(ly_do):
+    assert sv.cau_dung_ngoai(qd(("AAA", ly_do), ("BBB", pt.LY_DO_DANG_GIU)), vni()) == KHONG_BI_CHAN
+
+
+def test_ma_cham_HAI_lan_trong_ngay_thi_lay_dong_CUOI_theo_seq():
+    truoc_dong = qd(("AAA", pt.LY_DO_VNI), ("AAA", DUOI_NGUONG))
+    truoc_mo = qd(("AAA", DUOI_NGUONG), ("AAA", pt.LY_DO_VNI))
+    for so_ in (truoc_dong, truoc_dong[::-1]):          # thứ tự dòng trên tab không quyết định
+        assert sv.cau_dung_ngoai(so_, vni()) == KHONG_BI_CHAN
+    for so_ in (truoc_mo, truoc_mo[::-1]):
+        assert sv.cau_dung_ngoai(so_, vni()) == DUNG_NGOAI
+
+
+def test_chi_doc_ngay_tin_hieu_MOI_NHAT():
+    cu_dong = qd(("AAA", pt.LY_DO_VNI), ngay="2026-12-23")
+    moi_mo = qd(("AAA", DUOI_NGUONG), ngay=NGAY_SO + " 07:00:00")    # so theo 10 ký tự đầu
+    assert sv.cau_dung_ngoai(moi_mo + cu_dong, vni()) == KHONG_BI_CHAN
+    cu_mo = qd(("BBB", DUOI_NGUONG), ngay="2026-12-23")
+    moi_dong = qd(("AAA", pt.LY_DO_VNI))
+    assert sv.cau_dung_ngoai(cu_mo + moi_dong, vni()) == DUNG_NGOAI
+
+
+def test_dieu_kien_dung_thang_cau_khong_bi_chan_va_thua_cau_VNI():
+    assert sv.cau_dung_ngoai(qd(("AAA", pt.LY_DO_C5), ("BBB", DUOI_NGUONG)), vni()) == DIEU_KIEN_DUNG
+    assert sv.cau_dung_ngoai(qd(("AAA", pt.LY_DO_C5), ("BBB", pt.LY_DO_VNI)), vni()) == DUNG_NGOAI
+
+
+@pytest.mark.parametrize("so_", [None, [], [{"seq": 1, "symbol": "AAA", "signal_date": None, "skip_reason": ""}]],
+                         ids=["chua_cau_hinh", "so_rong", "dong_khong_ngay"])
+def test_so_khong_noi_duoc_gi_thi_noi_chua_doc_duoc(so_):
+    assert sv.cau_dung_ngoai(so_, vni()) == KHONG_DOC == sv.CAU_KHONG_DOC_SO
+
+
+def test_dong_khong_ngay_khong_thanh_ngay_moi_nhat():
+    so_ = qd(("AAA", pt.LY_DO_VNI)) + [{"seq": 9, "symbol": "BBB", "signal_date": None, "skip_reason": DUOI_NGUONG}]
+    assert sv.cau_dung_ngoai(so_, vni()) == DUNG_NGOAI
+
+
+def test_ly_do_va_cua_so_MA_NHAP_tu_noi_goc_khong_go_lai():
+    cay = _cay("so_voi_agent.py")
+    nhap = {a.name: n.module for n in cay.body if isinstance(n, ast.ImportFrom) for a in n.names}
+    assert {k: nhap.get(k) for k in ("LY_DO_VNI", "LY_DO_C5", "LY_DO_DANG_GIU", "MA_WINDOW", "vni_so_voi_ma50")} == {
+        "LY_DO_VNI": "paper_trading", "LY_DO_C5": "paper_trading", "LY_DO_DANG_GIU": "paper_trading",
+        "MA_WINDOW": "market_filter", "vni_so_voi_ma50": "nhat_ky_vi_sao"}
+    cuon = [n for n in ast.walk(_ham(cay, "_duoi_ma50")) if isinstance(n, ast.Call)
+            and ast.unparse(n.func).endswith(".rolling")]
+    assert [ast.unparse(n.args[0]) for n in cuon] == ["MA_WINDOW"]
+
+
 # ── 7. Cách ly: chỉ để hiện ──────────────────────────────────────────
 def _cay(ten):
     return ast.parse((GOC / ten).read_text(encoding="utf-8"))
@@ -438,7 +541,8 @@ def test_module_thuan_va_DUNG_LAI_phep_do_cua_du_an():
     cay = _cay("so_voi_agent.py")
     assert _nhap(cay) <= {"__future__", "json", "random", "statistics", "dataclasses", "datetime", "typing",
                           "pandas", "lua_chon_nguoi_dung", "paper_metrics", "data_quality", "paper_runner",
-                          "paper_trading"}, _nhap(cay)
+                          # BƯỚC 345: hằng số cửa sổ MA của cổng và ĐÚNG định nghĩa cột "VN-INDEX so MA50"
+                          "paper_trading", "market_filter", "nhat_ky_vi_sao"}, _nhap(cay)
     goi = {ast.unparse(n.func) for n in ast.walk(cay) if isinstance(n, ast.Call)}
     assert {"build_benchmark", "pm.vs_benchmark"} <= goi
     cam = {"open", "now", "today", "now_vn", "read_csv", "urlopen", "request", "write_text", "write_bytes",

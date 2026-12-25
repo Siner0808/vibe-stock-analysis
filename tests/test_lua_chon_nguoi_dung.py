@@ -18,7 +18,7 @@ import pathlib
 import sys
 import threading
 import time
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import pandas as pd
 import pytest
@@ -31,6 +31,7 @@ import duyet_repo  # noqa: E402
 import lua_chon_nguoi_dung as lc  # noqa: E402
 import paper_trading as pt  # noqa: E402
 import sheets_store as ss  # noqa: E402
+import so_voi_agent as sv  # noqa: E402
 
 T2, T3, T4, T5, T6, T2SAU = "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12"
 TRUOC = "2026-10-02"          # thứ Sáu tuần trước: phiên tham chiếu của thứ Hai
@@ -591,18 +592,20 @@ def test_co_lenh_SUY_tu_co_muc_tieu_cua_agent():
 
 # ── 10. Tab của app: chạy CHÍNH các hàm trong `app.py` với `st` giả ──
 class _St:
-    def __init__(self, bam=(), ma="ACB"):
-        self.bam, self.ma, self.session_state = set(bam), ma, {}
-        self.chu, self.bang, self.nut = [], [], []
+    def __init__(self, bam=()):
+        self.bam, self.session_state = set(bam), {}
+        self.chu, self.bang, self.nut, self.thu_tu, self.khoa_nut = [], [], [], [], {}
         self.xoa_dem = 0
 
     def button(self, nhan, key=None, **kw):
         self.nut.append(key)
-        return key in self.bam
+        self.thu_tu.append(key)
+        self.khoa_nut[key] = kw.get("disabled", False)
+        return key in self.bam and not self.khoa_nut[key]
 
     def selectbox(self, nhan, chon, **kw):
-        assert len(chon) == 71
-        return self.ma
+        assert len(chon) == 71 and kw["index"] is None and kw["placeholder"] == "Chọn mã"
+        return self.session_state[kw["key"]]
 
     def columns(self, n):
         return [self] * n
@@ -616,14 +619,34 @@ class _St:
 
     def __getattr__(self, ten):
         if ten in ("markdown", "caption", "info", "warning", "error", "success"):
-            return lambda chu, *a, **k: self.chu.append((ten, str(chu)))
+            def ghi(chu, *a, **k):
+                self.chu.append((ten, str(chu)))
+                self.thu_tu.append(str(chu))
+            return ghi
         raise AttributeError(ten)
 
 
 HAM_APP = ("_nen_lua_chon", "_ghi_lua_chon", "_khoi_ban_so_voi_agent")
 
 
-def _chay_tab(st, kho, khi=None, gia=None):
+CUOI_NGAY = "2026-10-02"           # ngày tín hiệu mới nhất của sổ agent giả
+
+
+def _so_agent_dung_ngoai():
+    return {"quyet_dinh": [{"seq": 1, "symbol": "AAA", "signal_date": CUOI_NGAY, "skip_reason": pt.LY_DO_VNI}]}
+
+
+def _nen_vni():
+    """50 phiên tới `CUOI_NGAY`: 49 phiên 1.700 rồi 1.600 -> MA50 = 1.698, dưới 5,8% (1.600/1.698 − 1)."""
+    ngay = [(date(2026, 10, 2) - timedelta(days=49 - i)).isoformat() for i in range(50)]
+    return {"D": pd.DataFrame({"time": ngay, "close": [1_700.0] * 49 + [1_600.0]})}, 1.0, None
+
+
+CAU_DUNG_NGOAI = ("Agent đang đứng ngoài: ngày 02/10, VN-INDEX 1.600,00 thấp hơn MA50 5,8%. "
+                  "Dưới MA50 thì agent không mở lệnh mới.")
+
+
+def _chay_tab(st, kho, khi=None, gia=None, symbol="ACB", so_agent=_so_agent_dung_ngoai, nen_vni=_nen_vni):
     """Exec ba hàm của `app.py`; trả danh sách lượt tải giá."""
     cay = _cay("app.py")
     than = [n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name in HAM_APP]
@@ -652,7 +675,15 @@ def _chay_tab(st, kho, khi=None, gia=None):
     ns = {"st": st, "pd": pd, "load_stock_data": load_stock_data, "end_str": khi.date().isoformat(),
           "now_vn": lambda: khi, "_gss_doc": _Gss, "_doc_lua_chon": _Doc(),
           # BƯỚC 344: bảng so có gác riêng ở `tests/test_so_voi_agent.py`
-          "_khoi_so_voi_agent": lambda dong: None}
+          "_khoi_so_voi_agent": lambda dong: None,
+          # BƯỚC 345: sổ agent và nến VN-Index giả; `end_date` là đối số trang đã dùng để tải VN-Index
+          "symbol": symbol, "end_date": (moc_trang := object()), "_doc_so_ban_tin": so_agent}
+
+    def _nen_ba_khung(ma, san, bay_gio):
+        assert (ma, san) == ("VNINDEX", "HOSE") and bay_gio is moc_trang        # đúng lượt tải trang đã làm
+        return nen_vni()
+
+    ns["_nen_ba_khung"] = _nen_ba_khung
     exec(compile(ast.Module(body=than, type_ignores=[]), "app.py", "exec"), ns)
     ns["_khoi_ban_so_voi_agent"]()
     return da_tai
@@ -734,6 +765,146 @@ def test_app_so_rong_va_kho_chua_cau_hinh(khoa_mo):
     _chay_tab(st, None)
     assert ("error", "Kho ngoài (Google Sheets) chưa cấu hình nên không ghi được.") in st.chu
     assert any(t == "info" and "chưa cấu hình" in c for t, c in st.chu)
+
+
+# ── 11. Dòng "agent đứng ngoài" và ô "Mã" theo mã đang xem (BƯỚC 345) ──
+def _no():
+    raise RuntimeError("mất mạng")
+
+
+@pytest.mark.parametrize("kho", ["rong", "chua_cau_hinh", "co_lenh"])
+def test_app_dong_agent_hien_CA_khi_chua_co_lenh_nao_va_dung_cho(khoa_mo, kho):
+    st = _St()
+    _chay_tab(st, {"rong": ss.InMemorySheet(), "chua_cau_hinh": None,
+                   "co_lenh": _kho_co(("MUA", "ACB", T2, "08:00:00"))}[kho])
+    assert [(t, c) for t, c in st.chu if c.startswith("Agent")] == [("info", CAU_DUNG_NGOAI)]       # đúng MỘT dòng
+    i = st.thu_tu.index(CAU_DUNG_NGOAI)
+    assert st.thu_tu[i - 2:i] == [lc.CAU_LENH_AO, lc.CAU_T2] and st.thu_tu[i + 1] == "lua_chon_tai_gia"
+
+
+def test_trang_tai_VNINDEX_bang_DUNG_doi_so_cua_dong_agent_nen_khong_them_luot_mang():
+    cay = _cay("app.py")
+    goi = [ast.unparse(n) for n in ast.walk(cay) if isinstance(n, ast.Call)
+           and ast.unparse(n.func) == "_ve_vnindex_khung"]
+    assert goi == ["_ve_vnindex_khung(_khung_chon, end_date)"]
+    f = next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == "_ve_vnindex_khung")
+    assert "_nen_ba_khung('VNINDEX', 'HOSE', bay_gio)" in ast.unparse(f)
+
+
+def test_app_dong_agent_khong_doc_duoc_so_va_khong_tai_duoc_VNI(khoa_dong):
+    cau = sv.CAU_KHONG_DOC_SO
+    for so_agent in (lambda: None, _no, lambda: {"quyet_dinh": []}):
+        st = _St()
+        _chay_tab(st, ss.InMemorySheet(), so_agent=so_agent)
+        assert ("info", cau) in st.chu, st.chu
+        assert ("info", "Chưa có lệnh ảo nào.") in st.chu          # phần còn lại của tab vẫn chạy
+    st = _St()
+    _chay_tab(st, ss.InMemorySheet(), nen_vni=lambda: (None, 1.0, "không tải được"))
+    assert ("info", "Agent đang đứng ngoài: ngày 02/10, VN-INDEX nằm dưới MA50. "
+                    "Dưới MA50 thì agent không mở lệnh mới.") in st.chu
+
+
+@pytest.mark.parametrize("symbol,o", [("ACB", "ACB"), ("BSR", "BSR"), ("VNINDEX", None), ("", None)])
+def test_app_o_Ma_theo_ma_dang_xem(khoa_mo, symbol, o):
+    st = _St()
+    _chay_tab(st, ss.InMemorySheet(), symbol=symbol)
+    assert st.session_state["lua_chon_ma"] == o
+    nut = {k: v for k, v in st.khoa_nut.items() if k != "lua_chon_tai_gia"}
+    assert nut == {f"lua_chon_{h}": o is None for h in lc.HANH_DONG}
+
+
+def test_app_ma_ngoai_71_bam_nut_khong_ghi(khoa_mo):
+    st, kho = _St(bam={"lua_chon_MUA"}), ss.InMemorySheet()
+    _chay_tab(st, kho, symbol="VNINDEX")
+    assert kho.tabs == {} and not [t for t, _ in st.chu if t in ("success", "error")]
+
+
+def test_app_chon_ma_khac_thi_giu_toi_khi_ma_dang_xem_doi(khoa_mo):
+    st, kho = _St(), ss.InMemorySheet()
+    _chay_tab(st, kho)
+    st.session_state["lua_chon_ma"] = "FPT"                 # người dùng chọn trong ô
+    st.bam = {"lua_chon_MUA"}
+    _chay_tab(st, kho)                                      # bấm nút: không đặt lại, ghi đúng mã đã chọn
+    assert st.session_state["lua_chon_ma"] == "FPT"
+    assert [h[2] for h in kho.tabs["lua_chon"][1:]] == ["FPT"]
+    st.bam = set()
+    _chay_tab(st, kho, symbol="HPG")                        # đổi mã đang xem: theo mã mới
+    assert st.session_state["lua_chon_ma"] == "HPG"
+    _chay_tab(st, kho)                                      # quay lại ACB: ACB, không phải lựa chọn cũ
+    assert st.session_state["lua_chon_ma"] == "ACB"
+
+
+def test_app_luot_khong_ve_o_lam_mat_gia_tri_thi_dat_lai_theo_ma_dang_xem(khoa_mo):
+    st = _St()
+    _chay_tab(st, ss.InMemorySheet())
+    del st.session_state["lua_chon_ma"]                     # Streamlit bỏ trạng thái của ô không được vẽ
+    _chay_tab(st, ss.InMemorySheet())
+    assert st.session_state["lua_chon_ma"] == "ACB"
+
+
+_KICH_BAN = """
+import ast, pathlib
+import pandas as pd
+import streamlit as st
+import sheets_store as ss
+from datetime import datetime
+
+cay = ast.parse(pathlib.Path({app!r}).read_text(encoding="utf-8"))
+than = [n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name in {ham!r}]
+
+
+class _Gss:
+    @staticmethod
+    def get_backend():
+        return st.session_state["kho"]
+
+
+class _Doc:
+    def __call__(self):
+        return ss.doc_lua_chon(st.session_state["kho"])
+
+    def clear(self):
+        pass
+
+
+st.session_state.setdefault("kho", ss.InMemorySheet())
+khi = datetime.fromisoformat({khi!r})
+ns = {{"st": st, "pd": pd, "end_str": khi.date().isoformat(), "end_date": khi, "now_vn": lambda: khi,
+      "symbol": st.session_state.get("ma_xem", "ACB"), "_gss_doc": _Gss, "_doc_lua_chon": _Doc(),
+      "load_stock_data": lambda *a: (None, "FAILED", []), "_khoi_so_voi_agent": lambda dong: None,
+      "_doc_so_ban_tin": lambda: None, "_nen_ba_khung": lambda *a: (None, 1.0, "không tải")}}
+exec(compile(ast.Module(body=than, type_ignores=[]), "app.py", "exec"), ns)
+ns["_khoi_ban_so_voi_agent"]()
+"""
+
+
+def test_STREAMLIT_THAT_o_Ma_giu_lua_chon_qua_nut_bam_va_theo_ma_dang_xem(khoa_mo):
+    """`st` giả không biết Streamlit giữ hay bỏ trạng thái của một ô; phép này chạy widget THẬT."""
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_string(_KICH_BAN.format(app=str(GOC / "app.py"), ham=HAM_APP, khi=f"{T2}T08:00:00+07:00"),
+                             default_timeout=60)
+
+    def nut():
+        return {b.key: b.disabled for b in at.button if b.key != "lua_chon_tai_gia"}
+
+    at.run()
+    assert not at.exception and at.selectbox[0].value == "ACB"
+    at.selectbox[0].select("FPT").run()
+    assert at.selectbox[0].value == "FPT"
+    at.button(key="lua_chon_MUA").click().run()
+    assert at.selectbox[0].value == "FPT"
+    assert [h[2] for h in at.session_state["kho"].tabs["lua_chon"][1:]] == ["FPT"]
+    at.session_state["ma_xem"] = "HPG"
+    at.run()
+    assert at.selectbox[0].value == "HPG" and not any(nut().values())
+    at.session_state["ma_xem"] = "VNINDEX"
+    at.run()
+    assert at.selectbox[0].value is None and at.selectbox[0].placeholder == "Chọn mã"
+    assert all(nut().values()) and len(nut()) == 3
+    at.selectbox[0].select("ACB").run()
+    assert at.selectbox[0].value == "ACB" and not any(nut().values())
+    assert not at.exception and [w.value for w in at.warning] == []
 
 
 def test_tab_dung_CUOI_va_goi_dung_ham():

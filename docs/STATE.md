@@ -31965,3 +31965,44 @@ Phiên con tự quyết thêm (báo leader trong báo cáo cuối): giá tải g
 ### Sổ tay, đánh số, cổng
 
 BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 344`. **Đánh số:** BƯỚC 344; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7432 → 7496 (+64). **Năm cổng:** chạy một lần trên đúng commit đẩy lên bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_344/nam_cong`; kết quả ở mô tả PR.
+
+## BƯỚC 345 — TAB "🆚 Bạn so với agent": MỘT DÒNG NÓI AGENT CÓ ĐANG ĐỨNG NGOÀI KHÔNG; Ô "Mã" THEO MÃ ĐANG XEM (25/12/2026)
+
+**Mốc:** D4
+
+Phiên con của leader. Nhánh `app/tab-so-sanh-345` từ `origin/main` `58af8ea` (PR #387); worktree ngoài repo `vibe_wt_345`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_345/`. **Chỉ hiện: điểm, đường giao dịch, quét, C5 và sổ agent không đổi; không chạm file luật nào. Phiên con chỉ ĐỌC Google Sheets thật (lý do bỏ qua theo ngày, `do_truoc_grilling.py`), không ghi, không đọc lãi lỗ.**
+
+### Người dùng chọn (25/12/2026)
+
+Hỏi việc làm hôm nay khi agent chưa mở lệnh nào từ đầu tháng 11 và bảng so ghi *"agent 0"* mà không nói vì sao, người dùng: *"Sửa tab so sánh (Recommended)"*. Hỏi ô *"Mã"* luôn để sẵn BSR, người dùng: *"Theo mã đang xem (Recommended)"*.
+
+### Làm gì
+
+- `so_voi_agent.cau_dung_ngoai` — hàm thuần: ngày tín hiệu MỚI NHẤT của tab `decisions`, dòng cuối mỗi mã. Có dòng `paper_trading.LY_DO_VNI` → đứng ngoài, kèm giá đóng VN-Index và % dưới MA50 của ĐÚNG ngày ấy (`nhat_ky_vi_sao.vni_so_voi_ma50`, cửa sổ `market_filter.MA_WINDOW`); có dòng `LY_DO_C5` → đứng ngoài vì điều kiện dừng; có dòng đã đi qua cổng → *"không bị thị trường chặn"*; còn lại → chưa đọc được. Chuỗi thiếu ngày ấy, chưa đủ 50 phiên, hay giá không dưới MA50 → nói đứng ngoài mà KHÔNG nói số.
+- Mã agent ĐANG GIỮ ghi `LY_DO_DANG_GIU` chứ không qua cổng (BƯỚC 146), nên ngày đóng cổng vẫn có dòng khác lý do VN-Index (27/10: 65 mã VN-Index, 6 mã đang giữ). Vì thế luật là *"một dòng bị cổng từ chối là đủ"*, không phải *"mọi dòng"*.
+- `app.py`: dòng `st.info` dưới hai câu lệnh ảo, trên nút *"📥 Tải giá"*, hiện cả khi chưa có lệnh nào. Nến VN-Index là chuỗi trang đã tải sẵn (`_nen_ba_khung("VNINDEX", …)`), không thêm lượt gọi mạng.
+- `app.py`: ô *"Mã"* theo mã đang xem; chọn mã khác thì giữ tới khi mã đang xem đổi; mã ngoài 71 → ô trống *"Chọn mã"* và ba nút ghi khoá.
+
+### QUYẾT ĐỊNH CỦA LEADER (ủy quyền 22/11/2026)
+
+Từ đề bài: sự thật về *"đứng ngoài"* là sổ quyết định, không phải `market_filter.get_vni_df()` (cache đĩa ở máy này dừng ở 21/10/2026); khoảng cách là `close / MA50 − 1` của cùng ngày tín hiệu. Bảy câu vòng grilling: (1) một dòng `LY_DO_VNI` là đủ để nói cổng đóng, dòng đã qua cổng là đủ để nói mở, không có trạng thái lẫn lộn; (2) `LY_DO_C5` thắng *"mở"*, cả hai cùng có thì dùng câu VN-Index; (3) hai câu đứng ngoài, có số và không số; (4) câu mở bỏ chữ *"cổng"*; (5) câu không đọc được nêu là chưa đọc được sổ; (6) hộp đặt DƯỚI hai câu lệnh ảo; (7) ô trống và nút khoá, không thêm dòng giải thích.
+
+### Phép kiểm
+
+- `tests/test_so_voi_agent.py`: từng trạng thái của dòng (hình 27/10, toàn mã đang giữ, chỉ *"điểm dưới ngưỡng"*, một mã chấm hai lần, hai ngày, C5, chuỗi thiếu ngày); số 1.571,11 và 7,2% của 24/12 dựng từ chuỗi giả.
+- `tests/test_lua_chon_nguoi_dung.py`: hàm `_khoi_ban_so_voi_agent` của `app.py` chạy với `st` giả, và MỘT phép chạy widget Streamlit THẬT (`AppTest`) vì `st` giả không biết Streamlit giữ hay bỏ trạng thái của ô.
+- Chạy CẢ app dưới `AppTest` (`../vibe_logs_345/chay_app_345.py`: Sheets trong bộ nhớ, `GoogleSheet` thật bị chặn, ba dòng quyết định BỊA ngày 24/12, giá và VN-Index thật): không ngoại lệ; dòng hiện *"VN-INDEX 1.571,11 thấp hơn MA50 7,2%"*, khớp số leader đo; bấm nút không đổi ô, bấm mã nhanh đổi ô, `EIB` cho ô trống và ba nút khoá.
+- Đột biến (`../vibe_logs_345/dot_bien_345.py`): 46/47 đỏ; phát sống là phát TƯƠNG ĐƯƠNG (bỏ nhánh kho chưa cấu hình thì `None[...]` ném và `except` cho đúng câu ấy). Lượt đầu còn hai phát sống thật: tải VN-Index bằng đối số khác lượt tải của trang, và dòng đặt trên hai câu lệnh ảo; đã siết hai phép kiểm.
+- Gác cũ đổi: danh sách được nhập của `so_voi_agent.py` thêm `market_filter`, `nhat_ky_vi_sao`; `st` giả của hai hàm app nhận `index`, `placeholder`, `disabled`.
+
+### Giới hạn đã biết
+
+1. Điều kiện dừng đóng mà hôm ấy không mã nào đủ điều kiện thì sổ không để lại dấu, nên câu *"không bị thị trường chặn"* chỉ nói về thị trường.
+2. Cổng VN-Index bị tắt (`paper_trading.CONG_VNI_BAT` = False) thì sổ không còn dòng nào của nó và câu *"VN-INDEX không nằm dưới MA50"* sẽ sai; hôm nay cờ đang bật.
+3. Dòng nói theo ngày tín hiệu mới nhất trong sổ, không theo hôm nay: quét ngừng thì câu mang ngày cũ.
+4. Lượt vẽ dừng sớm (lỗi tải giá của mã đang xem) làm ô trở về mã đang xem, mất lựa chọn trong ô.
+5. Chưa xem bằng mắt trong trình duyệt; chưa thử trên Streamlit Cloud.
+
+### Sổ tay, đánh số, cổng
+
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 345`. **Đánh số:** BƯỚC 345; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7496 → 7529. **Năm cổng:** chạy một lần trên đúng commit đẩy lên bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_345/nam_cong`; kết quả ở mô tả PR.
