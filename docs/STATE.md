@@ -32006,3 +32006,43 @@ Từ đề bài: sự thật về *"đứng ngoài"* là sổ quyết định, k
 ### Sổ tay, đánh số, cổng
 
 BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 345`. **Đánh số:** BƯỚC 345; **không mở ĐO**; **không mở lỗi mới** (lỗi kế vẫn **218**, ĐO kế **41**). Mốc số test (cổng 5): 7496 → 7529. **Năm cổng:** chạy một lần trên đúng commit đẩy lên bằng `tools/nam_cong.py --thu-muc-log ../vibe_logs_345/nam_cong`; kết quả ở mô tả PR.
+
+## BƯỚC 346 — BẢN TIN TELEGRAM CUỐI NGÀY THÊM KHỐI "Lệnh ảo của bạn", CHỈ ĐỌC; CÂU TRÊN APP NÓI ĐÚNG RẰNG GIÁ KHỚP CÓ TRƯỢT GIÁ (25/12/2026)
+
+**Mốc:** D4
+
+Phiên con của leader. Nhánh `ban-tin/lenh-ao-cua-ban-346` từ `origin/main` `1ed8dba` (PR #388); worktree ngoài repo `vibe_wt_346`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ngoài repo ở `../vibe_logs_346/`. **Chỉ hiện: điểm, đường giao dịch, quét, C5, sổ agent và phần bản tin của agent không đổi; không chạm file luật nào. Mọi lệnh trong mã kiểm là BỊA.**
+
+### Người dùng chọn (25/12/2026)
+
+Leader đề xuất thêm vào bản tin Telegram mỗi chiều một khối *"Lệnh ảo của bạn"* (lệnh vừa khớp và giá, mã đang giữ và lãi lỗ tạm tính, lệnh vừa bán và kết quả sau phí; chỉ đọc sổ của người dùng; phần về agent giữ nguyên), người dùng: *"có"*.
+
+### Làm gì
+
+- `lua_chon_nguoi_dung.khoi_ban_tin` — hàm dựng chữ, không đọc ghi gì: bức tranh CUỐI ngày của bản tin (dòng ghi sau ngày ấy theo giờ VN và nến sau ngày ấy bị bỏ). Mọi số lấy từ `dien_bien`; lãi tạm tính dùng đúng `Trade.net_return_pct` với giá đóng của nến cuối; *"sàn không nhận trong ngày"* = có trong kết quả tới ngày D mà chưa có trong kết quả tới trước D.
+- `tools/doc_so_that.py::doc_lua_chon_that` — đường đọc tab `lua_chon`, không in gì.
+- `tools/gui_ban_tin_telegram.py` — khối nằm ngay sau phần agent, trước hai khối sự kiện; chưa ghi dòng nào thì không có khối. Giá chỉ tải cho mã có dòng, qua `VNStockCollectorAgent().collect` như app, lần lượt từng mã, chỉ nhận `status` `OK` (hỏng mạng thì `collect` trả giá ngẫu nhiên `SYNTHETIC`), chỉ nến đã đóng.
+- **Riêng tư (repo và log Actions công khai):** khối được dựng trong `_im_lang` (chặn stdout, stderr, `warnings`, `logging`), hỏng thì log chỉ mang một câu cố định và tên loại lỗi. Dòng *"Đã dựng bản tin … N ký tự, N tin"* nay tính trên bản tin KHÔNG kể khối ấy (nếu không, con số sẽ lớn theo số lệnh); *"Đã gửi n tin"* thành *"Đã gửi bản tin Telegram."*; lỗi gọi Telegram chỉ còn tên loại lỗi.
+- **Lỗi 218:** app từ BƯỚC 343 nói giá khớp LÀ giá mở cửa, trong khi lệnh mang trượt giá mô phỏng. Sửa `CAU_LENH_AO` và `cau_da_ghi` (*"khớp khi mở cửa phiên …"*). Không số nào đổi.
+
+### QUYẾT ĐỊNH CỦA LEADER (ủy quyền 22/11/2026)
+
+Từ đề bài: lãi tạm tính = công thức ròng của lệnh đã bán với giá ra là giá đóng ngày D, ghi *"tạm tính, sau phí"*; chỉ Telegram (tab *"Bản tin"* của app và `ban_tin.py` giữ nguyên vì người khác mở được app trên Cloud); khối không bao giờ chặn bản tin. Từ vòng grilling: không ghi nhãn *"giá mở cửa"* mà thêm một câu cuối khối khi có giá; lệnh khớp trong ngày hiện ở cả *"Vừa khớp mua"* và *"Đang giữ"*; nến cuối không phải ngày D thì ghi *"(phiên dd/mm)"*; có dòng mà không có gì để hiện thì nói ra; mã hỏng giá được nêu tên TRONG tin Telegram; dòng sổ không dùng được thành một câu; đường đọc sổ đặt ở `tools/doc_so_that.py` để gác cấm công cụ gửi nhập `sheets_store` giữ nguyên.
+
+### Phép kiểm
+
+- `tests/test_khoi_lenh_ao.py`: từng trạng thái, đúng từng chữ, qua `chuan_bi` với đường mặc định (chỉ thay mở sổ, `collect` và đồng hồ); mỗi bước hỏng với mã và giá của người dùng nằm trong câu lỗi mà log vẫn sạch; log và đầu ra Actions GIỐNG HỆT giữa sổ rỗng và sổ đầy.
+- Đột biến (`../vibe_logs_346/dot_bien_346.py`): 47 phát; lượt đầu 45 đỏ, 2 sống (chưa kiểm nào có lệnh đã bán từ ngày trước; khẳng định trả lại mức `logging` đứng trên một mức chưa ghim) — thêm một kiểm, ghim mức trong kiểm kia, chạy lại hai phát: đều đỏ.
+- Chạy thử trên Sheets THẬT, chỉ đọc (mọi đường ghi bị khoá trong tiến trình): `chuan-bi` cho ngày 24/12 (chạy trước 15:45 ngày 25/12) ra mã thoát 0, log không mang mã nào của người dùng; văn bản bản tin để ngoài repo. Không gửi tin nào.
+
+### Giới hạn đã biết
+
+1. Câu lỗi của bước gửi còn mang *"tin i/n"* (số tin nhắn; chỉ lớn hơn 1 khi cả bản tin quá 4.096 ký tự) và `description` do Telegram trả về.
+2. Actions đóng dấu giờ từng dòng, nên thời gian dựng bản tin là một gợi ý nhiễu về số mã phải tải giá.
+3. Bản tin gửi một lần mỗi ngày: lệnh ghi hay huỷ sau lượt gửi không đổi tin đã gửi.
+4. Nguồn chưa có nến ngày D của một mã thì lệnh chờ của mã ấy hiện *"từ phiên"* D và lệnh đang giữ mang ngày của nến cũ.
+5. Chưa xem tin trên Telegram thật, chưa chạy trên Actions.
+
+### Sổ tay, đánh số, cổng
+
+BƯỚC không chạm file luật nên khai `khong_bat_buoc_vi` ở `docs/soat-notebooklm.json`; máy xác nhận bằng `tools/buoc_cham_luat.py 346`. **Đánh số:** BƯỚC 346; **không mở ĐO**; **mở lỗi 218** (lỗi kế **219**, ĐO kế **41**). Mốc số test (cổng 5): 7529 → 7568. **Năm cổng:** `tools/nam_cong.py --thu-muc-log ../vibe_logs_346/nam_cong` trên đúng commit đẩy lên; kết quả ở mô tả PR. Lượt đầu cổng 1 và 4 đỏ: một kiểm mới đọc mã nguồn bằng `in` mà không khai; đổi sang đọc cây cú pháp, hai phát đột biến cho gác ấy đều đỏ.

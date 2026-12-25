@@ -17,7 +17,8 @@ phiên kịch trần/sàn một giá và phí là ĐÚNG bản của sổ lệnh
 cũng không (`CAU_T2` nói ra cho người dùng).
 
 Đường giao dịch, chấm điểm, đo, `run_daily` và `sheets_store` KHÔNG nhập file này (gác AST ở
-`tests/test_lua_chon_nguoi_dung.py`); chỉ `app.py` và bảng so `so_voi_agent` (BƯỚC 344) nhập.
+`tests/test_lua_chon_nguoi_dung.py`); chỉ `app.py`, bảng so `so_voi_agent` (BƯỚC 344) và công cụ gửi
+bản tin Telegram (BƯỚC 346, khối `khoi_ban_tin`) nhập.
 """
 from __future__ import annotations
 
@@ -28,7 +29,7 @@ from typing import Callable, Optional
 
 from data_quality import VN_TZ, nen_cuoi_dang_do, price_multiplier
 from lich_giao_dich import co_phien
-from paper_trading import CO_MUC_TIEU_PCT, PaperTradingJournal, Status
+from paper_trading import CO_MUC_TIEU_PCT, PaperTradingJournal, Status, Trade
 from san_giao_dich import san_cua
 from vn100_symbols import CUSTOM_WATCHLIST_SYMBOLS
 
@@ -60,8 +61,8 @@ CHO_BAN = "CHO_BAN"          # đang giữ, lệnh bán chưa khớp
 DA_BAN = "DA_BAN"            # xong một vòng mua–bán
 CHUA_RO = "CHUA_RO"          # không tải được giá: không biết đã khớp chưa
 
-CAU_LENH_AO = ("Đây là lệnh ẢO, không có lệnh thật nào được đặt. Giá là giá mở cửa của phiên đầu tiên mở cửa "
-               "SAU giờ bạn ghi.")
+CAU_LENH_AO = ("Đây là lệnh ẢO, không có lệnh thật nào được đặt. Giá khớp là giá mở cửa của phiên đầu tiên "
+               "mở cửa SAU giờ bạn ghi, cộng trượt giá mô phỏng như sổ của agent.")
 CAU_T2 = ("Ngoài thực tế, cổ phiếu mua về chỉ bán được từ chiều ngày T+2; ở đây (và ở sổ của agent) bán được "
           "ngay phiên T+1, nên lệnh ấy không làm được khi giao dịch thật.")
 CAU_CHI_XEM = "Chế độ chỉ xem: nút ghi lệnh chỉ hiện trên máy đã bật khoá ghi."
@@ -383,8 +384,92 @@ def cau_da_ghi(moi: dict) -> str:
     if moi["hanh_dong"] == HUY:
         return f"Đã huỷ lệnh chờ của {moi['symbol']}."
     phien = phien_khop(datetime.fromisoformat(moi["ghi_luc"]))
-    return (f"Đã ghi lệnh {TEN_HANH_DONG[moi['hanh_dong']].lower()} ảo {moi['symbol']}; khớp ở giá mở cửa phiên "
+    return (f"Đã ghi lệnh {TEN_HANH_DONG[moi['hanh_dong']].lower()} ảo {moi['symbol']}; khớp khi mở cửa phiên "
             f"{_ngay_vn(phien)}.")
+
+
+# ── Khối trong bản tin Telegram (BƯỚC 346) ───────────────────────────
+CAU_GIA_KHOP = "Giá khớp là giá mở cửa cộng trượt giá mô phỏng, như sổ của agent."
+CAU_KHONG_CO_LENH = "Không có lệnh nào khớp, đang giữ hay đang chờ."
+CAU_DONG_HONG = "Có dòng trong sổ không dùng được; xem tab 🆚 trên app."
+
+
+def _ghi_sau(d: dict, ngay: str) -> bool:
+    """Dòng ghi SAU ngày `ngay` (giờ VN). Giờ không đọc được thì KHÔNG tính là sau: `_doc_dong` nói nó hỏng."""
+    try:
+        luc = datetime.fromisoformat(str(d.get("ghi_luc")))
+    except ValueError:
+        return False
+    return luc.astimezone(VN_TZ).date().isoformat() > ngay
+
+
+def _ngay_ngan(ngay: str) -> str:
+    return date.fromisoformat(ngay).strftime("%d/%m")
+
+
+def _dong_giu(x: Lenh, nen_cuoi: dict, ngay: str) -> str:
+    """Lệnh đang giữ: lãi tạm tính bằng ĐÚNG công thức ròng của lệnh đã bán, giá ra là giá đóng của nến cuối."""
+    tam = Trade(id=0, symbol=x.ma, signal_date="", entry_date=x.ngay_vao, entry_price=x.gia_vao,
+                exit_date=nen_cuoi["ngay"], exit_price=nen_cuoi["close"], exit_reason=None, stop_loss=0.0,
+                take_profit=0.0, size_pct=x.co_khop_pct, entry_score=0, status=Status.OPEN)
+    phien = "" if nen_cuoi["ngay"] == ngay else f" (phiên {_ngay_ngan(nen_cuoi['ngay'])})"
+    return (f"• {x.ma}: mua {_ngay_ngan(x.ngay_vao)} giá {_gia(x.gia_vao)} · đóng {_gia(nen_cuoi['close'])}{phien}"
+            f" · tạm tính, sau phí: {tam.net_return_pct():+.2f}%")
+
+
+def _dong_cho_tin(ma: str, hanh_dong: str, phien: str, ngay: str) -> str:
+    tu = "từ " if phien <= ngay else ""
+    return f"• {ma}: lệnh {TEN_HANH_DONG[hanh_dong].lower()}, {tu}phiên {_ngay_ngan(phien)}"
+
+
+def khoi_ban_tin(dong: list[dict], ngay: str,
+                 lay_nen: Callable[[str, str], Optional[list]]) -> tuple[str, bool]:
+    """Khối "Lệnh ảo của bạn" là bức tranh CUỐI ngày `ngay`: chỉ dòng ghi tới `ngay` và nến tới `ngay`.
+
+    `lay_nen(mã, từ_ngày)` trả `nen_da_dong(...)` hoặc None. Trả (khối, có mã thiếu giá); khối rỗng khi sổ chưa có
+    dòng nào tới `ngay`. Mọi số lấy từ `dien_bien`; "sàn không nhận trong ngày" là lệnh có trong kết quả tới `ngay`
+    mà chưa có trong kết quả tới trước `ngay`, nên không chép luật khớp nào.
+    """
+    dong = [d for d in dong if not _ghi_sau(d, ngay)]
+    if not dong:
+        return "", False
+    nen = {}
+    for ma in sorted({str(d.get("symbol")) for d in dong}):
+        tu = tu_ngay_tai_gia(dong, ma)
+        if tu:
+            nen[ma] = [n for n in lay_nen(ma, tu) or [] if n["ngay"] <= ngay]
+    ket = dien_bien(dong, nen)
+    truoc = dien_bien(dong, {m: [n for n in v if n["ngay"] < ngay] for m, v in nen.items()})
+    thieu = sorted({m for m, v in nen.items() if not v} | {x.ma for x in ket.lenh if x.trang_thai == CHUA_RO})
+
+    mua = [f"• {x.ma}: {_gia(x.gia_vao)}" for x in ket.lenh if x.ngay_vao == ngay]
+    giu = [_dong_giu(x, nen[x.ma][-1], ngay) for x in ket.lenh if x.trang_thai in (DANG_GIU, CHO_BAN)]
+    ban = [f"• {x.ma}: mua {_ngay_ngan(x.ngay_vao)} giá {_gia(x.gia_vao)} · bán {_gia(x.gia_ra)} · sau phí: "
+           f"{x.lai_rong_pct:+.2f}%" for x in ket.lenh if x.ngay_ra == ngay]
+    cho = []
+    for x in ket.lenh:
+        if x.trang_thai == CHO_MUA:
+            cho.append(_dong_cho_tin(x.ma, MUA, x.phien_mua, ngay))
+        if x.trang_thai in (CHO_MUA, CHO_BAN) and x.phien_ban is not None:
+            cho.append(_dong_cho_tin(x.ma, BAN, x.phien_ban, ngay))
+    khong = [f"• {k.ma}: lệnh {TEN_HANH_DONG[k.hanh_dong].lower()}, {k.ly_do}"
+             for k in ket.khong_khop if k not in truoc.khong_khop]
+
+    ra = [f"🧾 Lệnh ảo của bạn, ngày {_ngay_vn(ngay)}:"]
+    for ten, cac in (("Vừa khớp mua:", mua), ("Đang giữ:", giu), ("Vừa bán:", ban), ("Chờ khớp:", cho),
+                     ("Sàn không nhận:", khong)):
+        if cac:
+            ra += [ten, *cac]
+    if thieu:
+        ra.append(f"Chưa tải được giá của {len(thieu)} mã ({', '.join(thieu)}), nên lệnh của mã ấy không có trong "
+                  "khối này.")
+    if ket.bo_qua:
+        ra.append(CAU_DONG_HONG)
+    if len(ra) == 1:
+        ra.append(CAU_KHONG_CO_LENH)
+    if mua or giu or ban:
+        ra.append(CAU_GIA_KHOP)
+    return "\n".join(ra), bool(thieu)
 
 
 # ── Bảng hiện ────────────────────────────────────────────────────────

@@ -57,6 +57,17 @@ def keo_ve_so_tam(ghi=print) -> tuple[object, dict] | None:
     return PaperTradingJournal(str(tam)), bao_cao
 
 
+def doc_lua_chon_that() -> list[dict] | None:
+    """Tab `lua_chon` (lệnh ảo người dùng tự ghi) của Sheets thật, CHỈ ĐỌC (BƯỚC 346). None khi kho chưa cấu hình.
+
+    Không in gì: người gọi là job có log CÔNG KHAI, còn dòng của tab này là của riêng người dùng.
+    """
+    import sheets_store as ss
+
+    b = ss.open_from_secrets()
+    return None if b is None else ss.doc_lua_chon(b)
+
+
 def tom_tat(trades: list) -> dict:
     """Thống kê thuần trên một danh sách lệnh. Không gọi mạng, không I/O."""
     theo_tt = collections.Counter(getattr(t, "status", "") for t in trades)
