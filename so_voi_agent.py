@@ -2,7 +2,8 @@
 
 Module THUẦN: không mạng, không đĩa, không đồng hồ, không ghi sổ. `app.py` đưa vào lệnh của người dùng (đã khớp
 bằng `lua_chon_nguoi_dung.dien_bien`), sổ agent (đã đọc), nhật ký, nến đã đóng, sự kiện quyền và tập lệnh mang nhãn
-`SU_KIEN_TRONG_LUC_GIU`. Chỉ `app.py` nhập file này (gác AST ở `tests/test_so_voi_agent.py`): không điểm, ngưỡng,
+`SU_KIEN_TRONG_LUC_GIU`. BƯỚC 345 thêm `cau_dung_ngoai`: dòng ở đầu tab nói agent có được mở lệnh mới không, đọc
+từ sổ quyết định. Chỉ `app.py` nhập file này (gác AST ở `tests/test_so_voi_agent.py`): không điểm, ngưỡng,
 lệnh ảo, C5, backtest, quét hay bản tin nào đọc nó.
 
 THƯỚC (người dùng chốt 24/12/2026): lãi ròng mỗi lệnh ĐÃ ĐÓNG trừ lãi của rổ đều trọng số cùng ngày vào – ngày ra,
@@ -38,8 +39,10 @@ import pandas as pd
 import lua_chon_nguoi_dung as lc
 import paper_metrics as pm
 from data_quality import VN_TZ
+from market_filter import MA_WINDOW
+from nhat_ky_vi_sao import vni_so_voi_ma50
 from paper_runner import build_benchmark
-from paper_trading import Status, Trade
+from paper_trading import LY_DO_C5, LY_DO_DANG_GIU, LY_DO_VNI, Status, Trade
 
 CO_TUC = "DIVIDEND"                                     # = loại cổ tức tiền của `lich_su_kien.LOAI`
 SU_KIEN_CO_PHIEU = ("STOCKDIV", "KINDDIV", "ISSUE")     # ba loại còn lại
@@ -85,6 +88,53 @@ class KetQuaSo:
     so_ma_ro: int                   # số mã tải được giá, tức số mã của rổ
     tong_ma: int
     co_su_kien: bool                # False: dòng agent CHƯA cộng cổ tức
+
+
+#: Dòng "agent có đang đứng ngoài không" ở đầu tab (BƯỚC 345) khi sổ không nói được gì.
+CAU_KHONG_DOC_SO = "Chưa đọc được sổ của agent nên chưa biết agent có đang đứng ngoài hay không."
+
+
+def _so_viet(x: float, le: int) -> str:
+    """Số theo cách viết Việt: 1571.11 → "1.571,11"."""
+    return f"{x:,.{le}f}".translate(str.maketrans(",.", ".,"))
+
+
+def _duoi_ma50(nen_vni, ngay: str) -> Optional[tuple]:
+    """(giá đóng, % dưới MA50) của VN-Index ĐÚNG phiên `ngay`. None khi chuỗi thiếu phiên ấy, chưa đủ phiên để có
+    MA50, hay giá đóng không nằm dưới MA50 (trái với sổ) — khi ấy không nói số."""
+    if nen_vni is None or ngay not in set(nen_vni["time"].astype(str).str[:10]):
+        return None
+    v = vni_so_voi_ma50(nen_vni.assign(vni_ma50=nen_vni["close"].rolling(MA_WINDOW).mean()), ngay)
+    pct = v["vni_pct_tren_ma50"]
+    return None if pct is None or pct >= 0 else (v["vni_close"], -pct)
+
+
+def cau_dung_ngoai(quyet_dinh: Optional[list], nen_vni=None) -> str:
+    """Agent có được mở lệnh mới không, theo dòng CUỐI mỗi mã ở ngày tín hiệu MỚI NHẤT của sổ quyết định.
+
+    Cổng VN-Index là phép kiểm ĐẦU TIÊN của `consider_entry`: một dòng bị nó từ chối đủ chứng minh cổng đóng, một
+    dòng mang lý do khác chứng minh cổng mở. Mã đang giữ không đi qua cổng nên không nói được gì. Điều kiện dừng
+    chỉ để lại dấu khi có mã đủ điều kiện, nên câu "không bị chặn" chỉ nói về thị trường.
+    """
+    dong = [r for r in quyet_dinh or [] if r["signal_date"]]
+    if not dong:
+        return CAU_KHONG_DOC_SO
+    ngay = max(str(r["signal_date"])[:10] for r in dong)
+    cuoi = {r["symbol"]: r["skip_reason"] for r in sorted(dong, key=lambda r: r["seq"])
+            if str(r["signal_date"])[:10] == ngay}
+    ly_do = set(cuoi.values())
+    ngay_viet = f"ngày {ngay[8:10]}/{ngay[5:7]}"
+    if LY_DO_VNI in ly_do:
+        so = _duoi_ma50(nen_vni, ngay)
+        vni = ("VN-INDEX nằm dưới MA50" if so is None
+               else f"VN-INDEX {_so_viet(so[0], 2)} thấp hơn MA50 {_so_viet(so[1], 1)}%")
+        return f"Agent đang đứng ngoài: {ngay_viet}, {vni}. Dưới MA50 thì agent không mở lệnh mới."
+    if LY_DO_C5 in ly_do:
+        return f"Agent đang đứng ngoài: {ngay_viet}, điều kiện dừng đang đóng việc mở lệnh mới."
+    if ly_do - {LY_DO_DANG_GIU}:
+        return (f"Agent không bị thị trường chặn: {ngay_viet}, VN-INDEX không nằm dưới MA50. "
+                "Mã nào đủ điều kiện thì agent mở lệnh mới.")
+    return CAU_KHONG_DOC_SO
 
 
 def ngay_bat_dau_tai(ngay_dau: str) -> str:

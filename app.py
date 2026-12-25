@@ -1063,18 +1063,33 @@ def _khoi_ban_so_voi_agent():
     """
     import lua_chon_nguoi_dung as _lc
     import sheets_store as _ss
+    import so_voi_agent as _sv
     from vn100_symbols import CUSTOM_WATCHLIST_SYMBOLS as _MA_CHON
     st.markdown("##### 🆚 Bạn so với agent — lệnh ảo của bạn")
     st.caption(_lc.CAU_LENH_AO)
     st.caption(_lc.CAU_T2)
+    # BƯỚC 345: agent có được mở lệnh mới không — đọc sổ quyết định; nến VN-Index là chuỗi trang đã tải sẵn.
+    try:
+        _so = _doc_so_ban_tin()
+        _nen_vn = _nen_ba_khung("VNINDEX", "HOSE", end_date)[0]
+        _cau_agent = _sv.cau_dung_ngoai(None if _so is None else _so["quyet_dinh"],
+                                        None if _nen_vn is None else _nen_vn["D"])
+    except Exception:
+        _cau_agent = _sv.CAU_KHONG_DOC_SO
+    st.info(_cau_agent)
     if st.button("📥 Tải giá", key="lua_chon_tai_gia"):
         st.session_state["lua_chon_co_gia"] = True
     if _ss.cho_phep_ghi_lua_chon():
-        _ma = st.selectbox("Mã", _MA_CHON, key="lua_chon_ma")
+        # BƯỚC 345: ô "Mã" theo mã đang xem; đã chọn mã khác thì giữ tới khi mã đang xem đổi. Lượt chạy không vẽ tới
+        # ô (`st.stop` vì lỗi giá) làm Streamlit bỏ giá trị của nó, khi ấy đặt lại theo mã đang xem.
+        if st.session_state.get("lua_chon_ma_theo") != symbol or "lua_chon_ma" not in st.session_state:
+            st.session_state["lua_chon_ma_theo"] = symbol
+            st.session_state["lua_chon_ma"] = symbol if symbol in _MA_CHON else None
+        _ma = st.selectbox("Mã", _MA_CHON, index=None, placeholder="Chọn mã", key="lua_chon_ma")
         _hanh_dong = None
         for _cot, _nhan, _hd in zip(st.columns(3), ("Mua ảo", "Bán ảo", "Huỷ lệnh chờ"),
                                     (_lc.MUA, _lc.BAN, _lc.HUY)):
-            if _cot.button(_nhan, key=f"lua_chon_{_hd}", width="stretch"):
+            if _cot.button(_nhan, key=f"lua_chon_{_hd}", width="stretch", disabled=_ma is None):
                 _hanh_dong = _hd
         if _hanh_dong:
             try:
