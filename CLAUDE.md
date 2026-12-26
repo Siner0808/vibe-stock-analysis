@@ -145,7 +145,7 @@ hiệu thì không đo được*.
   chạy trước vòng quét và TẮT cờ cho lượt đó; chuông riêng
   `tools/canh_cong_c5.py` + `canh-cong-c5.yml`. `tests/test_hang_rao_quy_trinh.py`
   giữ sổ đăng ký điều kiện an toàn (thêm hàm `dieu_kien_*` mà không khai → đỏ).
-- **Trần vốn** `size_pct` mở + chờ ≤ 100% chỉ chặn được ở đường chạy thật;
+- **Trần vốn** `size_pct` mở + chờ (+ lệnh chờ bán chưa về) ≤ 100% chỉ chặn được ở đường chạy thật;
   backtest chạy **theo mã** nên mọi con số đòn bẩy 145%/524%/1372% trong
   báo cáo walk-forward là một danh mục máy chưa bao giờ nắm.
   `dong_so_sach()` đóng lệnh mồ côi cuối mỗi mã và **PHẢI nhân
@@ -198,13 +198,16 @@ Alpha là thước quyết định (bất biến 6):
 
 ⚠️ **Luật đọc bảng (BƯỚC 199):** bốn dòng đo trên cache giá `acf6dca1…` (bản sao DUY NHẤT:
 `scratch/vibe_cache_goc_20260911`, đừng xoá). So một số mới với bảng thì chạy trên CÙNG cache,
-hoặc nêu băm cache của cả hai: cùng mã, cache làm tươi 12/10 và 14/10 cho dòng BẬT · theo ngày
-−1,51% [−2,09 ; −0,91] — chênh do DỮ LIỆU, kết luận không đổi (`docs/STATE.md` BƯỚC 199).
+hoặc nêu băm cache của cả hai (`docs/STATE.md` BƯỚC 199).
 
-**Máy đo hiện hành — ĐO 28 + 29 (BƯỚC 209, 212; cache `acf6dca1…`):** sổ ảo không khớp ở phiên kịch trần/sàn
-một giá (`vong_doi_lenh.khoa_bien`, ≥ 0,9 × biên độ sàn: phân loại nến đã khoá, KHÔNG phải suy trần); walk-forward xét cắt lỗ ở MỌI phiên. BẬT · theo ngày: **650 lệnh, −1,73% [−2,28 ; −1,17]**,
-ngưỡng IS 45. ⚠️ Bốn dòng bảng là MÁY ĐO CŨ (cắt lỗ chỉ xét phiên chấm; ba dòng chưa chạy lại còn khớp phiên
-kịch trần/sàn).
+**Máy đo hiện hành (cache `acf6dca1…`, ngưỡng IS 45):** sổ ảo không khớp ở phiên kịch trần/sàn một giá
+(`vong_doi_lenh.khoa_bien`, ≥ 0,9 × biên độ sàn: phân loại nến đã khoá, KHÔNG phải suy trần); walk-forward xét
+cắt lỗ ở MỌI phiên, theo luật T+2. BẬT · theo ngày: **617 lệnh, −1,31% [−1,87 ; −0,70]** (ĐO 42,
+sau khi nhìn, cùng cache); số khai trước cuối (ĐO 28+29, máy không T+2): 650 lệnh, −1,73% [−2,28 ; −1,17].
+Chênh so với máy không T+2 KHÔNG đọc là agent tốt lên: điểm, luật vào lệnh và ngưỡng không đổi; một phần đến
+từ lệnh cắt lỗ T+1 không bán được thật, phần còn lại do tập lệnh đổi theo (vị thế giữ lâu hơn, trần vốn) và
+nằm trong nhiễu. Kết luận THUA chuẩn không đổi (`docs/STATE.md` BƯỚC 347). ⚠️ Bốn dòng bảng là MÁY ĐO CŨ
+(cắt lỗ chỉ xét phiên chấm, không T+2; ba dòng chưa chạy lại còn khớp phiên kịch trần/sàn).
 
 - Chi phí thực thi (TẮT − BẬT) nay **0,75** (theo mã) · **0,96** (theo ngày)
   điểm mỗi lệnh; cộng thêm ~0,5 điểm/lệnh vì bản mã trước BƯỚC 123 ghi gap
@@ -275,11 +278,8 @@ Task Scheduler `VibeStock_QuetPhien` đã **Disabled** từ 21/08/2026. Quét ch
 · `chuong-nguon-dung` bật lại 28/09/2026, BƯỚC 138 — tắt lại: `gh workflow
 disable <tên>.yml`). Đặc tính đã đo, hãy tin hơn lịch cron:
 
-- GitHub gộp và trễ nhịp (4–10 giờ, không bao giờ sớm). **Đo 05/11/2026** (40 lượt theo lịch gần nhất,
-  08/10–04/11): 0 lượt tạo trước 13:53 ICT, 10 lượt 13:53–14:59, 30 lượt từ 15:00, 13/40 trước 15:30. Bốn
-  chuông (cron 09:23 · 09:43 · 09:53 · 10:17 UTC) trễ trung vị **6,1–6,5 GIỜ** (4,1–10,2). Lệnh: `gh run
-  list --workflow <tên>.yml --limit 40 --event schedule --json createdAt`. Lệch cron `:00/:30` **không có
-  tác dụng** (BƯỚC 89, 101).
+- GitHub gộp và trễ nhịp (4–10 giờ, không bao giờ sớm; số đo `docs/STATE.md` BƯỚC 256).
+  Lệch cron `:00/:30` **không có tác dụng** (BƯỚC 89, 101).
 - **Lịch quét SAU đóng cửa** (BƯỚC 256; người dùng duyệt 05/11/2026): cron `35 8` và
   `5 10` UTC (15:35 · 17:05 ICT), thứ Hai–Sáu. Động cơ chỉ ghi sổ trên nến ngày ĐÃ ĐÓNG
   (`data_quality.GIO_NEN_DA_DONG` = 15:30 ICT) nên cron sớm hơn quét nến dở. Gác: `tests/test_lich_cron_chuong.py`.
