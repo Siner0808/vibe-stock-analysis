@@ -224,9 +224,9 @@ def thi_hanh_dieu_kien_dung(trades, dat_co,
     3. **Không phải chốt một cửa.** Cờ đặt ở đây chỉ sống trong tiến
        trình này; lượt sau tính lại từ đầu. Chốt bền duy nhất hiện có là
        `CHO_PHEP_MO_LENH_MOI = False` trong MÃ NGUỒN, do người sửa, khoá
-       bởi `tests/test_c5_noi_that.py`. Kho ngoài chỉ có hai bảng
-       `trades` và `decisions`, không có chỗ nào ghi được một lá cờ sống
-       qua nhiều lượt chạy trên nhiều runner.
+       bởi `tests/test_c5_noi_that.py`. Các bảng ở kho ngoài (`sheets_store`)
+       chứa lệnh, quyết định, nhật ký và các sổ phụ; không bảng nào ghi một lá
+       cờ sống qua nhiều lượt chạy trên nhiều runner.
     4. **Không làm đỏ lượt quét.** `tools/chuong_bao_quet.py` đếm lượt
        `conclusion == "success"` của workflow "Quét sổ lệnh" để biết một
        ngày có được quét không; làm đỏ nó ở đây sẽ sinh ra báo động giả

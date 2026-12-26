@@ -53,8 +53,21 @@ def test_HAN_luot_ke_trong_HANDOFF_bang_ngay_luot_cuoi_cong_NHIP():
     van = " ".join((GOC / "docs" / "HANDOFF.md").read_text(encoding="utf-8").split())
     m = re.search(rf"Lượt {ke}: (\d{{2}})/(\d{{2}})", van)
     assert m, f"HANDOFF khong neu han cua luot {ke}"
-    han = dt.date(cuoi.year, int(m.group(2)), int(m.group(1)))
+    han = _han_sau(int(m.group(1)), int(m.group(2)), cuoi)
     assert han == cuoi + dt.timedelta(days=mp.NHIP_SOAT_NGAY), (han, cuoi)
+
+
+def _han_sau(ngay: int, thang: int, cuoi: dt.date) -> dt.date:
+    """Hạn ghi `dd/mm` không có năm: lần ĐẦU TIÊN ngày ấy tới SAU ngày làm lượt cuối (lỗi 222)."""
+    han = dt.date(cuoi.year, thang, ngay)
+    return han if han > cuoi else dt.date(cuoi.year + 1, thang, ngay)
+
+
+def test_HAN_khong_ghi_nam_qua_duoc_giao_thua():
+    """Lượt 23 làm 26/12/2026, lượt 24 hạn `02/01`: bản trước ghép năm của lượt cuối và ra 02/01/2026."""
+    assert _han_sau(2, 1, dt.date(2026, 12, 26)) == dt.date(2027, 1, 2)
+    assert _han_sau(15, 10, dt.date(2026, 10, 8)) == dt.date(2026, 10, 15)
+    assert _han_sau(14, 10, dt.date(2026, 10, 8)) != dt.date(2026, 10, 15)
 
 
 # ── phép phán thuần ──────────────────────────────────────────────────────
