@@ -42,6 +42,10 @@ TRUONG_BAT_BIEN = ("lop", "bo_co", "mo_ta", "ly_do", "khai_ngay")
 #: giữ đường module, nên không phương án nào được ghi đè chúng.
 CO_CHUA_TIEM = ("loc_imom_phan_vi", "chot_sut_giam_nguong", "chot_sut_giam_phien")
 
+#: Luật thanh toán của sổ, không phải lựa chọn chiến lược: ghi đè là để phương án bóng bán cổ phiếu
+#: chưa về (BƯỚC 347).
+CO_LUAT_THANH_TOAN = ("t2_tu_ngay",)
+
 _THIEU = object()
 
 
@@ -67,7 +71,8 @@ def _dung_kieu(kieu: str, v: Any) -> bool:
 
 def vi_pham_bo_co(bo_co: Any) -> list[str]:
     """Vi phạm của MỘT `bo_co`: phải là dict không rỗng; khoá là tên trường của `CauHinhVao` (kể cả
-    `luat_vao`), kiểu giá trị đúng; không khoá nào thuộc `CO_CHUA_TIEM`; `luat_vao` thuộc `LUAT_VAO`."""
+    `luat_vao`), kiểu giá trị đúng; không khoá nào thuộc `CO_CHUA_TIEM` hay
+    `CO_LUAT_THANH_TOAN`; `luat_vao` thuộc `LUAT_VAO`."""
     import paper_trading as pt
 
     if not isinstance(bo_co, dict) or not bo_co:
@@ -79,6 +84,8 @@ def vi_pham_bo_co(bo_co: Any) -> list[str]:
             loi.append(f"bo_co co khoa {khoa!r} khong phai truong cua CauHinhVao (f)")
         elif khoa in CO_CHUA_TIEM:
             loi.append(f"bo_co {khoa!r}: chua co nguon tiem trong C1 (f)")
+        elif khoa in CO_LUAT_THANH_TOAN:
+            loi.append(f"bo_co {khoa!r}: luat thanh toan cua so, khong phuong an nao duoc ghi de (f)")
         elif not _dung_kieu(kieu[khoa], v):
             loi.append(f"bo_co {khoa!r}={v!r}: kieu phai la {kieu[khoa]} (f)")
         elif khoa == "luat_vao" and v not in pt.LUAT_VAO:

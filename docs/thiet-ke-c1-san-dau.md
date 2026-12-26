@@ -251,7 +251,7 @@ Khuôn `docs/ung-vien.json` (`cham_bong.SO_UNG_VIEN`), nhưng là một FILE RI�
 |---|---|
 | id (khoá) | `PB-nnn`; tiền tố `UV-` bị cấm |
 | `lop` | `"tham_do"` (duy nhất ở C1). `"xac_nhan"` bị máy từ chối cho tới C2 |
-| `bo_co` | các cờ ghi đè, khoá phải là tên trường của `CauHinhVao` (kể cả `luat_vao`), kiểu giá trị đúng; chỉ những cờ mà C1 có nguồn tiêm (mục 5, khoản 4) |
+| `bo_co` | các cờ ghi đè, khoá phải là tên trường của `CauHinhVao` (kể cả `luat_vao`), kiểu giá trị đúng; chỉ những cờ mà C1 có nguồn tiêm (mục 5, khoản 4); không ghi đè được luật thanh toán `t2_tu_ngay` (BƯỚC 347) |
 | `khai_ngay` | `YYYY-MM-DD` giờ VN = ngày commit đầu tiên có dòng này |
 | `commit` | `null` lúc khai; điền MỘT lần ở commit sau = mã băm đầy đủ của commit đầu tiên có dòng (diễn giải của đặc tả — mục 15, quyết định 4a, ĐÃ CHỐT) |
 
