@@ -64,7 +64,7 @@ def _ten_luot(n: int) -> str:
             f"_{'theo-ngay' if theo_ngay else 'theo-ma'}")
 
 
-def chay_mot_luot(n: int, symbols: str | None = None) -> int:
+def chay_mot_luot(n: int, symbols: str | None = None, khong_t2: bool = False) -> int:
     """Chạy đúng một lượt TRONG tiến trình này. Trả mã thoát của walkforward.
 
     `symbols` CHỈ dùng để chạy thử đường ống (hai mã, vài phút) trước khi
@@ -98,6 +98,8 @@ def chay_mot_luot(n: int, symbols: str | None = None) -> int:
         sys.argv.append("--theo-ngay")
     if symbols:
         sys.argv += ["--symbols", symbols]
+    if khong_t2:
+        sys.argv.append("--khong-t2")
 
     print("=" * 72)
     print(f"ĐO 1 · LƯỢT {n}/4 — {_ten_luot(n)}")
@@ -105,11 +107,13 @@ def chay_mot_luot(n: int, symbols: str | None = None) -> int:
     print(f"  chế độ             = {'theo ngày' if theo_ngay else 'theo mã'}")
     print(f"  stride / min_history = mặc định (không truyền)")
     print(f"  rổ mã              = {symbols or 'CẢ RỔ (mặc định)'}")
+    print(f"  luật T+2           = {'TẮT (đối chứng)' if khong_t2 else 'phủ mọi lệnh mua'}")
     print("=" * 72)
     return walkforward.main()
 
 
-def xep_lich(thu_muc_log: Path, symbols: str | None = None) -> int:
+def xep_lich(thu_muc_log: Path, symbols: str | None = None,
+             khong_t2: bool = False) -> int:
     """Chạy lần lượt bốn lượt, mỗi lượt một tiến trình. Trả 0 nếu cả bốn xong."""
     thu_muc_log.mkdir(parents=True, exist_ok=True)
     tong_hong = 0
@@ -125,6 +129,8 @@ def xep_lich(thu_muc_log: Path, symbols: str | None = None) -> int:
                 "--mot-luot", str(n)]
         if symbols:
             lenh += ["--symbols", symbols]
+        if khong_t2:
+            lenh.append("--khong-t2")
         with open(log, "w", encoding="utf-8") as f:
             r = subprocess.run(
                 lenh, cwd=str(GOC), stdout=f, stderr=subprocess.STDOUT,
@@ -174,17 +180,19 @@ def main() -> int:
     ap.add_argument("--symbols",
                     help="CHỈ để chạy thử đường ống. Bảng ĐO 1 chạy KHÔNG "
                          "truyền tham số này — đổi rổ mã là đổi câu hỏi.")
+    ap.add_argument("--khong-t2", action="store_true", dest="khong_t2",
+                    help="TẮT luật T+2 (BƯỚC 347) — lượt đối chứng của ĐO 41")
     a = ap.parse_args()
 
     if a.mot_luot:
-        return chay_mot_luot(a.mot_luot, a.symbols)
+        return chay_mot_luot(a.mot_luot, a.symbols, a.khong_t2)
 
     if a.thu_muc_log:
         thu_muc = Path(a.thu_muc_log)
     else:
         import tempfile
         thu_muc = Path(tempfile.gettempdir()) / "do1"
-    return xep_lich(thu_muc, a.symbols)
+    return xep_lich(thu_muc, a.symbols, a.khong_t2)
 
 
 if __name__ == "__main__":

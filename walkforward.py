@@ -255,7 +255,7 @@ def lich_theo_ngay(du_lieu: dict, min_history: int, stride: int,
 
 
 def _chay_mot_phien(so, sym: str, df, t: int, nguong: float,
-                    chi_khop: bool = False) -> None:
+                    chi_khop: bool = False, cau_hinh=None) -> None:
     """Chấm một phiên cho một mã. Tách ra để hai chế độ dùng CHUNG một bản.
 
     Hai bản sao của lời gọi này là chỗ hai chế độ trôi ra khỏi nhau, và
@@ -276,7 +276,8 @@ def _chay_mot_phien(so, sym: str, df, t: int, nguong: float,
                  "low": float(hang["low"]),
                  "close": float(hang["close"]),
                  "volume": float(hang.get("volume") or 0.0)},
-                str(hang["time"]), buy_threshold=nguong, chi_khop=chi_khop)
+                str(hang["time"]), buy_threshold=nguong, chi_khop=chi_khop,
+                cau_hinh=cau_hinh)
 
 
 def _dong_so_cuoi(so, sym: str, df) -> None:
@@ -299,7 +300,8 @@ def _mo_phong(du_lieu: dict, nguong: float, db: str,
               che_do_hoc: str | None = None,
               duong_bo_nho: str | None = None,
               theo_ngay: bool = False,
-              do_tre_khop: int | None = 1) -> dict:
+              do_tre_khop: int | None = 1,
+              co_t2: bool = True) -> dict:
     """Chạy một lượt trên `du_lieu` với `nguong`, trả về chỉ số đo được.
 
     `du_lieu` là {mã: DataFrame} ĐÃ CẮT sẵn về đúng vùng cần chạy — hàm này
@@ -323,12 +325,17 @@ def _mo_phong(du_lieu: dict, nguong: float, db: str,
     Hệ quả trực tiếp: mọi thay đổi về CỠ VỊ THẾ đều vô hình ở chế độ theo
     mã. Muốn đo "giữ 15 vị thế thay vì 5" thì phải bật cờ này, nếu không
     phép đo chỉ co đường vốn lại chứ không sinh thêm một lệnh nào.
+
+    `co_t2` — luật T+2 (BƯỚC 347). Mặc định phủ MỌI lệnh mua: phép đo mô tả máy đang chạy
+    hôm nay, không mô tả lịch sử. False là lượt đối chứng (`--khong-t2`, hành vi trước đó).
     """
+    import dataclasses
     import os
 
     from paper_metrics import compute, vs_benchmark
     from paper_runner import _cho_phep_mo_lenh, build_benchmark, run_session
-    from paper_trading import PaperTradingJournal
+    from paper_trading import (T2_MOI_LENH, T2_TAT, CauHinhVao,
+                               PaperTradingJournal)
 
     may = _dung_bo_nho(che_do_hoc, duong_bo_nho)
     mau_dau = len(may.sl_patterns)
@@ -336,19 +343,24 @@ def _mo_phong(du_lieu: dict, nguong: float, db: str,
     if os.path.exists(db):
         os.remove(db)
     so = PaperTradingJournal(db)
+    # Lịch đếm T+2: hợp ngày nến của mọi mã trong lượt. Lịch công bố chỉ phủ từ 2026.
+    so.lich_phien = tuple(sorted({str(t)[:10] for df in du_lieu.values() for t in df["time"]}))
     # try/finally: bản cũ gọi `so.db.close()` sau vòng lặp, nên một ngoại lệ
     # giữa chừng để kết nối SQLite mở vĩnh viễn. Trên Windows điều đó khoá
     # luôn file — dọn dẹp sau đó nhận PermissionError WinError 32, và lỗi
     # thứ hai đó che mất lỗi thứ nhất.
     try:
         with _cho_phep_mo_lenh():
+            # Đọc SAU khi cờ mở lệnh đã bật: cấu hình chụp giá trị cờ lúc gọi.
+            cau = dataclasses.replace(CauHinhVao.tu_module(),
+                                      t2_tu_ngay=T2_MOI_LENH if co_t2 else T2_TAT)
             if theo_ngay:
                 # Gộp mọi mã rồi chạy theo thứ tự NGÀY. Chỉ ở chế độ này
                 # danh mục mới tồn tại: nhiều mã cùng mở vị thế một lúc,
                 # nên `TRAN_VON_CAM_KET_PCT` mới có gì để chặn.
                 for _, sym, t, ck in lich_theo_ngay(du_lieu, min_history,
                                                     stride, do_tre_khop):
-                    _chay_mot_phien(so, sym, du_lieu[sym], t, nguong, ck)
+                    _chay_mot_phien(so, sym, du_lieu[sym], t, nguong, ck, cau_hinh=cau)
                 # Đóng sổ SAU toàn bộ vòng, không phải giữa chừng: ở đây
                 # "hết dữ liệu của một mã" không còn nghĩa là "tới lượt mã
                 # sau" nữa.
@@ -358,7 +370,7 @@ def _mo_phong(du_lieu: dict, nguong: float, db: str,
                 for sym, df in sorted(du_lieu.items()):
                     for t, ck in diem_ghe(len(df), min_history, stride,
                                           do_tre_khop):
-                        _chay_mot_phien(so, sym, df, t, nguong, ck)
+                        _chay_mot_phien(so, sym, df, t, nguong, ck, cau_hinh=cau)
                     # Hết dữ liệu của mã này -> đóng sổ sách cho nó TRƯỚC
                     # khi sang mã sau. Vòng lặp chạy theo mã, nên lệnh còn
                     # mở ở đây sẽ nằm lại suốt phần còn lại của lượt chạy
@@ -427,7 +439,7 @@ def _mo_phong(du_lieu: dict, nguong: float, db: str,
 def chay(symbols: list[str] | None = None, dai_nguong: list[float] | None = None,
          stride: int = 2, min_history: int = 60, tien_to_db: str = "wf_",
          che_do_hoc: str = "co_san", theo_ngay: bool = False,
-         do_tre_khop: int | None = 1) -> dict:
+         do_tre_khop: int | None = 1, co_t2: bool = True) -> dict:
     """Walk-forward đầy đủ. Trả về {is: [...], nguong_chon, oos: {...}}.
 
     `che_do_hoc` — xem `_dung_bo_nho()`. Mặc định `co_san` (21/08/2026): đo
@@ -490,7 +502,7 @@ def chay(symbols: list[str] | None = None, dai_nguong: list[float] | None = None
             r = _mo_phong(vung_is, ng, f"{tien_to_db}is_{ng:g}.db",
                           stride, min_history, che_do_hoc,
                           f"{tien_to_db}bo_nho_is_{ng:g}.json",
-                          theo_ngay=theo_ngay, do_tre_khop=do_tre_khop)
+                          theo_ngay=theo_ngay, do_tre_khop=do_tre_khop, co_t2=co_t2)
             r.pop("_lenh", None)
             ket_qua_is.append(r)
 
@@ -500,7 +512,7 @@ def chay(symbols: list[str] | None = None, dai_nguong: list[float] | None = None
             oos = _mo_phong(vung_oos, chon, f"{tien_to_db}oos.db",
                             stride, min_history, che_do_hoc,
                             f"{tien_to_db}bo_nho_oos.json",
-                            theo_ngay=theo_ngay, do_tre_khop=do_tre_khop)
+                            theo_ngay=theo_ngay, do_tre_khop=do_tre_khop, co_t2=co_t2)
     finally:
         os.environ.pop("POST_MORTEM_ENABLED", None)
         if cu is not None:
@@ -609,16 +621,22 @@ def main() -> int:
                     help="chay theo NGAY thay vi theo MA. Chi che do nay moi "
                          "co danh muc that, nen TRAN_VON_CAM_KET_PCT moi co "
                          "gi de chan. Doi MOI con so so voi cac luot truoc.")
+    ap.add_argument("--khong-t2", action="store_true", dest="khong_t2",
+                    help="TAT luat T+2 (BUOC 347): ban duoc tu phien T+1 nhu truoc. "
+                         "Chi de lam luot doi chung.")
     a = ap.parse_args()
 
     ma = a.symbols.split(",") if a.symbols else None
     kq = chay(symbols=ma, stride=a.stride, min_history=a.min_history,
               che_do_hoc=a.che_do_hoc, theo_ngay=a.theo_ngay,
-              do_tre_khop=a.do_tre_khop)
+              do_tre_khop=a.do_tre_khop, co_t2=not a.khong_t2)
 
     print("=" * 72)
     print("WALK-FORWARD — chọn trên IS, đo trên OOS, hai vùng KHÔNG giao nhau")
     print("=" * 72)
+    print("luật T+2 (cổ phiếu về): "
+          + ("TẮT — bán được từ phiên T+1 (lượt đối chứng)" if a.khong_t2
+             else "phủ MỌI lệnh mua"))
     print(f"mã có vùng IS : {kq['so_ma_is']}")
     print(f"mã có vùng OOS: {kq['so_ma_oos']}"
           f"   (vùng chưa thể đã nhìn — xem docs/moc_du_lieu_sach.json)")

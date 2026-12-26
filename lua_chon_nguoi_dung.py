@@ -13,8 +13,9 @@ KHÔNG NHÌN TRỘM: phiên khớp là phiên đầu tiên có giờ mở cửa 
 
 KHỚP NHƯ AGENT: không chép luật nào. Mỗi lệnh đi qua `PaperTradingJournal.fill_pending` và
 `fill_closing` trên một sổ tạm trong bộ nhớ, nên trượt giá, lô chẵn, khớp một phần, sàn từ chối,
-phiên kịch trần/sàn một giá và phí là ĐÚNG bản của sổ lệnh. Sổ agent không có luật T+2, ở đây
-cũng không (`CAU_T2` nói ra cho người dùng).
+phiên kịch trần/sàn một giá và phí là ĐÚNG bản của sổ lệnh. Luật T+2 cũng của sổ lệnh (BƯỚC
+347): lệnh mua khớp từ mốc `t2_tu_ngay` thì lệnh bán bạn bấm chờ tới phiên T+3 (`CAU_T2`); HUỶ
+nhận tới 09:00 của phiên lệnh bán khớp thật.
 
 Đường giao dịch, chấm điểm, đo, `run_daily` và `sheets_store` KHÔNG nhập file này (gác AST ở
 `tests/test_lua_chon_nguoi_dung.py`); chỉ `app.py`, bảng so `so_voi_agent` (BƯỚC 344) và công cụ gửi
@@ -29,7 +30,8 @@ from typing import Callable, Optional
 
 from data_quality import VN_TZ, nen_cuoi_dang_do, price_multiplier
 from lich_giao_dich import co_phien
-from paper_trading import CO_MUC_TIEU_PCT, PaperTradingJournal, Status, Trade
+from paper_trading import (CO_MUC_TIEU_PCT, T2_PHIEN_BAN, PaperTradingJournal, Status, Trade,
+                           dung_cau_hinh, phien_thu)
 from san_giao_dich import san_cua
 from vn100_symbols import CUSTOM_WATCHLIST_SYMBOLS
 
@@ -62,9 +64,11 @@ DA_BAN = "DA_BAN"            # xong một vòng mua–bán
 CHUA_RO = "CHUA_RO"          # không tải được giá: không biết đã khớp chưa
 
 CAU_LENH_AO = ("Đây là lệnh ẢO, không có lệnh thật nào được đặt. Giá khớp là giá mở cửa của phiên đầu tiên "
-               "mở cửa SAU giờ bạn ghi, cộng trượt giá mô phỏng như sổ của agent.")
-CAU_T2 = ("Ngoài thực tế, cổ phiếu mua về chỉ bán được từ chiều ngày T+2; ở đây (và ở sổ của agent) bán được "
-          "ngay phiên T+1, nên lệnh ấy không làm được khi giao dịch thật.")
+               "mở cửa SAU giờ bạn ghi, cộng trượt giá mô phỏng như sổ của agent. Lệnh bán còn phải chờ cổ "
+               "phiếu về (xem dòng dưới).")
+CAU_T2 = ("Lệnh mua khớp từ 28/12/2026 theo luật T+2, ở đây và ở sổ của agent như nhau: cổ phiếu về chiều T+2, "
+          "nên lệnh bán bạn bấm khớp sớm nhất khi mở cửa phiên T+3. Riêng cắt lỗ của agent bán được từ phiên "
+          "T+2. Lệnh mua khớp trước ngày đó theo luật cũ, bán được từ phiên T+1.")
 CAU_CHI_XEM = "Chế độ chỉ xem: nút ghi lệnh chỉ hiện trên máy đã bật khoá ghi."
 CAU_CHUA_TAI_GIA = ("Chưa tải giá, nên dưới đây là các dòng đã ghi, chưa biết lệnh nào đã khớp. Bấm “📥 Tải giá” "
                     "để xem lệnh chờ khớp, đang giữ và đã bán.")
@@ -89,6 +93,8 @@ class Lenh:
     ngay_ra: Optional[str] = None
     gia_ra: Optional[float] = None
     lai_rong_pct: Optional[float] = None
+    cho_co_phieu: bool = False          # lệnh bán bị luật T+2 đẩy sang phiên sau phiên khớp thường
+    han_huy_ban: Optional[str] = None   # HUỶ lệnh bán nhận tới 09:00 của phiên này
 
 
 @dataclass(frozen=True)
@@ -153,16 +159,39 @@ def _doc_dong(dong: list[dict]) -> tuple[list[dict], list[str]]:
     return tot, bo
 
 
+def _phien_ban_duoc(phien_mua: str, phien_ban: str) -> Optional[str]:
+    """Phiên lệnh bán khớp được sớm nhất với một lệnh mua ở phiên `phien_mua`; None khi lịch không phủ.
+
+    Cùng luật T+2 với `fill_closing` (BƯỚC 347), chỉ bằng lịch: lệnh mua trước mốc thì giữ `phien_ban`.
+    """
+    if phien_mua < dung_cau_hinh(None).t2_tu_ngay:
+        return phien_ban
+    ve = phien_thu(phien_mua, T2_PHIEN_BAN)
+    return None if ve is None else max(ve, phien_ban)
+
+
 def _hieu_luc(dong_ma: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
-    """Áp HUỶ, chỉ bằng lịch. Trả (lệnh MUA/BÁN còn hiệu lực, lệnh đã huỷ, câu về HUỶ bỏ)."""
+    """Áp HUỶ, chỉ bằng lịch. Trả (lệnh MUA/BÁN còn hiệu lực, lệnh đã huỷ, câu về HUỶ bỏ).
+
+    Mỗi dòng còn lại có thêm `phien_huy`: phiên lệnh ấy khớp, HUỶ nhận tới 09:00 của nó. Với lệnh
+    bán, đó là phiên cổ phiếu đã về (`_phien_ban_duoc`).
+    """
     con, huy, bo = [], [], []
     for d in dong_ma:
-        if d["hanh_dong"] != HUY:
-            con.append(d)
-        elif con and d["luc"] < mo_cua(con[-1]["phien"]):
-            huy.append(con.pop())
-        else:
-            bo.append(f"dòng seq={d.get('seq')} ({d['symbol']} HUY): không có lệnh chờ nào huỷ được lúc đó")
+        if d["hanh_dong"] == HUY:
+            if con and d["luc"] < mo_cua(con[-1]["phien_huy"]):
+                huy.append(con.pop())
+            else:
+                bo.append(f"dòng seq={d.get('seq')} ({d['symbol']} HUY): không có lệnh chờ nào huỷ được lúc đó")
+            continue
+        phien = d["phien"]
+        mua = next((x for x in reversed(con) if x["hanh_dong"] == MUA), None)
+        if d["hanh_dong"] == BAN and mua is not None:
+            phien = _phien_ban_duoc(mua["phien"], phien)
+            if phien is None:
+                bo.append(f"dòng seq={d.get('seq')} ({d['symbol']} BAN): ngoài bảng lịch giao dịch")
+                continue
+        con.append(dict(d, phien_huy=phien))
     return con, huy, bo
 
 
@@ -288,7 +317,12 @@ def _dien_bien_ma(con: list[dict], nen: Optional[list[dict]]) -> tuple[list[Lenh
             if mo is None or mo.ban_luc is not None:
                 bo.append(f"dòng seq={d.get('seq')} ({d['symbol']} BAN): không có lệnh mua nào để bán")
                 continue
-            mo = replace(mo, ban_luc=d["luc"], phien_ban=d["phien"])
+            phien_ban = d["phien_huy"]
+            if mo.trang_thai == DANG_GIU:   # mã tạm ngừng: lệnh mua khớp muộn thì cổ phiếu cũng về muộn
+                muon = _phien_ban_duoc(mo.ngay_vao, phien_ban)
+                phien_ban = phien_ban if muon is None else muon
+            mo = replace(mo, ban_luc=d["luc"], phien_ban=phien_ban, han_huy_ban=d["phien_huy"],
+                         cho_co_phieu=phien_ban > d["phien"])
             if mo.trang_thai == DANG_GIU:
                 mo = _khop_ban(mo, nen)
     if mo is not None:
@@ -304,7 +338,7 @@ def dien_bien(dong: list[dict], nen_theo_ma: dict) -> KetQua:
         con, huy, bo_huy = _hieu_luc([d for d in tot if d["symbol"] == ma])
         a, b, c = _dien_bien_ma(con, nen_theo_ma.get(ma) or None)
         lenh += a
-        khong += b + [KhongKhop(ma, d["hanh_dong"], d["luc"], d["phien"], "bạn đã huỷ trước giờ mở cửa")
+        khong += b + [KhongKhop(ma, d["hanh_dong"], d["luc"], d["phien_huy"], "bạn đã huỷ trước giờ mở cửa")
                       for d in huy]
         bo += bo_huy + c
     return KetQua(tuple(sorted(lenh, key=lambda x: (x.mua_luc, x.ma))),
@@ -327,7 +361,7 @@ def kiem_hanh_dong(dong: list[dict], hanh_dong: str, ma: str, luc: datetime,
         raise TuChoi("Bảng lịch giao dịch không phủ tới phiên khớp, nên chưa ghi được.")
     con, _, _ = _hieu_luc([d for d in _doc_dong(dong)[0] if d["symbol"] == ma])
     cuoi = con[-1] if con else None
-    dang_cho = cuoi is not None and luc < mo_cua(cuoi["phien"])
+    dang_cho = cuoi is not None and luc < mo_cua(cuoi["phien_huy"])
     if hanh_dong == HUY:
         if not dang_cho:
             raise TuChoi(f"{ma} không có lệnh chờ nào huỷ được (huỷ phải trước 09:00 của phiên khớp).")
@@ -376,6 +410,11 @@ def ghi(doc: Callable[[], list], them: Callable[[dict], None], hanh_dong: str, m
         moi = {"seq": max((d.get("seq") or 0 for d in dong), default=0) + 1,
                "ghi_luc": luc.isoformat(timespec="seconds"), "symbol": ma, "hanh_dong": hanh_dong}
         them(moi)
+        if hanh_dong == BAN:    # câu báo phải nói phiên khớp THẬT khi cổ phiếu chưa về
+            con, _, _ = _hieu_luc([d for d in _doc_dong(dong + [moi])[0] if d["symbol"] == ma])
+            lenh, _, _ = _dien_bien_ma(con, nen)
+            if lenh and lenh[-1].cho_co_phieu:
+                return dict(moi, phien_ban_duoc=lenh[-1].phien_ban)
     return moi
 
 
@@ -383,6 +422,10 @@ def cau_da_ghi(moi: dict) -> str:
     """Câu báo sau khi ghi một dòng."""
     if moi["hanh_dong"] == HUY:
         return f"Đã huỷ lệnh chờ của {moi['symbol']}."
+    muon = moi.get("phien_ban_duoc")
+    if muon is not None:
+        return (f"Đã ghi lệnh bán ảo {moi['symbol']}; cổ phiếu chưa về nên khớp khi mở cửa phiên "
+                f"{_ngay_vn(muon)} (T+{T2_PHIEN_BAN}).")
     phien = phien_khop(datetime.fromisoformat(moi["ghi_luc"]))
     return (f"Đã ghi lệnh {TEN_HANH_DONG[moi['hanh_dong']].lower()} ảo {moi['symbol']}; khớp khi mở cửa phiên "
             f"{_ngay_vn(phien)}.")
@@ -417,9 +460,10 @@ def _dong_giu(x: Lenh, nen_cuoi: dict, ngay: str) -> str:
             f" · tạm tính, sau phí: {tam.net_return_pct():+.2f}%")
 
 
-def _dong_cho_tin(ma: str, hanh_dong: str, phien: str, ngay: str) -> str:
+def _dong_cho_tin(ma: str, hanh_dong: str, phien: str, ngay: str, cho_co_phieu: bool = False) -> str:
     tu = "từ " if phien <= ngay else ""
-    return f"• {ma}: lệnh {TEN_HANH_DONG[hanh_dong].lower()}, {tu}phiên {_ngay_ngan(phien)}"
+    ve = " (chờ cổ phiếu về)" if cho_co_phieu and phien > ngay else ""
+    return f"• {ma}: lệnh {TEN_HANH_DONG[hanh_dong].lower()}, {tu}phiên {_ngay_ngan(phien)}{ve}"
 
 
 def khoi_ban_tin(dong: list[dict], ngay: str,
@@ -451,7 +495,7 @@ def khoi_ban_tin(dong: list[dict], ngay: str,
         if x.trang_thai == CHO_MUA:
             cho.append(_dong_cho_tin(x.ma, MUA, x.phien_mua, ngay))
         if x.trang_thai in (CHO_MUA, CHO_BAN) and x.phien_ban is not None:
-            cho.append(_dong_cho_tin(x.ma, BAN, x.phien_ban, ngay))
+            cho.append(_dong_cho_tin(x.ma, BAN, x.phien_ban, ngay, x.cho_co_phieu))
     khong = [f"• {k.ma}: lệnh {TEN_HANH_DONG[k.hanh_dong].lower()}, {k.ly_do}"
              for k in ket.khong_khop if k not in truoc.khong_khop]
 
@@ -499,7 +543,8 @@ def cac_bang(ket: KetQua, bay_gio: datetime) -> dict:
         if x.trang_thai in (CHO_MUA, CHUA_RO):
             cho.append(_dong_cho(x.ma, MUA, x.mua_luc, x.phien_mua, x.trang_thai, bay_gio))
         if ban_cho:
-            cho.append(_dong_cho(x.ma, BAN, x.ban_luc, x.phien_ban, x.trang_thai, bay_gio))
+            cho.append(_dong_cho(x.ma, BAN, x.ban_luc, x.phien_ban, x.trang_thai, bay_gio,
+                                 han_huy=x.han_huy_ban, cho_co_phieu=x.cho_co_phieu))
         if x.trang_thai in (DANG_GIU, CHO_BAN):
             giu.append({"Mã": x.ma, "Phiên mua": _ngay_vn(x.ngay_vao), "Giá mua": _gia(x.gia_vao),
                         "Ghi chú": "đang chờ bán" if x.trang_thai == CHO_BAN else ""})
@@ -512,9 +557,12 @@ def cac_bang(ket: KetQua, bay_gio: datetime) -> dict:
     return {"cho_khop": cho, "dang_giu": giu, "da_ban": ban, "khong_khop": khong}
 
 
-def _dong_cho(ma: str, hanh_dong: str, luc: datetime, phien: str, trang_thai: str, bay_gio: datetime) -> dict:
+def _dong_cho(ma: str, hanh_dong: str, luc: datetime, phien: str, trang_thai: str, bay_gio: datetime,
+              *, han_huy: Optional[str] = None, cho_co_phieu: bool = False) -> dict:
     if bay_gio < mo_cua(phien):
-        tinh_trang = "chờ mở cửa; còn huỷ được"
+        tinh_trang = (f"chờ cổ phiếu về (bán từ phiên T+{T2_PHIEN_BAN})" if cho_co_phieu else "chờ mở cửa")
+        if bay_gio < mo_cua(phien if han_huy is None else han_huy):
+            tinh_trang += "; còn huỷ được"
     elif trang_thai == CHUA_RO:
         tinh_trang = "chưa tải được giá, không biết đã khớp chưa"
     elif hanh_dong == BAN and trang_thai == CHO_MUA:

@@ -589,7 +589,7 @@ def _cau_hinh_khong_cong():
     return pt.CauHinhVao(cho_phep_mo_lenh_moi=True, buy_threshold=62, tran_von_cam_ket_pct=100.0,
                          cong_vni_bat=False, do_rong_nguong=0, nghi_sau_lo_ngay=0, loc_imom_phan_vi=0,
                          chot_sut_giam_nguong=0, chot_sut_giam_phien=20, exit_signal_threshold=45,
-                         max_hold_sessions=60, chot_loi_cung=False)
+                         max_hold_sessions=60, chot_loi_cung=False, t2_tu_ngay=pt.T2_TU_NGAY)
 
 
 def test_phat_lai_truyen_san_theo_NGAY_cua_tung_phien_PVS_HNX_tu_21_toi_23_12_roi_HOSE_28_12(monkeypatch):

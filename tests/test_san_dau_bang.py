@@ -425,6 +425,14 @@ def test_bo_co_cua_so_that_la_tap_con_cua_truong_CauHinhVao_va_kieu_dung():
     assert pab.vi_pham_bo_co({"do_rong_nguong": 1}) == [] and pab.vi_pham_bo_co({"do_rong_nguong": 0.5}) == []
 
 
+def test_khong_phuong_an_bong_nao_ghi_de_duoc_luat_thanh_toan():
+    """BƯỚC 347: `t2_tu_ngay` đúng kiểu vẫn bị từ chối, cả ở sổ lẫn lúc dựng cấu hình."""
+    bo_co = {"t2_tu_ngay": "9999-12-31"}
+    assert [x for x in pab.vi_pham_bo_co(bo_co) if "thanh toan" in x]
+    with pytest.raises(ValueError, match="thanh toan"):
+        sd.cau_hinh_tu_phuong_an(pt.CauHinhVao.tu_module(), {"bo_co": bo_co})
+
+
 # ── 6. PB-002 phát lại = đường thật (Tầng A của cặp cờ mới) ────────────────────────────────────
 class _NguonRongKichBan:
     """Độ rộng của kịch bản (CÙNG hàm đã thay vào `do_rong.do_rong_mac_dinh` của đường thật)."""

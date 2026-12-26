@@ -636,12 +636,13 @@ def test_AST_phep_do_bat_dung_mau_xau_cua_cua_kiem_luong():
 # ══ P2 — PHÉP THỬ TƯƠNG ĐƯƠNG CỦA THẾ GIỚI GIẢ (mục 4.9) ═════════════════════════════════════════════════
 
 def _cfg_p2():
-    """Cấu hình dựng TƯỜNG MINH (không đọc cờ module: một test khác có thể đã gán chúng) — cùng giá trị `tu_module()` hôm nay."""
+    """Cấu hình dựng TƯỜNG MINH (không đọc cờ module: một test khác có thể đã gán chúng) — cùng giá trị `tu_module()` hôm nay,
+    trừ luật T+2 TẮT (BƯỚC 347): ngày giả mang năm 2100, không lịch phiên nào phủ."""
     import paper_trading as pt
     return pt.CauHinhVao(cho_phep_mo_lenh_moi=True, buy_threshold=62, tran_von_cam_ket_pct=100.0, cong_vni_bat=True,
                          do_rong_nguong=0, nghi_sau_lo_ngay=0, loc_imom_phan_vi=0, chot_sut_giam_nguong=0,
                          chot_sut_giam_phien=20, exit_signal_threshold=45, max_hold_sessions=60, chot_loi_cung=False,
-                         luat_vao="MO_CUA_SAU")
+                         t2_tu_ngay=pt.T2_TAT, luat_vao="MO_CUA_SAU")
 
 
 @pytest.fixture(scope="module")
@@ -707,10 +708,14 @@ def test_P2_vni_gia_khop_ngay_va_cat_MA50_trong_cua_so_co_quyet_dinh(p2):
 
 
 def test_P2_cau_hinh_mac_dinh_la_tu_module_khong_gan_co_nao():
+    import dataclasses
+
     import paper_trading as pt
     truoc = (pt.CHO_PHEP_MO_LENH_MOI, pt.BUY_THRESHOLD, pt.TRAN_VON_CAM_KET_PCT, pt.CONG_VNI_BAT, pt.DO_RONG_NGUONG)
     cfg = G.cau_hinh_mac_dinh()
-    assert cfg == pt.CauHinhVao.tu_module() and cfg is not pt.CauHinhVao.tu_module()
+    # Một trường khác đường thật, có chủ đích: luật T+2 TẮT vì ngày giả (2100) không lịch phiên nào phủ.
+    assert cfg == dataclasses.replace(pt.CauHinhVao.tu_module(), t2_tu_ngay=pt.T2_TAT)
+    assert cfg is not pt.CauHinhVao.tu_module()
     assert (pt.CHO_PHEP_MO_LENH_MOI, pt.BUY_THRESHOLD, pt.TRAN_VON_CAM_KET_PCT, pt.CONG_VNI_BAT,
             pt.DO_RONG_NGUONG) == truoc
 

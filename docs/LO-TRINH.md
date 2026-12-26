@@ -290,6 +290,8 @@ lệnh trên; bản ghi đầu ở `docs/STATE.md` BƯỚC 218.
 
 ⚠️ **D2 và D3 đã mở sớm từ 10/2026.** D2: mười BƯỚC mang mã này, BƯỚC 176 tới 200 (sự kiện quyền rơi trong lúc giữ lệnh ảo và việc đi kèm). D3: bảy BƯỚC mang mã này, BƯỚC 221 · 223–228 — nội dung của chúng là các phép đo ĐO 30 · 31 · 32 · 33 (nghỉ 7 ngày sau lệnh lỗ, lọc IMOM, độ rộng thị trường, chốt sụt giảm) cùng hai chẩn đoán 30b · 32b, KHÔNG phải "giữ tối thiểu N phiên, thoát theo thời gian" như câu D3 dưới đây: D3 được mượn làm mã. Đếm: `./.venv/Scripts/python.exe tools/dem_moc_tuan.py --tho`.
 
+⚠️ **D1 và D4 cũng đã mở sớm từ 12/2026** (ghi 25/12/2026, BƯỚC 347). D1: BƯỚC 339 · 340 · 342 — ngày giao dịch không hưởng quyền và ngày cổ phiếu mới giao dịch thêm, CHỈ ĐỂ ĐỌC; chưa có kỳ review ETF hay ngày công bố kết quả kinh doanh. D4: BƯỚC 343–347 — tab "🆚 Bạn so với agent", khối lệnh ảo trong bản tin Telegram, luật T+2 ở hai sổ ảo. Đếm: `./.venv/Scripts/python.exe tools/dem_moc_tuan.py --tho`.
+
 - **D1** — Lịch sự kiện: ngày giao dịch không hưởng quyền, kỳ review ETF, ngày công bố kết quả kinh doanh.
 - **D2** — Điều chỉnh giá theo sự kiện quyền. ĐO 24 nghi SSI lệch hệ số 1,25 và MBB 1,20 (`docs/STATE.md` mục chẩn đoán sau kết cục ĐO 24); đó là SUY LUẬN, CHƯA KIỂM.
 - **D3** — Ứng viên vòng quay thấp: giữ tối thiểu N phiên, thoát theo thời gian thay vì cắt lỗ sát.

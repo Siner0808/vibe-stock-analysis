@@ -16,7 +16,7 @@ os.environ.setdefault("VNSTOCK_TELEMETRY", "off")
 sys.stdout.reconfigure(encoding="utf-8")
 
 from vn100_symbols import CUSTOM_WATCHLIST_SYMBOLS, SECTOR_WATCHLIST
-from paper_trading import BUY_THRESHOLD, PaperTradingJournal
+from paper_trading import BUY_THRESHOLD, LichKhongPhu, PaperTradingJournal
 from paper_metrics import (dieu_kien_dong_lai, report,
                            ro_chuan_tu_chuoi_gia)
 from paper_runner import run_session
@@ -653,6 +653,10 @@ def execute_daily_scan():
                 # Bat o day roi di tiep se thanh 71 dong canh bao va mot
                 # phien quet chay tren cong da chet -- dung thu da xay ra.
                 raise
+            except LichKhongPhu as e:
+                # Luật T+2 không đoán số phiên (BƯỚC 347): mã này bỏ lượt, nói to để thêm lịch.
+                print(f"::warning::{sym}: {e}")
+                break
             except Exception as e:
                 err_msg = str(e)
                 if "Rate limit" in err_msg or "429" in err_msg:

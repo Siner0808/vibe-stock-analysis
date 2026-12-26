@@ -9072,6 +9072,373 @@
     "BƯỚC 346": {
       "ngay": "2026-12-25",
       "khong_bat_buoc_vi": "Thêm một khối CHỈ ĐỂ ĐỌC vào bản tin Telegram cuối ngày (lệnh ảo người dùng tự ghi: vừa khớp, đang giữ, vừa bán, chờ, sàn không nhận), đọc tab lua_chon bằng đúng luật khớp đã có ở lua_chon_nguoi_dung, và sửa hai câu trên app cho đúng việc giá khớp có trượt giá mô phỏng. Không đổi điểm, ngưỡng, luật vào/ra, cổng, C5, đường quét, sổ hay phần bản tin của agent; không đo gì mới, không mở ĐO; mở lỗi 218 (câu chữ viết từ trí nhớ, cùng lớp 146). tools/buoc_cham_luat.py 346 xác nhận BƯỚC không chạm file nào của FILE_LUAT."
+    },
+    "BƯỚC 347": {
+      "ngay": "2026-12-26",
+      "nguon": [
+        "CLAUDE.md @eb602b2",
+        "HANDOFF.md @eb602b2",
+        "lich-su/CLAUDE-md-2026-09-30.md @13c32a0",
+        "lich-su/CLAUDE-md-2026-11-05.md @aac135f",
+        "lich-su/SKILL-md-2026-09-30.md @13c32a0",
+        "LO-TRINH.md @eb602b2",
+        "MO-XE-KIEN-TRUC.md @e99c2e1",
+        "NGUYEN-TAC-DO-LUONG.md @eb602b2",
+        "QUYET-DINH-CHO.md @eb602b2",
+        "README.md @e99c2e1",
+        "references/bay.md @13c32a0",
+        "references/cong-thuc-chay.md @e99c2e1",
+        "references/loi-da-mac.md @eb602b2",
+        "references/soat-cheo-notebooklm.md @eb602b2",
+        "SKILL.md @014da50",
+        "STATE.md @2cd47f2 phan5/6 (BUOC 212-250)",
+        "STATE.md @3ceb248 phan3/8 (BUOC 117-168)",
+        "STATE.md @61221db phan1/5 (BUOC 2-40)",
+        "STATE.md @61221db phan2/5 (BUOC 41-116)",
+        "STATE.md @61221db phan4/5 (BUOC 169-211)",
+        "STATE.md @c1e67f6 phan8/9 (BUOC 298-318)",
+        "STATE.md @eb602b2 phan7/9 (BUOC 275-297)",
+        "STATE.md @eb602b2 phan9/9 (BUOC 319-346)",
+        "STATE.md @f0b995a phan6/7 (BUOC 251-274)",
+        "thiet-ke-c1-san-dau.md @3d87a20",
+        "thiet-ke-c4-thi-truong-gia.md @eb602b2",
+        "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+      ],
+      "_do_tuoi": "ĐO BẰNG NHÃN, không hỏi mô hình (`tools/so_tay.py do-tuoi`, so với eb602b2 eb602b2): 27 nguồn, 27 tươi — kết luận TUOI.",
+      "cau_hoi": "I am about to write BƯỚC 347 into docs/STATE.md: Từ lệnh mua khớp ngày 28/12/2026, ở cả sổ ảo của agent và của người dùng: phiên T+1 không bán được gì; phiên T+2 chỉ lệnh cắt lỗ hoặc chốt lời cứng khớp được, ở giá min(SL, giá đóng cửa); từ T+3 như cũ. Walk-forward từ nay áp luật này cho mọi lệnh mua, và ĐO 41 (đã ký tiêu chí, chưa chạy) đo lại dòng BẬT theo ngày. Is there ANY place in your sources that CONTRADICTS these conclusions or would become FALSE once they are written? For example: một câu nói sổ ảo bán được từ phiên T+1, hoặc cắt lỗ khớp ở giá mở cửa ở mọi phiên, một phép đo hay quyết định cũ đã đo hoặc đã chốt luật thanh toán T+2 cho sổ ảo. Quote each such sentence exactly and name the file and heading. A dated record that already carries a later marker such as a red circle or 'HẾT ĐÚNG' is not a contradiction. If you find nothing in the sources that contradicts it, say exactly that and do not invent one. Answer in Vietnamese.",
+      "o_thoat": "If you find nothing in the sources that contradicts it, say exactly that and do not invent one.",
+      "tra_loi": {
+        "sha256": "a3d75193b4951f7821a319dcc33282a4fc6b22002539f2507fa46ae227371338",
+        "dai16": 3430,
+        "trich_dan": [
+          {
+            "n": 1,
+            "nguon": "STATE.md @61221db phan4/5 (BUOC 169-211)"
+          },
+          {
+            "n": 2,
+            "nguon": "NGUYEN-TAC-DO-LUONG.md @eb602b2"
+          },
+          {
+            "n": 2,
+            "nguon": "NGUYEN-TAC-DO-LUONG.md @eb602b2"
+          },
+          {
+            "n": 3,
+            "nguon": "NGUYEN-TAC-DO-LUONG.md @eb602b2"
+          },
+          {
+            "n": 4,
+            "nguon": "HANDOFF.md @eb602b2"
+          },
+          {
+            "n": 4,
+            "nguon": "HANDOFF.md @eb602b2"
+          },
+          {
+            "n": 5,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 6,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 7,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 8,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 8,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 9,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+          },
+          {
+            "n": 10,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+          },
+          {
+            "n": 10,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+          },
+          {
+            "n": 7,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 8,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 11,
+            "nguon": "CLAUDE.md @eb602b2"
+          },
+          {
+            "n": 12,
+            "nguon": "HANDOFF.md @eb602b2"
+          }
+        ]
+      },
+      "phat_hien": [
+        {
+          "noi_dung": "NGUYEN-TAC-DO-LUONG.md bất biến 3: hai câu 'Gap qua SL lúc mở cửa -> khớp ở giá MỞ CỬA' và 'khớp ở min(SL, giá mở cửa)' nói vô điều kiện, sai ở phiên T+2.",
+          "tu_kiem": "grep -n 'giá MỞ CỬA\\|giá mở cửa' NGUYEN-TAC-DO-LUONG.md (nhánh trước khi sửa) -> hai dòng 50 và 59, không điều kiện.",
+          "phan_quyet": "THẬT. Đã thêm một đoạn ngoại lệ T+2 ngay dưới, giữ nguyên các câu cũ."
+        },
+        {
+          "noi_dung": "docs/HANDOFF.md khối BƯỚC 343, mục (3): 'hai sổ đều cho bán từ T+1' chưa mang dấu HẾT ĐÚNG.",
+          "tu_kiem": "grep -n 'sổ đều cho bán từ T+1' docs/HANDOFF.md -> một dòng, khối 24/12/2026, không dấu.",
+          "phan_quyet": "THẬT. Đã đánh dấu HẾT ĐÚNG từ BƯỚC 347, không xoá."
+        },
+        {
+          "noi_dung": "docs/STATE.md BƯỚC 343: quyết định 2 'Không mô phỏng T+2' và dòng 'Còn mở' nói cả hai sổ cho bán từ T+1.",
+          "tu_kiem": "awk từ '## BƯỚC 343 ' tới '## BƯỚC 344 ' rồi grep 'T+1\\|Còn mở' -> quyết định 2 và dòng Còn mở.",
+          "phan_quyet": "THẬT. Nhật ký có ngày: giữ quyết định, thêm dấu HẾT ĐÚNG cạnh dòng Còn mở."
+        },
+        {
+          "noi_dung": "Mục ĐO 29 ở docs/TIEU-CHI-DOC-TRUOC.md ghi cắt lỗ khớp ở min(SL, giá mở cửa) ở phiên chỉ-khớp.",
+          "tu_kiem": "grep -n 'min(SL, giá mở cửa)' docs/TIEU-CHI-DOC-TRUOC.md -> mục ĐO 29, khai 21/10/2026, tiêu chí đã ký của riêng phép đo ấy.",
+          "phan_quyet": "SAI. Sử liệu, không sửa: tiêu chí đã ký và ghi ngày mô tả máy đo của ĐO 29, không phải luật hiện hành."
+        },
+        {
+          "noi_dung": "Chưa có phép đo hay quyết định cũ nào chốt luật T+2 cho sổ ảo (BƯỚC 343 ghi trước đó cả hai sổ bỏ qua T+2); CLAUDE.md không có câu nói sổ ảo bán được từ T+1 hay cắt lỗ luôn khớp ở giá mở cửa.",
+          "tu_kiem": "git grep -nE 'T\\+2|T\\+3' eb602b2 -- '*.md' '*.py' -> chỉ độ trễ khớp lệnh MUA (ĐO 2), nhãn T+22, sự thật thanh toán trong tài liệu Dow, và BƯỚC 343; git show eb602b2:CLAUDE.md | grep -nE 'T\\+[0-9]|giá mở cửa' -> 0 dòng.",
+          "phan_quyet": "THẬT. Câu phủ định đúng ở eb602b2 theo lượt tra ấy."
+        }
+      ]
+    },
+    "ĐO 41": {
+      "ngay": "2026-12-26",
+      "nguon": [
+        "CLAUDE.md @eb602b2",
+        "HANDOFF.md @eb602b2",
+        "lich-su/CLAUDE-md-2026-09-30.md @13c32a0",
+        "lich-su/CLAUDE-md-2026-11-05.md @aac135f",
+        "lich-su/SKILL-md-2026-09-30.md @13c32a0",
+        "LO-TRINH.md @eb602b2",
+        "MO-XE-KIEN-TRUC.md @e99c2e1",
+        "NGUYEN-TAC-DO-LUONG.md @eb602b2",
+        "QUYET-DINH-CHO.md @eb602b2",
+        "README.md @e99c2e1",
+        "references/bay.md @13c32a0",
+        "references/cong-thuc-chay.md @e99c2e1",
+        "references/loi-da-mac.md @eb602b2",
+        "references/soat-cheo-notebooklm.md @eb602b2",
+        "SKILL.md @014da50",
+        "STATE.md @2cd47f2 phan5/6 (BUOC 212-250)",
+        "STATE.md @3ceb248 phan3/8 (BUOC 117-168)",
+        "STATE.md @61221db phan1/5 (BUOC 2-40)",
+        "STATE.md @61221db phan2/5 (BUOC 41-116)",
+        "STATE.md @61221db phan4/5 (BUOC 169-211)",
+        "STATE.md @c1e67f6 phan8/9 (BUOC 298-318)",
+        "STATE.md @eb602b2 phan7/9 (BUOC 275-297)",
+        "STATE.md @eb602b2 phan9/9 (BUOC 319-346)",
+        "STATE.md @f0b995a phan6/7 (BUOC 251-274)",
+        "thiet-ke-c1-san-dau.md @3d87a20",
+        "thiet-ke-c4-thi-truong-gia.md @eb602b2",
+        "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+      ],
+      "_do_tuoi": "ĐO BẰNG NHÃN, không hỏi mô hình (`tools/so_tay.py do-tuoi`, so với eb602b2 eb602b2): 27 nguồn, 27 tươi — kết luận TUOI.",
+      "cau_hoi": "I am about to write BƯỚC 347 into docs/STATE.md: Từ lệnh mua khớp ngày 28/12/2026, ở cả sổ ảo của agent và của người dùng: phiên T+1 không bán được gì; phiên T+2 chỉ lệnh cắt lỗ hoặc chốt lời cứng khớp được, ở giá min(SL, giá đóng cửa); từ T+3 như cũ. Walk-forward từ nay áp luật này cho mọi lệnh mua, và ĐO 41 (đã ký tiêu chí, chưa chạy) đo lại dòng BẬT theo ngày. Is there ANY place in your sources that CONTRADICTS these conclusions or would become FALSE once they are written? For example: một câu nói sổ ảo bán được từ phiên T+1, hoặc cắt lỗ khớp ở giá mở cửa ở mọi phiên, một phép đo hay quyết định cũ đã đo hoặc đã chốt luật thanh toán T+2 cho sổ ảo. Quote each such sentence exactly and name the file and heading. A dated record that already carries a later marker such as a red circle or 'HẾT ĐÚNG' is not a contradiction. If you find nothing in the sources that contradicts it, say exactly that and do not invent one. Answer in Vietnamese.",
+      "o_thoat": "If you find nothing in the sources that contradicts it, say exactly that and do not invent one.",
+      "tra_loi": {
+        "sha256": "a3d75193b4951f7821a319dcc33282a4fc6b22002539f2507fa46ae227371338",
+        "dai16": 3430,
+        "trich_dan": [
+          {
+            "n": 1,
+            "nguon": "STATE.md @61221db phan4/5 (BUOC 169-211)"
+          },
+          {
+            "n": 2,
+            "nguon": "NGUYEN-TAC-DO-LUONG.md @eb602b2"
+          },
+          {
+            "n": 2,
+            "nguon": "NGUYEN-TAC-DO-LUONG.md @eb602b2"
+          },
+          {
+            "n": 3,
+            "nguon": "NGUYEN-TAC-DO-LUONG.md @eb602b2"
+          },
+          {
+            "n": 4,
+            "nguon": "HANDOFF.md @eb602b2"
+          },
+          {
+            "n": 4,
+            "nguon": "HANDOFF.md @eb602b2"
+          },
+          {
+            "n": 5,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 6,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 7,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 8,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 8,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 9,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+          },
+          {
+            "n": 10,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+          },
+          {
+            "n": 10,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+          },
+          {
+            "n": 7,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 8,
+            "nguon": "STATE.md @eb602b2 phan9/9 (BUOC 319-346)"
+          },
+          {
+            "n": 11,
+            "nguon": "CLAUDE.md @eb602b2"
+          },
+          {
+            "n": 12,
+            "nguon": "HANDOFF.md @eb602b2"
+          }
+        ]
+      },
+      "phat_hien": [
+        {
+          "noi_dung": "Chưa có phép đo hay quyết định cũ nào chốt luật T+2 cho sổ ảo (BƯỚC 343 ghi trước đó cả hai sổ bỏ qua T+2); CLAUDE.md không có câu nói sổ ảo bán được từ T+1 hay cắt lỗ luôn khớp ở giá mở cửa.",
+          "tu_kiem": "git grep -nE 'T\\+2|T\\+3' eb602b2 -- '*.md' '*.py' -> chỉ độ trễ khớp lệnh MUA (ĐO 2), nhãn T+22, sự thật thanh toán trong tài liệu Dow, và BƯỚC 343; git show eb602b2:CLAUDE.md | grep -nE 'T\\+[0-9]|giá mở cửa' -> 0 dòng.",
+          "phan_quyet": "THẬT. Câu phủ định đúng ở eb602b2 theo lượt tra ấy."
+        },
+        {
+          "noi_dung": "Mục ĐO 29 ở docs/TIEU-CHI-DOC-TRUOC.md ghi cắt lỗ khớp ở min(SL, giá mở cửa) ở phiên chỉ-khớp.",
+          "tu_kiem": "grep -n 'min(SL, giá mở cửa)' docs/TIEU-CHI-DOC-TRUOC.md -> mục ĐO 29, khai 21/10/2026, tiêu chí đã ký của riêng phép đo ấy.",
+          "phan_quyet": "SAI. Sử liệu, không sửa: tiêu chí đã ký và ghi ngày mô tả máy đo của ĐO 29, không phải luật hiện hành."
+        }
+      ]
+    },
+    "ĐO 42": {
+      "ngay": "2026-12-26",
+      "nguon": [
+        "CLAUDE.md @eb602b2",
+        "HANDOFF.md @eb602b2",
+        "lich-su/CLAUDE-md-2026-09-30.md @13c32a0",
+        "lich-su/CLAUDE-md-2026-11-05.md @aac135f",
+        "lich-su/SKILL-md-2026-09-30.md @13c32a0",
+        "LO-TRINH.md @eb602b2",
+        "MO-XE-KIEN-TRUC.md @e99c2e1",
+        "NGUYEN-TAC-DO-LUONG.md @eb602b2",
+        "QUYET-DINH-CHO.md @eb602b2",
+        "README.md @e99c2e1",
+        "references/bay.md @13c32a0",
+        "references/cong-thuc-chay.md @e99c2e1",
+        "references/loi-da-mac.md @eb602b2",
+        "references/soat-cheo-notebooklm.md @eb602b2",
+        "SKILL.md @014da50",
+        "STATE.md @2cd47f2 phan5/6 (BUOC 212-250)",
+        "STATE.md @3ceb248 phan3/8 (BUOC 117-168)",
+        "STATE.md @61221db phan1/5 (BUOC 2-40)",
+        "STATE.md @61221db phan2/5 (BUOC 41-116)",
+        "STATE.md @61221db phan4/5 (BUOC 169-211)",
+        "STATE.md @c1e67f6 phan8/9 (BUOC 298-318)",
+        "STATE.md @eb602b2 phan7/9 (BUOC 275-297)",
+        "STATE.md @eb602b2 phan9/9 (BUOC 319-346)",
+        "STATE.md @f0b995a phan6/7 (BUOC 251-274)",
+        "thiet-ke-c1-san-dau.md @3d87a20",
+        "thiet-ke-c4-thi-truong-gia.md @eb602b2",
+        "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+      ],
+      "_do_tuoi": "ĐO BẰNG NHÃN, không hỏi mô hình (`tools/so_tay.py do-tuoi`, so với eb602b2 eb602b2): 27 nguồn, 27 tươi — kết luận TUOI.",
+      "cau_hoi": "I am about to write ĐO 42 into docs/STATE.md: ĐO 41 kết cục K0: sổ walk-forward có luật T+2 giữ quá 100% vốn vì lệnh chờ bán chưa có cổ phiếu về không tính vào trần vốn; trần nay tính chúng, và ĐO 42 (đã ký tiêu chí, chưa chạy) đo lại dòng BẬT theo ngày trên cùng cache. Is there ANY place in your sources that CONTRADICTS these conclusions or would become FALSE once they are written? For example: một câu nói trần vốn chỉ tính lệnh đang mở và lệnh chờ khớp, không tính lệnh chờ bán, một luật hay quyết định cũ cấm chạy lại một phép đo cùng câu hỏi sau khi đã nhìn số. Quote each such sentence exactly and name the file and heading. A dated record that already carries a later marker such as a red circle or 'HẾT ĐÚNG' is not a contradiction. If you find nothing in the sources that contradicts it, say exactly that and do not invent one. Answer in Vietnamese.",
+      "o_thoat": "If you find nothing in the sources that contradicts it, say exactly that and do not invent one.",
+      "tra_loi": {
+        "sha256": "ea09641700d377dedad485f80eca676c86352f30f4a1ed1c6fc5c9b20a6c24dc",
+        "dai16": 2760,
+        "trich_dan": [
+          {
+            "n": 1,
+            "nguon": "CLAUDE.md @eb602b2"
+          },
+          {
+            "n": 1,
+            "nguon": "CLAUDE.md @eb602b2"
+          },
+          {
+            "n": 2,
+            "nguon": "lich-su/CLAUDE-md-2026-09-30.md @13c32a0"
+          },
+          {
+            "n": 1,
+            "nguon": "CLAUDE.md @eb602b2"
+          },
+          {
+            "n": 3,
+            "nguon": "CLAUDE.md @eb602b2"
+          },
+          {
+            "n": 3,
+            "nguon": "CLAUDE.md @eb602b2"
+          },
+          {
+            "n": 4,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+          },
+          {
+            "n": 4,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+          },
+          {
+            "n": 4,
+            "nguon": "TIEU-CHI-DOC-TRUOC.md @eb602b2"
+          },
+          {
+            "n": 5,
+            "nguon": "STATE.md @61221db phan4/5 (BUOC 169-211)"
+          },
+          {
+            "n": 6,
+            "nguon": "HANDOFF.md @eb602b2"
+          }
+        ]
+      },
+      "phat_hien": [
+        {
+          "noi_dung": "CLAUDE.md, mục Sổ lệnh giấy: 'Trần vốn size_pct mở + chờ ≤ 100%' thiếu lệnh chờ bán chưa có cổ phiếu về.",
+          "tu_kiem": "git show eb602b2:CLAUDE.md | grep -n 'mở + chờ' -> một dòng; paper_trading.von_dang_cam_ket ở f66fe33 cộng thêm lệnh CLOSING chưa bán được.",
+          "phan_quyet": "THẬT. Thêm '(+ lệnh chờ bán chưa về)' vào câu ấy."
+        },
+        {
+          "noi_dung": "CLAUDE.md, mục Chi phí thực thi: 'vốn đỉnh đúng 100% = trần vốn CÓ chặn' trái với ĐO 41 (sổ B giữ quá 100%).",
+          "tu_kiem": "tools/do42_tran_va_b6.py trên 16 sổ của ĐO 42 -> vốn đỉnh cao nhất 100,00%, số sổ giữ quá 100%: 0.",
+          "phan_quyet": "SAI. Đúng với ĐO 41 trước bản sửa trần; ở máy đã sửa đối chứng (v) đạt, câu không đổi."
+        },
+        {
+          "noi_dung": "Sổ tay lập luận ĐO 41 K0 'không đọc số chính' nên chạy lại cùng cache không bị cấm.",
+          "tu_kiem": "Mục *Nhãn của con số* ở docs/TIEU-CHI-DOC-TRUOC.md: 'Số chính đã đọc rồi thì mọi thay đổi là một ĐO mới, dữ liệu mới, và số cũ thành Sau khi nhìn'; alpha của hai lượt ĐO 41 đã được leader và phiên con đọc.",
+          "phan_quyet": "SAI. Số chính đã đọc; kết quả ĐO 42 không nhận M1/M2 là đã khai (lỗi 221)."
+        }
+      ]
     }
   },
   "_gioi_han_NGUON_LA_BAN_CHUP": "NGUON CUA SO TAY LA MOT BAN CHUP, khong phai file dang song trong repo — va mot bản chụp thi cu di trong im lang. Đo 14/09/2026: sổ tay đang đọc một `STATE.md` dừng ở BƯỚC 41 (08/09/2026). Lúc ấy repo đã có 72 mục, cao nhất là BƯỚC 73 — tức 32 mục và 147.821/497.902 ký tự (30%) NẰM NGOÀI tầm nhìn của nó, suốt sáu ngày, và không lượt soát nào ghi điều đó. Ba lượt ĐO 5, ĐO 6, ĐO 8 đều chạy trên bản thiếu ấy; chúng không sai, vì câu trả lời của chúng trỏ vào BƯỚC 8 và BƯỚC 25 — nằm trong phần thấy được — nhưng chúng KHÔNG THỂ phát hiện một phép đo trùng với BƯỚC 42-69. ĐÃ SỬA cùng ngày: nguồn chuyển sang URL thô của nhánh `main` (`https://raw.githubusercontent.com/Siner0808/vibe-stock-analysis/main/...`), nên mỗi lượt nạp lại lấy bản đã merge. LUẬT TỪ NAY: trước khi tin một lượt soát, HỎI sổ tay mục BƯỚC lớn nhất nó đọc được và đối chiếu với `grep -c '^## BƯỚC' docs/STATE.md`. — ĐO LẠI 16/09/2026: sổ tay thấy tới BƯỚC 73, repo ở BƯỚC 85, lệch 12 BƯỚC. Và phép BỎ CHỌN nguồn không sống qua phiên: 15/09 để lại 5 nguồn, 16/09 cả 9 được tích lại. Nên độ tươi phải ĐO LẠI mỗi lượt soát, không được nhớ từ lượt trước. — CÁCH SỬA tìm ra 16/09/2026 (BƯỚC 88): không có nút làm mới, phải XOÁ rồi THÊM LẠI; hộp thêm nguồn nhận nhiều URL ngăn cách bằng dấu cách. Sau lượt ấy sổ tay đi từ BƯỚC 73 lên 87, đúng bằng repo. Nhưng nguồn URL vẫn là ảnh chụp, nên nó sẽ cũ lại từ BƯỚC kế tiếp — đo độ tươi vẫn là việc bắt buộc mỗi lượt soát. — LÀM TƯƠI LẠI 21/09/2026 (BƯỚC 110): 15 nguồn / 5 cặp trùng / chụp ở BƯỚC 106 → 10 nguồn / 0 trùng / cả 10 lấy về hôm nay, sổ tay khai đúng BƯỚC 109. Năm cặp trùng GỌI ĐƯỢC TÊN bằng `aria-label` của từng hàng, không cần nhìn nhãn cắt cụt. Và `git diff --name-only <commit nạp nguồn> HEAD` cho biết tài liệu nào thật sự cũ — bảy trên mười giống hệt từng byte nên xoá bản nào cũng như nhau; chỉ ba file phải xoá hết rồi dán lại.",

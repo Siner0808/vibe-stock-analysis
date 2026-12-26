@@ -346,8 +346,10 @@ def cau_hinh_mac_dinh():
     KHÔNG cờ module nào bị gán. Ở Tầng 2 chưa ghi đè gì: ngưỡng, trần vốn, cổng VN-INDEX là của đường thật."""
     import dataclasses
 
-    from paper_trading import CauHinhVao
-    return dataclasses.replace(CauHinhVao.tu_module())
+    from paper_trading import T2_TAT, CauHinhVao
+    # Luật T+2 TẮT (BƯỚC 347): ngày giả mang năm 2100, không lịch phiên nào phủ. ĐO 37 · 38
+    # và mọi lượt dùng thị trường giả sau đó vì thế chạy KHÔNG có luật T+2.
+    return dataclasses.replace(CauHinhVao.tu_module(), t2_tu_ngay=T2_TAT)
 
 
 def chay_that_va_phat_lai(tt: ThiTruongGia2, ma=None, so_phien: int | None = None, cau_hinh=None,

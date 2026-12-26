@@ -359,7 +359,7 @@ def buoc_phien(nhat_ky: PaperTradingJournal, ma: str, lich_su: pd.DataFrame, nen
     # `fill_pending` bằng hàm chỉ nhận bốn đối số; mọi thứ khác bắt chước nó cũng vậy).
     _them = {} if luat_khop is None else {"luat_khop": luat_khop}
     stats["filled_in"] = nhat_ky.fill_pending(ma, ngay, bar["open"], _nen, **_them)
-    stats["filled_out"] = nhat_ky.fill_closing(ma, ngay, bar["open"], _nen)
+    stats["filled_out"] = nhat_ky.fill_closing(ma, ngay, bar["open"], _nen, cau_hinh=cau_hinh)
 
     # Kèm giá tham chiếu: không có nó thì `khoa_bien` không phân được phiên
     # kịch sàn, và cắt lỗ khớp ở phiên trắng bên mua (ĐO 28, BƯỚC 209).
