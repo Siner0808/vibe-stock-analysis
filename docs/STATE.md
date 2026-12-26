@@ -31876,7 +31876,7 @@ Bảy câu trả lời ở vòng grilling:
 
 ### Còn mở — câu của người dùng
 
-- **T+2:** cả hai sổ cho bán từ T+1. Đổi thì đổi cả sổ agent (đổi luật).
+- **T+2:** cả hai sổ cho bán từ T+1. Đổi thì đổi cả sổ agent (đổi luật). ⚠️ HẾT ĐÚNG từ BƯỚC 347 (lệnh mua khớp từ 28/12/2026 theo luật T+2 ở cả hai sổ).
 
 ### Còn mở — cho BƯỚC 344
 
@@ -32103,4 +32103,4 @@ Cùng lượt, để `CLAUDE.md` dưới trần ký tự, bỏ thêm hai vế: *
 
 ### Sổ tay, đánh số, cổng
 
-BƯỚC đổi luật nên hỏi thật sổ tay: câu và phán quyết ở `docs/soat-notebooklm.json`. **Đánh số:** BƯỚC 347; **mở ĐO 41**; **mở lỗi 219** (lỗi kế **220**, ĐO kế **42**). Mốc số test (cổng 5): 7568 → 7624. **Năm cổng:** `tools/nam_cong.py --thu-muc-log ../vibe_logs_347/nam_cong` trên đúng commit đẩy lên; kết quả ở mô tả PR.
+BƯỚC đổi luật nên hỏi thật sổ tay: câu và phán quyết ở `docs/soat-notebooklm.json`. Sổ tay chỉ ra hai câu vô điều kiện ở bất biến 3 (`NGUYEN-TAC-DO-LUONG.md` nay có ngoại lệ phiên T+2) và hai chỗ sổ sách ở BƯỚC 343 (đã đánh dấu HẾT ĐÚNG). **Đánh số:** BƯỚC 347; **mở ĐO 41**; **mở lỗi 219** (lỗi kế **220**, ĐO kế **42**). Mốc số test (cổng 5): 7568 → 7624. **Năm cổng:** `tools/nam_cong.py --thu-muc-log ../vibe_logs_347/nam_cong` trên đúng commit đẩy lên; kết quả ở mô tả PR.

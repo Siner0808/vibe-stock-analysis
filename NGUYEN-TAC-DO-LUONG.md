@@ -60,6 +60,10 @@ phiên mở khoá, rồi khớp ở min(SL, giá mở cửa) như đoạn trên
 (`vong_doi_lenh.khoa_bien`). Trước đó sổ ảo bán được ở giá sàn trong phiên
 không ai mua.
 
+**Riêng phiên T+2** (BƯỚC 347: lệnh mua khớp từ 28/12/2026, và mọi lệnh mua
+của walk-forward) cổ phiếu tới chiều mới về, nên cắt lỗ khớp ở min(SL, giá
+ĐÓNG CỬA); T+1 chưa bán được gì; từ T+3 theo giá mở cửa như trên.
+
 ### 4. Đường vốn theo thời gian, không theo id
 Sổ trả lệnh theo thứ tự chèn (hết mã A rồi tới mã B). Dựng drawdown từ thứ tự
 đó cho ra một chuỗi chưa từng tồn tại. Đo được 23,0% so với 30,7% trên cùng
