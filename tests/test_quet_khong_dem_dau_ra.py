@@ -65,7 +65,7 @@ YML_GIA = """jobs:
       - name: Khác
         env:
           PYTHONUNBUFFERED: "1"
-        run: python khac.py
+        run: echo khac
     # chú thích thụt nông giữa hai bước: YAML cho phép, gác không được coi là hết steps
       - name: Quét
         # PYTHONUNBUFFERED: "1"
@@ -77,5 +77,5 @@ def test_env_cua_BUOC_KHAC_va_chu_thich_khong_tinh():
     quet = buoc_chay(YML_GIA, LENH_QUET)
     assert len(quet) == 1
     assert env_cua_buoc(quet[0]) == {}
-    khac = buoc_chay(YML_GIA, "python khac.py")
+    khac = buoc_chay(YML_GIA, "echo khac")
     assert env_cua_buoc(khac[0]) == {"PYTHONUNBUFFERED": "1"}

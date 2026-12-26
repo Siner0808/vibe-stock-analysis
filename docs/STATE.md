@@ -32210,7 +32210,7 @@ M2 — không báo được vì số chính của cùng câu hỏi trên cùng c
 
 **Mốc:** quy-trinh — soát định kỳ lượt 23 (nhịp 7 ngày, đúng hạn) + ĐO 27 lượt đọc 12
 
-Phiên con của leader (lượt 22 = BƯỚC 328, làm 19/12; hạn lượt 23 ở HANDOFF là 26/12, làm 26/12). Nhánh `soat/soat-23-348` tạo từ `origin/main` `eb602b2`; worktree ngoài repo `vibe_wt_348`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ở `../vibe_logs_348/`; đề bài `../vibe_logs_348/de_bai_348.md`. **Hai pha:** pha A đọc và phán trên `eb602b2` trong lúc BƯỚC 347 còn đo (không commit); pha B sau khi đưa nhánh lên `origin/main` `004c68e` (BƯỚC 347 đã vào qua PR #390). **Không sửa file luật nào** (`CLAUDE.md`, `NGUYEN-TAC-DO-LUONG.md`, `MO-XE-KIEN-TRUC.md`, `SKILL.md` của quy trình, `docs/TIEU-CHI-DOC-TRUOC.md`, `docs/LO-TRINH.md`). Mã đổi đúng ba chỗ: một khối `env` ở `.github/workflows/quet-so-lenh.yml`, một chú thích ở `run_daily.py`, một file test mới. Không đổi ngưỡng, điểm số, sổ Sheets; không `run_daily`, không `gh workflow run`, không API trả phí; Sheets chỉ KÉO một lần, chỉ-đọc.
+Phiên con của leader (lượt 22 = BƯỚC 328, làm 19/12; hạn lượt 23 ở HANDOFF là 26/12, làm 26/12). Nhánh `soat/soat-23-348` tạo từ `origin/main` `eb602b2`; worktree ngoài repo `vibe_wt_348`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ở `../vibe_logs_348/`; đề bài `../vibe_logs_348/de_bai_348.md`. **Hai pha:** pha A đọc và phán trên `eb602b2` trong lúc BƯỚC 347 còn đo (không commit); pha B sau khi đưa nhánh lên `origin/main` `004c68e` (BƯỚC 347 đã vào qua PR #390). **Không sửa file luật nào** (`CLAUDE.md`, `NGUYEN-TAC-DO-LUONG.md`, `MO-XE-KIEN-TRUC.md`, `SKILL.md` của quy trình, `docs/TIEU-CHI-DOC-TRUOC.md`, `docs/LO-TRINH.md`). Mã đổi bốn chỗ: một khối `env` ở `.github/workflows/quet-so-lenh.yml`, một chú thích ở `run_daily.py`, một file test mới, và một gác sửa lỗi năm ở `tests/test_soat_tuan.py` (lỗi 222). Không đổi ngưỡng, điểm số, sổ Sheets; không `run_daily`, không `gh workflow run`, không API trả phí; Sheets chỉ KÉO một lần, chỉ-đọc.
 
 ### Quyết định (ghi rõ AI quyết)
 
@@ -32258,6 +32258,7 @@ sau lượt   : 0 chết · 20 sử liệu · 71 còn   (mã thoát 0)
 6. **Mốc chuyển sàn:** bản chụp 24/12 có đủ giá đóng 23/12 của HUT · MBS · PVS · SHS; so lại (`--so`) ngày 28/12 và 29/12 sau 15:30 ICT còn chờ.
 7. **`tools/so_ban_goi.py`** (lượt CI 51736209787): LỆCH 49/79, có chạm chỗ quyết định; `pyarrow` máy 24.0.0 · CI 26.0.1, repo không nhập.
 8. **Chờ, không sửa ở đây:** (a) `CLAUDE.md` nêu bản sao cache gốc dưới `scratch/`, thư mục thật là `Vibe_Stock_Analysis/vibe_cache_goc_20260911` (băm hôm nay `acf6dca1…`, 125 tệp; ghi chú BƯỚC 219 ở `docs/HANDOFF.md` đã dạy đọc `scratch/<X>` như thế, `CLAUDE.md` thì không mang ghi chú ấy; file luật); (b) `paper_metrics.report()` chỉ đếm và liệt kê `OPEN` · `PENDING`, bỏ sót lệnh `CLOSING` (BƯỚC 347 đã nêu).
+9. **Lỗi 222 — gác hạn soát đỏ oan qua giao thừa.** `tests/test_soat_tuan.py` dựng hạn `dd/mm` ở HANDOFF bằng năm của lượt soát cuối; hạn lượt 24 là 02/01/2027 nên nó đọc ra 02/01/2026. Lượt năm cổng đầu trên `c52c250` đỏ ở đúng chỗ này (và ở hai chuỗi `python <file>.py` bịa trong YAML giả của gác mới, sửa thành `echo`). Đột biến trên bản sửa: bỏ cuộn năm · luôn cộng năm · HANDOFF ghi sai hạn — cả ba đỏ.
 
 ### ĐO 27 — lượt đọc 12 (theo `### SỬA ĐO 27`, BƯỚC 303)
 
@@ -32270,7 +32271,7 @@ BƯỚC KHÔNG chạm file luật nên KHÔNG hỏi thật: mục `BƯỚC 348` 
 ### Giả thuyết bị bác · ước lượng đã sai
 
 - **Giả thuyết bị bác:** *"lượt quét treo 25/12 làm mất một phiên"* — bác: hai lượt khác cùng ngày `success`, 71/71 mã đã xử lý. *"Hai mục ĐO 41 · 42 ghi sai đường dẫn cache"* — bác: `scratch/<X>` là cách đọc đã khai ở ghi chú BƯỚC 219.
-- **Ước lượng sai của chính phiên này:** bản đầu của gác mới xanh và đỏ đúng trên bản giả (6/6), nhưng trên cây thật đột biến *"gác không bỏ chú thích"* SỐNG — bản giả không có chú thích thụt nông nên phép lọc không được thử; thêm dòng đó thì 7/7 đỏ.
+- **Ước lượng sai của chính phiên này:** (a) bản đầu của gác mới xanh và đỏ đúng trên bản giả (6/6), nhưng trên cây thật đột biến *"gác không bỏ chú thích"* SỐNG — bản giả không có chú thích thụt nông nên phép lọc không được thử; thêm dòng đó thì 7/7 đỏ. (b) YAML giả của gác ấy viết một lệnh `python` gọi file không có, và gác `tests/test_chi_dan_chay_duoc.py` bắt ở cổng 1; phiên này đã đẩy và mở PR trước khi chạy năm cổng (theo lệnh leader, cổng chạy song song với CI).
 - **KHÔNG nói:** *"0 câu sai chưa xử lý"* — 12 SAI cũ đã có dấu tại chỗ; 62 SAI MỘT PHẦN và 16 câu ngoài tầm SAI MỘT PHẦN là câu hết đúng theo thời gian còn nằm nguyên văn (ô ⚠️ ở HANDOFF); không nói *"đã sửa lượt quét treo"* (chỉ làm nó nhìn thấy được); không nói *"ĐO 27 đã xong"*; không nói *"agent có lợi thế"*.
 
-**Đánh số:** BƯỚC 348; không mở ĐO; **không mở lỗi mới** (số lớn nhất ở `loi-da-mac.md` đọc lại hôm nay = 221 nên lỗi kế **222**; ĐO kế **43**). Mốc số test (cổng 5): 7637 → số ở `docs/moc_so_test.json`.
+**Đánh số:** BƯỚC 348; không mở ĐO; **mở lỗi 222** (số lớn nhất ở `loi-da-mac.md` đọc trước khi viết = 221; lỗi kế **223**; ĐO kế **43**). Mốc số test (cổng 5): 7637 → số ở `docs/moc_so_test.json`.
