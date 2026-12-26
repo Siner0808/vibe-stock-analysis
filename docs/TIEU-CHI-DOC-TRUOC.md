@@ -5761,3 +5761,67 @@ T = phiên lệnh mua khớp. Đếm phiên = số phiên thị trường trong 
 
 ### Điều ĐO này KHÔNG làm
 Không chạy lại ba dòng còn lại của bảng, không chạy trên cache hiện tại, không đọc sổ thật, không đổi ngưỡng cổng C5 hay `SIGMA_ALPHA` (chúng được đặt trước khi có dữ liệu tiến về phía trước).
+
+## ĐO 42 — LUẬT T+2 Ở SỔ ẢO, LẦN HAI: trần vốn tính cả lệnh chờ bán chưa về; đo lại dòng "BẬT · theo ngày" trên cache `acf6dca1…` (khai 26/12/2026)
+
+> **Khai 26/12/2026 ở một commit RIÊNG, SAU khi ĐO 41 ra K0 và số của nó đã được nhìn, TRƯỚC khi sửa mã và chạy.**
+> - ĐO 41 K0 đúng theo chữ đã ký (*"Thấy sai → K0"*): sổ B giữ quá 100% vốn (lỗi 220). Luật T+2 và chữ người dùng duyệt (*"duyệt"*, trích ở mục ĐO 41) không đổi; cái sửa là trần vốn.
+> - **Luật giữ DÙ số ra sao.** Kết cục của ĐO này chỉ quyết CHỮ viết ở `CLAUDE.md`.
+> - Ngưỡng đọc, đối chứng và kết cục là QUYẾT ĐỊNH CỦA LEADER (26/12/2026, ủy quyền 22/11/2026), không phải người dùng đọc từng ô.
+
+**Đã tra trùng:** ĐO 41 · ĐO 29 · BƯỚC 347 — và một lượt tra từ khoá trên STATE và TIEU-CHI:
+- `git grep -niE` cho cặp *trần vốn / vốn cam kết* với `CLOSING`, và `von_dang_cam_ket`: không mục đo nào xét trần vốn đối với lệnh chờ bán.
+- ĐO 41: cùng câu hỏi và ngưỡng đọc; K0 vì sổ B vượt trần vốn.
+- ĐO 29 (BƯỚC 212): sổ OOS mà lượt A phải tái lập.
+- BƯỚC 347: luật T+2 ở sổ ảo.
+- **Đã nhìn (mọi số của ĐO 41, cache `acf6dca1…`):** A (luật tắt) 650 lệnh, −1,73% [−2,28 ; −1,17], ngưỡng IS 45, vốn đỉnh 99,90%; B (luật bật, trần cũ) 629 lệnh, −1,51% [−2,05 ; −0,93], ngưỡng IS 45, vốn đỉnh 120,45%, giữ quá 100% ở 21 trên 770 phiên; Δ = +0,22. Ghép A ↔ B: 485 giống hệt, 110 khác, 56 chỉ A, 35 chỉ B; cùng khoá đã đóng 594: 54 tăng, 46 giảm, ròng +117,74 điểm. Mười lệnh tăng nhiều nhất đúng luật trên nến thô. A bán ở T+1: 46 lệnh cắt lỗ, 40 có trong B — 19 bán ở T+2 (ròng −4,9 điểm), 21 giữ quá T+2 vì giá đã hồi (ròng +113,5 điểm). Vì thế Δ > +0,05 được DỰ KIẾN lại.
+- **CHƯA nhìn:** alpha, KTC, ngưỡng IS, số lệnh hay bất kỳ lệnh nào của một lượt chạy có trần vốn đã sửa.
+
+**Dụng cụ:** hai lượt `tools/do1_chi_phi_thuc_thi.py`, ghép `tools/do20_ghep_tung_lenh.py`, băm cache `tools/do25_ke_hoach_vao_lenh.py`, đếm `tools/do41_dem_ban_t2.py`. Mã sửa trần và phần đếm cho (v) và B6 viết SAU commit này.
+
+### Câu hỏi
+Như ĐO 41: khi luật T+2 phủ MỌI lệnh mua của walk-forward, alpha OOS của dòng "BẬT · theo ngày" đổi bao nhiêu trên cache `acf6dca1…`, và kết luận *"THUA chuẩn có ý nghĩa"* có đứng không?
+
+### Luật (ghim)
+Bảng T+1 / T+2 / từ T+3 và mọi điều của mục ĐO 41 giữ nguyên, thêm một điều về trần vốn:
+- Lệnh `CLOSING` vẫn tính vào vốn cam kết khi lệnh bán của nó **chưa khớp được ở phiên mở cửa kế tiếp vì cổ phiếu chưa về** (số phiên từ ngày mua tới phiên đang xét, cộng 1, nhỏ hơn 3), đếm bằng cùng lịch phiên và cùng cấu hình với lúc khớp bán.
+- Chờ vì kịch sàn một giá hay vì mã không có nến: như cũ, không tính. Đó là giới hạn có từ trước, không sửa ở đây.
+- Lệnh mua khớp trước mốc và lượt `--khong-t2`: trần vốn như cũ.
+
+### Dữ liệu và lượt chạy
+- Cache: hai bản chép MỚI của `scratch/vibe_cache_goc_20260911`, mỗi lượt một bản; KHÔNG ghi vào bản gốc. Băm `bam_thu_muc` của bản gốc và từng bản chép, trước và sau — `acf6dca1…` mọi lần. Bộ nhớ hậu nghiệm: bản chép sha256 `e8b44cf8…`.
+- Hai lượt `tools/do1_chi_phi_thuc_thi.py --mot-luot 2`, mỗi lượt một worktree MỚI của CÙNG commit mã, chạy song song: **A** = thêm `--khong-t2`; **B** = mặc định. Sổ của ĐO 41 được chép riêng, không ghi đè.
+
+### Đối chứng của máy đo (trượt thì K0)
+- (i) **A tái lập lượt B của ĐO 29** — 650 lệnh, −1,73%, KTC [−2,28 ; −1,17], ngưỡng IS 45; ghép với `B_wf_oos.db` của ĐO 29: giống hệt từng lệnh.
+- (ii) M0: băm cache như mục trên.
+- (iii) Ở B: **0** lệnh bán ở T+1; **0** lệnh bán theo tín hiệu hay trần giữ ở T+2; mọi lệnh bán ở T+2 có giá ra ≤ giá nhỏ hơn giữa cắt lỗ ghi trong sổ và giá đóng cửa của phiên ấy.
+- (iv) Máy đếm thấy được ca DƯƠNG: A có > 0 lệnh bán ở T+1 và > 0 lệnh bán ở giá mở cửa T+2.
+- (v) **Vốn cam kết đỉnh ≤ 100%** ở vùng OOS và ở MỌI dòng IS, của cả A lẫn B, tính từ dòng sổ theo ngày (lệnh giữ ở phiên d khi ngày mua ≤ d < ngày bán; lệnh còn `CLOSING` giữ tới hết), KHÔNG qua `von_dang_cam_ket()`. Phần vượt do chờ kịch sàn hay mã không nến cũng là trượt; khi ấy báo nguồn của nó.
+
+### Điểm so sánh đã khai
+- **M1** Δalpha = alpha(B) − alpha(A), alpha khớp từng lệnh so rổ, vùng OOS của cache `acf6dca1…`, hiệu hai số in (hai chữ số lẻ), đọc theo bảng kết cục dưới. (leader — người dùng giao: *"việc nào có thể quyết thay tôi thì làm nốt luôn đi"*)
+- **M2** KTC 95% của alpha(B) chứa 0 hay không (chuẩn: số 0, vùng OOS ấy). (leader — người dùng giao: *"việc nào có thể quyết thay tôi thì làm nốt luôn đi"*)
+- **B1** Số lệnh của A bán ở T+1 và ở giá mở cửa T+2, tách theo lý do ra.
+- **B2** Số lệnh của B bán ở T+2.
+- **B3** Số lệnh, ngưỡng IS, số lệnh `CLOSING` còn treo, số `HET_DU_LIEU` và vốn đỉnh của A và B.
+- **B4** Ghép từng lệnh A ↔ B bằng do20: giống hệt, cùng khoá mà khác, chỉ ở A, chỉ ở B.
+- **B5** Dải IS của B.
+- **B6** Phần góp vào hiệu lợi nhuận ròng của các lệnh cùng khoá đã đóng ở cả hai, tách theo cách A bán lệnh ấy: cắt lỗ ở T+1 (trong đó: B bán ở T+2 · B giữ quá T+2) · cắt lỗ ở T+2 · bán theo tín hiệu hay trần giữ ở giá mở T+2 · còn lại.
+
+### Kết cục (ký trước; luật giữ dù số nào)
+- **K0:** một trong (i)–(v) trượt, hoặc một lượt không chạy xong.
+- **C — KTC của B chứa 0** (xét trước A, A′, B): số của B được ghi vào `CLAUDE.md` kèm chữ *"chứa 0"*; câu kết luận *"thua chuẩn"* chờ người dùng.
+- **B — Quy tắc 1, Δalpha > +0,05:** soát TRƯỚC khi ghi: đối chứng (iii), (iv), (v), cộng MƯỜI lệnh cùng khoá tăng lợi nhuận nhiều nhất từ A sang B, tính lại BẰNG TAY từ nến thô. Không thấy sai → số của B được ghi như kết cục A, kèm câu rằng phần tăng đến từ các lệnh cắt lỗ không thể thực hiện được ở T+1. Thấy sai → K0.
+- **A′ — đúng chiều, lớn:** Δalpha ≤ −0,29 và KTC của B loại 0: như A, cộng báo người dùng rằng ba dòng còn lại của bảng là máy đo cũ.
+- **A — đúng chiều, nhỏ:** −0,29 < Δalpha ≤ +0,05 và KTC của B loại 0: `CLAUDE.md` thay số "Máy đo hiện hành" bằng số của B.
+- Ngưỡng IS của B khác 45: báo kèm; Δalpha khi ấy gộp cả phần đổi ngưỡng.
+
+### Giới hạn (khai trước)
+- **Mô hình lệnh đặt:** cắt lỗ chạm ở T+1 mà giá hồi lại trước phiên T+2 thì KHÔNG bán (ký 25/12, trước mọi con số). Người dùng có thể chọn khác; khi ấy ĐO này bị bỏ.
+- Luật thanh toán của HÔM NAY được áp cho cả cửa sổ 2021–2026.
+- Nến ngày không cho biết giờ chạm giá; T+2 lấy phía bất lợi.
+- Đây là lượt đo thứ hai cho cùng câu hỏi, khai sau khi đã nhìn số của lượt đầu: nó không còn là phép đo mù.
+
+### Điều ĐO này KHÔNG làm
+Không chạy lại ba dòng còn lại của bảng, không chạy trên cache hiện tại, không đọc sổ thật, không đổi ngưỡng cổng C5 hay `SIGMA_ALPHA`, không sửa cách tính trần vốn khi chờ kịch sàn.
