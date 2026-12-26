@@ -32204,3 +32204,73 @@ M2 — không báo được vì số chính của cùng câu hỏi trên cùng c
 - **Đã thấy, không sửa ở đây:** A (luật tắt) có một lệnh HHP khớp 7.930 ngày 15/12/2022 trên nến một giá 7.720 (trượt giá mô phỏng 2,7%). A giống hệt sổ ĐO 29 nên đây là hành vi cũ.
 - **Quy tắc 1:** hiệu +0,42 đẹp lên đáng kể nên giả định đầu là có lỗi. Đã soát: đối chứng (iii) (iv) (v), mười lệnh tính tay, kiểm độc lập mọi lệnh của leader. Không thấy lỗi.
 - **Còn mở, chờ người dùng:** cắt lỗ chạm ở T+1 rồi giá hồi trước T+2 — giữ lệnh (mã đang làm vậy) hay bán ở giá đóng T+2.
+  ⚠️ **26/12/2026 (BƯỚC 348): câu này ĐÃ ĐÓNG — người dùng đáp *"duyệt"*: GIỮ lệnh như mã đang làm; câu hỏi nguyên văn ở BƯỚC 348.**
+
+## BƯỚC 348 — SOÁT ĐỊNH KỲ 23 (145 LỜI KHAI PHÁN LẠI: 71 THẬT · 12 SAI · 62 SAI MỘT PHẦN) + 75 CÂU NGOÀI TẦM CÔNG CỤ + ĐO 27 LƯỢT ĐỌC 12 (CHƯA ĐỦ; BĂM SỔ KHÔNG ĐỔI) + LƯỢT QUÉT TREO 25/12 (26/12/2026)
+
+**Mốc:** quy-trinh — soát định kỳ lượt 23 (nhịp 7 ngày, đúng hạn) + ĐO 27 lượt đọc 12
+
+Phiên con của leader (lượt 22 = BƯỚC 328, làm 19/12; hạn lượt 23 ở HANDOFF là 26/12, làm 26/12). Nhánh `soat/soat-23-348` tạo từ `origin/main` `eb602b2`; worktree ngoài repo `vibe_wt_348`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ở `../vibe_logs_348/`; đề bài `../vibe_logs_348/de_bai_348.md`. **Hai pha:** pha A đọc và phán trên `eb602b2` trong lúc BƯỚC 347 còn đo (không commit); pha B sau khi đưa nhánh lên `origin/main` `004c68e` (BƯỚC 347 đã vào qua PR #390). **Không sửa file luật nào** (`CLAUDE.md`, `NGUYEN-TAC-DO-LUONG.md`, `MO-XE-KIEN-TRUC.md`, `SKILL.md` của quy trình, `docs/TIEU-CHI-DOC-TRUOC.md`, `docs/LO-TRINH.md`). Mã đổi đúng ba chỗ: một khối `env` ở `.github/workflows/quet-so-lenh.yml`, một chú thích ở `run_daily.py`, một file test mới. Không đổi ngưỡng, điểm số, sổ Sheets; không `run_daily`, không `gh workflow run`, không API trả phí; Sheets chỉ KÉO một lần, chỉ-đọc.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG** (26/12/2026, câu còn mở của BƯỚC 347): được hỏi *"Khi giá chạm mức cắt lỗ ở T+1 nhưng tới T+2 đã hồi lên trên mức đó, bạn có đồng ý để agent giữ tiếp, và cho tôi gộp PR 390 khi kiểm tra đạt, không?"*, người dùng đáp *"duyệt"* ⇒ lệnh được GIỮ, đúng như mã đang làm; ĐO 42 đứng nguyên.
+- **NGƯỜI DÙNG** (nguyên văn, luật đang dùng): *"Sổ không đổi thì chỉ ghi băm (Recommended)"* (26/11/2026); *"Giữ script ngoài repo cho lượt 7 (Recommended)"* (12/11/2026); *"Duyệt theo đề xuất của bạn"* (20/12/2026, giữ nhịp đọc ĐO 27 hằng tuần).
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026): phạm vi câu ngoài tầm lấy mốc `a16a01b` và bỏ câu lượt 22 đã ghi (in cả hai số đếm); chỉ sửa chú thích sai rõ ở `run_daily.py`, chữ người dùng thấy giữ nguyên, `master_agent.py` không đụng (cả chú thích) và đi vào bản nháp diff; số lỗi mới chỉ cho câu sai lúc viết hoặc lỗi mã thật; không chụp mốc HNX→HOSE mới; lượt quét treo ghi ở STATE và HANDOFF, không số lỗi, LO-TRINH không sửa; thêm `PYTHONUNBUFFERED` vào PR này thay vì một BƯỚC riêng, không đổi trần giờ hay thử lại khi chưa biết nguyên nhân.
+- **PHIÊN CON (BƯỚC này):** mở lại từng lời khai, chạy lệnh, phán; viết gác mới và đột biến nó.
+
+### Lệnh đầu — `tools/soat_loi_khai_cu.py`
+
+```
+trên eb602b2 (pha A)          : 145 lời khai · chưa ai mở: 12   (../vibe_logs_348/A_soat_loi_khai_cu.txt; 9 dòng sổ không còn khớp)
+trên 004c68e (pha B)          : 145 lời khai · chưa ai mở: 12   (../vibe_logs_348/phaseB/B_soat_loi_khai_cu.txt)
+sau khi viết khối này         : 145 lời khai · chưa ai mở: 0   (../vibe_logs_348/phaseB/soat_loi_khai_cu_sau.txt)
+```
+
+**Phán: 71 THẬT · 12 SAI · 62 SAI MỘT PHẦN** trên 145. Tách: 133 mục cũ 70 · 12 · 51 (một mục chuyển THẬT → SAI MỘT PHẦN: khối 🧭 BƯỚC 326); 12 mục mới hoặc đổi chữ: 1 THẬT (khối 337) và 11 SAI MỘT PHẦN. 12 SAI đều là câu cũ đã có dấu có ngày tại chỗ. Từ pha A sang pha B chỉ MỘT lời khai đổi chữ (khối 🧭 BƯỚC 343, BƯỚC 347 thêm hai ô HẾT ĐÚNG); hướng phán của nó giữ nguyên. Chạy lại `kiem_loi_khai.py` · `kiem_them2.py` · `kiem_moi.py` · `kiem_moi_317_322.py` · `kiem_348a.py` trên `004c68e`: khác pha A ở số dòng, thứ tự in, thời gian chạy, số lỗi/ĐO/BƯỚC lớn nhất, và ba chỗ do BƯỚC 347 (dòng `lua_chon` ở `CLAUDE.md`, ghi chú D4 ở LO-TRINH, `tests/test_luat_t2.py`).
+
+### Lệnh thứ hai — `tools/kiem_duong_ngoai_repo.py`
+
+```
+trước lượt : 0 chết · 20 sử liệu · 71 còn   (mã thoát 0)
+sau lượt   : 0 chết · 20 sử liệu · 71 còn   (mã thoát 0)
+```
+
+### Ngoài tầm công cụ (lệnh ghi kèm cây — lỗi 191)
+
+`tools/soat_ngoai_cong_cu.py diff a16a01b eb602b2` → **85** câu chưa dấu (STATE 81 · LO-TRINH 3 · `loi-da-mac.md` 1); bỏ **17** câu lượt 22 đã ghi → 68 câu. `diff eb602b2 004c68e` (BƯỚC 347) → **7** câu. Phán cả **75**: **53 THẬT · 0 SAI · 16 SAI MỘT PHẦN · 6 KHÔNG KIỂM** (một câu của BƯỚC 346, *"lỗi kế 219"*, chuyển THẬT → SAI MỘT PHẦN vì BƯỚC 347 dùng 219). Chi tiết từng câu ở `docs/soat-dinh-ky.json` (lượt 2026-12-26). Sáu câu KHÔNG KIỂM: khai hành vi của phiên khác (330 · 333 · 346 · 347), một lượt AppTest toàn app không chạy lại (343), và một câu về tab riêng của người dùng trên Sheets (không đọc: riêng tư).
+
+### Lượt quét treo 25/12 và T1
+
+- Lượt `quet-so-lenh.yml` **51810406453** (cron, tạo 2026-12-25T15:54:44Z) bị huỷ ở trần: *"The job has exceeded the maximum execution time of 40m0s"*. Log: kéo được *"133 lệnh, 24516 quyết định"*, rồi `python run_daily.py` không in một dòng nào từ 15:55:37 tới 16:35:16.
+- **Không mất gì:** lượt 15:40 (tác vụ, 51756838835) `success`; lượt 17:12Z (51819964826) `success`, 71/71 mã đã xử lý.
+- **Nguyên nhân CHƯA BIẾT.** Log trống vì đầu ra Python không phải terminal thì đệm theo khối: ngay lượt tốt 51819964826 cũng in 149 dòng trong đúng một giây (17:15:39Z).
+- **Sửa (chỉ để lần sau nhìn thấy):** `env: PYTHONUNBUFFERED: "1"` ở bước quét; gác `tests/test_quet_khong_dem_dau_ra.py` đọc cấu trúc bước của YAML (không PyYAML). Đột biến trên cây thật: 7/7 đỏ (bỏ env · giá trị rỗng · sai tên biến · env thành chú thích · gác không lọc theo bước · gác không bỏ chú thích · gác không đòi thụt 10). Không đổi trần giờ, không thêm thử lại.
+- **T1** theo luật chặt người dùng chọn 04/12/2026 (*"20 phiên gần nhất, chặt (Recommended)"*, *"Tác vụ 15:40 là tự động (Recommended)"*): `../vibe_logs_348/t1_dem_v2.py 2026-12-26` → 20 phiên 30/11 → 25/12: **19/20 SẠCH**, chuỗi sạch hiện tại **0** (dài nhất từ 28/09: 30, kết thúc 24/12) ⇒ **T1 CHƯA ĐẠT** hôm nay. Cửa sổ 20 phiên đầu tiên không còn 25/12 kết thúc **25/01/2027** (`lich_giao_dich.cac_phien`: phiên thứ 20 sau 25/12). ⚠️ Dòng T1 ở `docs/LO-TRINH.md` vẫn ghi ✅ ĐẠT (file luật, không sửa ở BƯỚC này).
+
+### Phát hiện khác của lượt
+
+1. **Chú thích ở `run_daily.py`** (cạnh đường thi hành điều kiện dừng) nói kho ngoài *"chỉ có hai bảng `trades` và `decisions`"*: đúng lúc viết (`31ed8d62`, 29/08/2026), nay sai (`sheets_store` khai thêm `nhat_ky`, `ke_hoach`, `hau_kiem`, `lua_chon`). Sửa chữ; vế *không có chỗ ghi một lá cờ* vẫn đúng.
+2. **Chữ "TradingView MCP"** (`master_agent.py`, `data_collectors.py`, `paper_runner.py`): bản nháp diff cho `master_agent.py` ở `../vibe_logs_348/cho_nguoi_dung/01_master_agent_nhan_tradingview.diff`, KHÔNG áp (file chấm điểm; đổi kèm `tests/test_chu_con_sot_337.py`). `news_sentiment_agent.py` (nhánh không thu được tin, có câu báo) và `chatbot_agent.py` (thiếu thì in *"chưa đo được"*; app không nhập nó): không có chú thích sai rõ, không sửa.
+3. **VN-INDEX: 44 phiên liên tiếp đóng cửa dưới MA50** tới 25/12 (lần cuối ≥ MA50: 2026-10-23; 25/12 1573,14 so 1690,37). Đếm lại, không đổi bộ lọc.
+4. **`hau-kiem-loi.yml` từ 19/12:** 20 lượt (15 `workflow_run` + 5 `schedule`), 19 `success` + 1 `skipped`, 0 lần `429`.
+5. **VNDirect với tới được từ Actions** (câu của BƯỚC 340 *"CHƯA thử từ Actions"* hết đúng): từ 22/12 bản tin Telegram dựng không còn `::warning::` ở khối sự kiện/niêm yết.
+6. **Mốc chuyển sàn:** bản chụp 24/12 có đủ giá đóng 23/12 của HUT · MBS · PVS · SHS; so lại (`--so`) ngày 28/12 và 29/12 sau 15:30 ICT còn chờ.
+7. **`tools/so_ban_goi.py`** (lượt CI 51736209787): LỆCH 49/79, có chạm chỗ quyết định; `pyarrow` máy 24.0.0 · CI 26.0.1, repo không nhập.
+8. **Chờ, không sửa ở đây:** (a) `CLAUDE.md` nêu bản sao cache gốc dưới `scratch/`, thư mục thật là `Vibe_Stock_Analysis/vibe_cache_goc_20260911` (băm hôm nay `acf6dca1…`, 125 tệp; ghi chú BƯỚC 219 ở `docs/HANDOFF.md` đã dạy đọc `scratch/<X>` như thế, `CLAUDE.md` thì không mang ghi chú ấy; file luật); (b) `paper_metrics.report()` chỉ đếm và liệt kê `OPEN` · `PENDING`, bỏ sót lệnh `CLOSING` (BƯỚC 347 đã nêu).
+
+### ĐO 27 — lượt đọc 12 (theo `### SỬA ĐO 27`, BƯỚC 303)
+
+Kéo sổ MỘT lần chỉ-đọc (`../vibe_logs_348/chay_luot12_bam.py`, `luot12_bam.log`, 2026-12-26T09:06:24): **133 lệnh** trong phạm vi băm, băm `8649121a934ae459` = băm lượt 8 ⇒ **băm sổ không đổi → kết cục giữ nguyên** (CHƯA ĐỦ). Cả 133 lệnh `CLOSED`; `exit_date` lớn nhất 2026-11-04, `entry_date` lớn nhất 2026-10-27. `decisions` 24516, phiên cuối 2026-12-25; 71 hàng mỗi phiên 18–23/12, 67 ở 24 và 25/12 (bốn mã đang chuyển sàn không giao dịch). Bản sao secrets đã xoá.
+
+### Sổ tay NotebookLM
+
+BƯỚC KHÔNG chạm file luật nên KHÔNG hỏi thật: mục `BƯỚC 348` ở `docs/soat-notebooklm.json` khai `khong_bat_buoc_vi`; `tools/buoc_cham_luat.py 348` đọc lịch sử git để xác nhận (kết quả ghi ở thân PR).
+
+### Giả thuyết bị bác · ước lượng đã sai
+
+- **Giả thuyết bị bác:** *"lượt quét treo 25/12 làm mất một phiên"* — bác: hai lượt khác cùng ngày `success`, 71/71 mã đã xử lý. *"Hai mục ĐO 41 · 42 ghi sai đường dẫn cache"* — bác: `scratch/<X>` là cách đọc đã khai ở ghi chú BƯỚC 219.
+- **Ước lượng sai của chính phiên này:** bản đầu của gác mới xanh và đỏ đúng trên bản giả (6/6), nhưng trên cây thật đột biến *"gác không bỏ chú thích"* SỐNG — bản giả không có chú thích thụt nông nên phép lọc không được thử; thêm dòng đó thì 7/7 đỏ.
+- **KHÔNG nói:** *"0 câu sai chưa xử lý"* — 12 SAI cũ đã có dấu tại chỗ; 62 SAI MỘT PHẦN và 16 câu ngoài tầm SAI MỘT PHẦN là câu hết đúng theo thời gian còn nằm nguyên văn (ô ⚠️ ở HANDOFF); không nói *"đã sửa lượt quét treo"* (chỉ làm nó nhìn thấy được); không nói *"ĐO 27 đã xong"*; không nói *"agent có lợi thế"*.
+
+**Đánh số:** BƯỚC 348; không mở ĐO; **không mở lỗi mới** (số lớn nhất ở `loi-da-mac.md` đọc lại hôm nay = 221 nên lỗi kế **222**; ĐO kế **43**). Mốc số test (cổng 5): 7637 → số ở `docs/moc_so_test.json`.

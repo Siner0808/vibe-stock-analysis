@@ -117,6 +117,9 @@ jobs:
 
       - name: Quét thị trường và cập nhật sổ lệnh
         # run_daily.py tự đẩy lên Google Sheets ở cuối.
+        # Không đệm đầu ra: lượt 51810406453 (25/12/2026) treo tới trần 40 phút mà log không có dòng nào của run_daily.
+        env:
+          PYTHONUNBUFFERED: "1"
         run: python run_daily.py
 
       - name: Đối chiếu sổ local với kho ngoài
