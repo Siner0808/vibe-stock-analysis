@@ -32106,7 +32106,7 @@ Cùng lượt, để `CLAUDE.md` dưới trần ký tự, bỏ thêm hai vế: *
 
 ### Sổ tay, đánh số, cổng
 
-BƯỚC đổi luật nên hỏi thật sổ tay: câu và phán quyết ở `docs/soat-notebooklm.json`. Sổ tay chỉ ra hai câu vô điều kiện ở bất biến 3 (`NGUYEN-TAC-DO-LUONG.md` nay có ngoại lệ phiên T+2) và hai chỗ sổ sách ở BƯỚC 343 (đã đánh dấu HẾT ĐÚNG). **Đánh số:** BƯỚC 347; **mở ĐO 41 · 42**; **mở lỗi 219 · 220** (lỗi kế **221**, ĐO kế **43**). Mốc số test (cổng 5): 7568 → số ở `docs/moc_so_test.json`. **Năm cổng:** `tools/nam_cong.py --thu-muc-log ../vibe_logs_347/nam_cong` trên đúng commit đẩy lên; kết quả ở mô tả PR.
+BƯỚC đổi luật nên hỏi thật sổ tay: câu và phán quyết ở `docs/soat-notebooklm.json`. Sổ tay chỉ ra hai câu vô điều kiện ở bất biến 3 (`NGUYEN-TAC-DO-LUONG.md` nay có ngoại lệ phiên T+2) và hai chỗ sổ sách ở BƯỚC 343 (đã đánh dấu HẾT ĐÚNG). **Đánh số:** BƯỚC 347; **mở ĐO 41 · 42**; **mở lỗi 219 · 220 · 221** (lỗi kế **222**, ĐO kế **43**). Mốc số test (cổng 5): 7568 → số ở `docs/moc_so_test.json`. **Năm cổng:** `tools/nam_cong.py --thu-muc-log ../vibe_logs_347/nam_cong` trên đúng commit đẩy lên; kết quả ở mô tả PR.
 
 ### ĐO 41 — kết cục K0: sổ B giữ quá 100% vốn (lỗi 220)
 
@@ -32122,18 +32122,28 @@ Lượt đầu (25/12, khởi chạy 16:10) bị tắt máy cắt ngang trước
 
 Mã chạy: `479eed4`. Log: `../vibe_logs_347/do41_A.log` · `do41_B.log` · `do20_i.log` · `do20_AB.log` · `do41_dem_A.log` · `do41_dem_B.log` · `do41_muoi.log` · `do41_tran_von.log`. Đối chứng (i) A tái lập ĐO 29: 651/651 dòng giống hệt; (ii) băm cache bản gốc và hai bản chép `acf6dca1…` trước và sau; (iii) B: 0 bán ở T+1, 0 bán theo tín hiệu ở T+2; (iv) A có bán ở T+1 và ở giá mở T+2.
 
-### Đã khai (M1, M2) (bằng chứng yếu)
-- **M1** Δalpha = −1,51 − (−1,73) = **+0,22**. A: 650 lệnh, −1,73% [−2,28 ; −1,17]; B: 629 lệnh, −1,51% [−2,05 ; −0,93].
-- **M2** KTC 95% của alpha(B) KHÔNG chứa 0.
+### Đã khai (bằng chứng yếu)
+*Không có*
 
-### Báo kèm (B1, B2, B3, B4, B5)
-- **B1** A bán ở T+1: 46 (đều cắt lỗ); ở giá mở T+2: 66 (58 theo tín hiệu, 8 cắt lỗ).
-- **B2** B bán ở T+2: 62 (đều cắt lỗ).
-- **B3** A: 650 lệnh đóng, ngưỡng IS 45, 1 `CLOSING`, 13 `HET_DU_LIEU`. B: 629 · 45 · 1 · 13.
-- **B4** Ghép A ↔ B: 485 giống hệt, 110 cùng khoá mà khác, 56 chỉ A, 35 chỉ B.
-- **B5** Dải IS của B (ngưỡng 45 → 62): 919 → 650 lệnh, kỳ vọng −1,31 đến −0,49% mỗi lệnh, lợi nhuận −42,22% đến −19,54%.
+M1 — không báo được vì ĐO 41 ra K0 (lỗi 220: máy đo sai trần vốn), nên điểm so sánh đã khai không được đọc.
+M2 — không báo được vì ĐO 41 ra K0 (lỗi 220: máy đo sai trần vốn), nên điểm so sánh đã khai không được đọc.
+
+### Báo kèm
+*Không có*
 
 ### Sau khi nhìn
+QUYẾT ĐỊNH CỦA LEADER: ĐO 41 K0 nên MỌI số, kể cả số đã khai ở phần ký, đứng ở khối này.
+
+- Hai dòng chính: A (luật tắt) 650 lệnh, −1,73% [−2,28 ; −1,17]; B (luật bật, trần cũ) 629 lệnh, −1,51% [−2,05 ; −0,93]; hiệu +0,22; cả hai KTC 95% không chứa 0.
+- (mã báo kèm 1) A bán ở T+1: 46 (đều cắt lỗ); ở giá mở T+2: 66 (58 theo tín hiệu, 8 cắt lỗ).
+- (mã báo kèm 2) B bán ở T+2: 62 (đều cắt lỗ).
+- (mã báo kèm 3) A: 650 lệnh đóng, ngưỡng IS 45, 1 `CLOSING`, 13 `HET_DU_LIEU`. B: 629 · 45 · 1 · 13.
+- (mã báo kèm 4) Ghép A ↔ B: 485 giống hệt, 110 cùng khoá mà khác, 56 chỉ A, 35 chỉ B.
+- (mã báo kèm 5) Dải IS của B (ngưỡng 45 → 62): 919 → 650 lệnh, kỳ vọng −1,31 đến −0,49% mỗi lệnh, lợi nhuận −42,22% đến −19,54%.
 - Vốn đỉnh của B: **120,45%** ở OOS (A: 99,90%); B giữ quá 100% ở 21 trên 770 phiên; bảy dòng IS của B đều vượt (100,30–116,70%, `tools/do42_tran_va_b6.py`).
 - Mười lệnh cùng khoá tăng nhiều nhất từ A sang B đúng luật trên nến thô; lỗi không nằm ở đó.
 - Cùng khoá đã đóng ở cả hai: 594 lệnh, 54 tăng, 46 giảm, ròng +117,74 điểm. Theo cách A bán: cắt lỗ T+1 mà B bán ở T+2 19 lệnh −4,91; cắt lỗ T+1 mà B giữ quá T+2 21 lệnh +113,53; cắt lỗ T+2 35 lệnh −14,46; tín hiệu ở giá mở T+2 54 lệnh +23,58.
+
+### ĐO 42 — nhãn của con số đổi TRƯỚC khi số nào được đọc (lỗi 221)
+
+Bản ký ĐO 42 (commit `aefe790`, lượt CI 51886492128 tạo 2026-12-26T02:51:25Z) ghi M1 · M2 là điểm so sánh đã khai; mục *Nhãn của con số* cấm thế: số chính cùng câu hỏi trên cùng cache đã đọc ở ĐO 41. QUYẾT ĐỊNH CỦA LEADER (26/12/2026, lúc hai lượt còn chạy, chưa số nào được đọc): văn bản ký giữ nguyên từng byte; kết quả ghi `M1`/`M2` *không báo được vì …*, alpha · KTC · hiệu · số lệnh vào *Sau khi nhìn*, B1–B6 vẫn báo kèm, kết cục chỉ nói về máy đo (đối chứng (i)–(v)), không nhận A · A′ · B · C.
