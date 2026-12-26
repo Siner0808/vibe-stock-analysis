@@ -28,7 +28,7 @@ BAN_O_GIA_MO = ("SIGNAL_REVERSED", "MAX_HOLD")
 def dem(lenh: list[dict], lich: list[str], gia: dict) -> dict:
     """Đếm lệnh bán của `lenh` (dòng bảng `trades`). `gia[mã][ngày]` = (giá mở, giá đóng) VNĐ.
 
-    Trả {"ban": Counter[(bậc, lý do)], "t2_mo": số lệnh bán ở giá mở phiên T+2,
+    Trả {"ban": Counter[(bậc, lý do)], "t2_mo": số lệnh T+2 mà giá mở đã đủ để bán,
     "vi_pham": [câu], "cho_ban": số lệnh CLOSING, "het_du_lieu": số, "dong": số lệnh đóng}.
     Bậc là "T+0" · "T+1" · "T+2" · "T+3+".
     """
@@ -113,7 +113,7 @@ def main() -> int:
     tong = Counter()
     for (bac, _), n in kq["ban"].items():
         tong[bac] += n
-    print(f"bán ở T+1: {tong['T+1']} · bán ở T+2: {tong['T+2']} · bán ở GIÁ MỞ phiên T+2: {kq['t2_mo']}")
+    print(f"bán ở T+1: {tong['T+1']} · bán ở T+2: {tong['T+2']} · trong đó giá mở T+2 đã đủ để bán (tín hiệu, hoặc mở ≤ cắt lỗ): {kq['t2_mo']}")
     print(f"lệnh trái luật T+2: {len(kq['vi_pham'])}")
     for c in kq["vi_pham"][:20]:
         print("   ", c)

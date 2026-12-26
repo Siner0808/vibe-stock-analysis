@@ -509,3 +509,77 @@ def test_do41_dem_theo_bac_va_bat_lenh_trai_luat():
     kq = d.dem(ban, lich, gia)
     assert [c.split()[0] for c in kq["vi_pham"]] == ["#1", "#2", "#3"] and kq["t2_mo"] == 2
 
+
+# ── 10. Trần vốn tính lệnh chờ bán chưa về (lỗi 220) ─────────────────
+def _cho_ban(ngay_tin_hieu=T1, ngay_vao=T, co=100.0, lich=None):
+    so = _so(status=pt.Status.CLOSING, ngay_vao=ngay_vao, ngay_tin_hieu=ngay_tin_hieu, lich=lich)
+    so.db.execute("UPDATE trades SET size_pct=?", (co,))
+    return so
+
+
+@pytest.mark.parametrize("ngay,von", [(T, 100.0), (T1, 100.0), (T2, 0.0), (T3, 0.0)])
+def test_tran_von_giu_lenh_cho_ban_toi_khi_PHIEN_KE_TIEP_ban_duoc(ngay, von):
+    """Xét ở T+1 thì lệnh mua mới khớp ở T+2 mà lệnh cũ tới T+3 mới bán: còn tính. Xét ở T+2 thì
+    cả hai khớp ở giá mở T+3: thôi tính, như lệnh chờ bán thường."""
+    assert _cho_ban().von_dang_cam_ket(ngay, _cfg()) == von
+
+
+def test_tran_von_khong_doi_voi_lenh_mua_truoc_moc_luat_tat_va_khi_khong_hoi_ngay():
+    assert _cho_ban(ngay_vao="2026-12-24").von_dang_cam_ket(T, _cfg()) == 0.0
+    assert _cho_ban().von_dang_cam_ket(T1, _cfg(t2_tu_ngay=pt.T2_TAT)) == 0.0
+    assert _cho_ban().von_dang_cam_ket() == 0.0
+    assert _cho_ban().von_dang_cam_ket(T1) == 100.0              # thiếu cấu hình: luật đang chạy
+    so = _so()                                                    # lệnh đang mở tính một lần, không hai
+    assert so.von_dang_cam_ket(T1, _cfg()) == 10.0
+
+
+def test_tran_von_dem_bang_lich_cua_so():
+    """Cùng lịch với lúc khớp bán: lịch của lượt walk-forward thiếu phiên T1 thì T2 mới là T+1."""
+    so = _cho_ban(ngay_tin_hieu=T, lich=(T, T2, T3))
+    assert so.von_dang_cam_ket(T2, _cfg()) == 100.0
+    assert so.von_dang_cam_ket(T3, _cfg()) == 0.0
+
+
+@pytest.mark.parametrize("ngay,cau,duoc", [(T1, {}, False), (T2, {}, True), (T1, {"t2_tu_ngay": pt.T2_TAT}, True)])
+def test_lenh_mua_moi_bi_tu_choi_khi_von_con_nam_trong_co_phieu_chua_ve(ngay, cau, duoc):
+    so = _cho_ban()
+    kq = {"final_score": 70, "recommendation": "MUA", "data_quality": "OK", "score_breakdown": {},
+          "key_reasons": [], "analyses": {"risk": {"recommendations": {
+              "entry_price": 100.0, "stop_loss_price": 95.0, "take_profit_price": 130.0}}}}
+    ma = so.consider_entry("ACB", ngay, kq, cau_hinh=_cfg(**cau))
+    assert (ma is not None) == duoc
+    if not duoc:
+        ly_do = so.decisions()[-1]["skip_reason"]
+        assert pt.LY_DO_TRAN_VON in ly_do and "100.0%" in ly_do
+
+
+# ── 11. Dụng cụ của ĐO 42: vốn đỉnh và B6 ───────────────────────────
+def test_do42_von_dinh_dem_tu_dong_so_theo_ngay():
+    import do42_tran_va_b6 as d
+
+    def lenh(vao, ra, co, tt="CLOSED"):
+        return {"entry_date": vao, "exit_date": ra, "size_pct": co, "status": tt}
+
+    assert d.dinh_von([lenh(T, T2, 60.0), lenh(T2, T3, 60.0)]) == (60.0, T)          # bán và mua cùng phiên
+    assert d.dinh_von([lenh(T, T3, 60.0), lenh(T2, T3, 50.0)]) == (110.0, T2)
+    assert d.dinh_von([lenh(T, T1, 60.0, "CLOSING"), lenh(T3, T4, 50.0)]) == (110.0, T3)   # ngày tín hiệu
+    assert d.dinh_von([lenh(T, None, 60.0, "OPEN"), lenh(T1, T2, 50.0)]) == (110.0, T1)
+    assert d.dinh_von([lenh(None, None, 90.0, "PENDING"), lenh(None, T1, 90.0, "HUY")]) == (0.0, "")
+
+
+def test_do42_b6_tach_theo_cach_A_ban():
+    import do42_tran_va_b6 as d
+    lich = [T, T1, T2, T3, T4]
+
+    def lenh(ra, ly_do, r, tt="CLOSED"):
+        return {"entry_date": T, "exit_date": ra, "exit_reason": ly_do, "status": tt, "r": r}
+
+    a = {1: lenh(T1, "STOP_LOSS", -5.0), 2: lenh(T1, "STOP_LOSS", -5.0), 3: lenh(T2, "STOP_LOSS", -6.0),
+         4: lenh(T2, "SIGNAL_REVERSED", -2.0), 5: lenh(T3, "STOP_LOSS", -3.0), 6: lenh(T2, "MAX_HOLD", 1.0),
+         7: lenh(T1, "STOP_LOSS", -5.0, "CLOSING"), 8: lenh(T1, "STOP_LOSS", -5.0)}
+    b = {1: lenh(T2, "STOP_LOSS", -7.0), 2: lenh(T4, "STOP_LOSS", 9.0), 3: lenh(T2, "STOP_LOSS", -4.0),
+         4: lenh(T3, "SIGNAL_REVERSED", 1.0), 5: lenh(T3, "STOP_LOSS", -3.0), 6: lenh(T3, "MAX_HOLD", 2.0),
+         7: lenh(T2, "STOP_LOSS", -1.0), 9: lenh(T2, "STOP_LOSS", -1.0)}
+    ra = d.tach_b6(a, b, lich, lambda t: t["r"])
+    assert [ra[n] for n in d.NHOM] == [(1, -2.0), (1, 14.0), (0, 0.0), (1, 2.0), (2, 4.0), (1, 0.0)]
+

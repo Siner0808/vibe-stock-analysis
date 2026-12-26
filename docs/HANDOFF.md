@@ -332,7 +332,7 @@ vì máy quét không phân biệt được *nhắc lại* với *trỏ tới*.
 
 ## 5. VIỆC ĐANG TREO
 
-> 🧭 **25/12/2026 — BƯỚC 347: LUẬT T+2 Ở HAI SỔ ẢO; ĐO 41; MỐC D4.** Người dùng: *"duyệt"*. Lệnh mua khớp từ 28/12/2026: T+1 không bán; T+2 chỉ cắt lỗ, chốt lời cứng, ở `min(SL, giá đóng)`; từ T+3 như cũ. Lệnh cũ giữ nguyên. Walk-forward phủ mọi lệnh mua, nên dụng cụ ĐO cũ chạy lại sẽ khác (`--khong-t2` chỉ có ở do1); thị trường giả tầng 2 tắt luật. **Số:** lỗi kế **220**; ĐO kế **42**. Chi tiết: `docs/STATE.md` BƯỚC 347.
+> 🧭 **25/12/2026 — BƯỚC 347: LUẬT T+2 Ở HAI SỔ ẢO; ĐO 41; MỐC D4.** Người dùng: *"duyệt"*. Lệnh mua khớp từ 28/12/2026: T+1 không bán; T+2 chỉ cắt lỗ, chốt lời cứng, ở `min(SL, giá đóng)`; từ T+3 như cũ. Lệnh cũ giữ nguyên. Walk-forward phủ mọi lệnh mua, nên dụng cụ ĐO cũ chạy lại sẽ khác (`--khong-t2` chỉ có ở do1); thị trường giả tầng 2 tắt luật. ĐO 41 ra **K0** (trần vốn không tính lệnh chờ bán chưa về, lỗi **220**, đã sửa); ĐO 42 chạy lại. **Số:** lỗi kế **221**; ĐO kế **43**. Chi tiết: `docs/STATE.md` BƯỚC 347.
 
 > 🧭 **25/12/2026 — BƯỚC 346: BẢN TIN TELEGRAM THÊM KHỐI "Lệnh ảo của bạn"; MỐC D4.** Leader đề xuất, người dùng: *"có"*. Ngay sau phần của agent: lệnh vừa khớp, đang giữ (lãi tạm tính sau phí), vừa bán, chờ, sàn không nhận; chỉ đọc tab `lua_chon`; log job không mang mã, giá, ngày hay số lệnh nào của người dùng. Đồng thời sửa hai câu trên app nói giá khớp là giá mở cửa (lỗi **218**: thật ra cộng trượt giá mô phỏng). **Còn lại:** chưa xem tin trên Telegram thật; xem bản tin đầu tiên sau merge. **Số:** lỗi kế **219**; ĐO kế **41**. Chi tiết: `docs/STATE.md` BƯỚC 346.
 

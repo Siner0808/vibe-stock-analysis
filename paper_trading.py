@@ -621,6 +621,12 @@ def phien_thu(ngay_mua: str, so: int) -> Optional[str]:
     return d.isoformat()
 
 
+def ban_duoc_luc_mo_cua(sau_mua: Optional[int]) -> bool:
+    """Ở phiên thứ `sau_mua` sau phiên mua, lệnh bán có khớp được ở GIÁ MỞ CỬA không (None = lệnh
+    mua trước mốc T+2). MỘT chỗ cho `fill_closing` và trần vốn: hai công thức là lệch nhau (lỗi 220)."""
+    return sau_mua is None or sau_mua >= T2_PHIEN_BAN
+
+
 def ban_o_phien_dat_san(ngay_mua, ngay_ra, cau_hinh: "CauHinhVao | None" = None) -> bool:
     """Lệnh theo luật T+2 mà bán ở đúng phiên T+2 — phiên chỉ lệnh đặt sẵn bán được."""
     if str(ngay_mua or "")[:10] < dung_cau_hinh(cau_hinh).t2_tu_ngay:
@@ -964,18 +970,32 @@ class PaperTradingJournal:
                 t, nguong, so_phien)
         return nho[khoa]
 
-    def von_dang_cam_ket(self) -> float:
+    def von_dang_cam_ket(self, ngay: Optional[str] = None,
+                         cau_hinh: "CauHinhVao | None" = None) -> float:
         """Tổng `size_pct` của các lệnh ĐANG MỞ **và ĐANG CHỜ KHỚP**.
 
         Phải gồm cả PENDING. Lệnh chờ sẽ khớp ở phiên sau và cam kết
         vốn thật; bỏ nó ra thì xếp bao nhiêu lệnh chờ cũng lọt, rồi
         sáng hôm sau tất cả cùng khớp một lượt — trần thành vô hiệu
         đúng vào phiên nó cần chặn nhất.
+
+        LUẬT T+2 (BƯỚC 347, lỗi 220): có `ngay` (ngày tín hiệu đang xét) thì tính thêm lệnh CLOSING mà
+        lệnh bán chưa khớp được ở phiên mở cửa KẾ TIẾP vì cổ phiếu chưa về — vốn ấy còn nằm trong
+        cổ phiếu đúng lúc lệnh mua mới khớp. Chờ vì kịch sàn hay mã không nến thì như cũ, không tính.
         """
         r = self.db.execute(
             "SELECT COALESCE(SUM(size_pct), 0) FROM trades WHERE status IN (?,?)",
             (Status.OPEN, Status.PENDING)).fetchone()
-        return float(r[0] or 0.0)
+        tong = float(r[0] or 0.0)
+        if ngay is None:
+            return tong
+        cau_hinh = dung_cau_hinh(cau_hinh)
+        for x in self.db.execute("SELECT entry_date, size_pct FROM trades WHERE status=?",
+                                 (Status.CLOSING,)).fetchall():
+            sau_mua = self._phien_sau_mua(x["entry_date"], ngay, cau_hinh)
+            if sau_mua is not None and not ban_duoc_luc_mo_cua(sau_mua + 1):
+                tong += float(x["size_pct"])
+        return tong
 
     def consider_entry(self, symbol: str, signal_date: str, result: dict,
                        exchange: str = "HOSE",
@@ -1077,7 +1097,7 @@ class PaperTradingJournal:
         # nằm cùng chỗ với các cổng trên: nó cần `size`, mà `size` chỉ
         # tính được sau khi đã có stop-loss. Lý do ghi vào sổ vì thế
         # cho biết lệnh này đã qua MỌI cổng khác và chỉ dừng ở trần.
-        dang_cam_ket = self.von_dang_cam_ket()
+        dang_cam_ket = self.von_dang_cam_ket(signal_date, cau_hinh)
         if dang_cam_ket + size > cau_hinh.tran_von_cam_ket_pct:
             self.record_decision(
                 symbol, signal_date, result, False,
@@ -1571,7 +1591,7 @@ class PaperTradingJournal:
             if ngay_tin_hieu and session_date[:10] <= ngay_tin_hieu:
                 continue                      # chưa tới phiên sau tín hiệu
             sau_mua = self._phien_sau_mua(r["entry_date"], session_date, cau_hinh)
-            if sau_mua is not None and sau_mua < T2_PHIEN_BAN:
+            if not ban_duoc_luc_mo_cua(sau_mua):
                 continue                      # cổ phiếu chưa về ở giá mở cửa phiên này
             if MO_PHONG_TRUOT_GIA and self._khoa_bien(symbol, nen, session_date) == KICH_SAN:
                 continue                      # trắng bên mua: chờ phiên sau (ĐO 28)

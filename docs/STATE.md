@@ -32070,6 +32070,7 @@ Câu leader hỏi và ô người dùng đáp *"duyệt"* chép nguyên văn ở
 - **Lệnh đang `CLOSING`** chờ tới phiên bán được, như chờ qua phiên kịch sàn. Phiên kịch sàn một giá ở T+2: chờ.
 - **Sổ người dùng:** lệnh bán bấm sớm không bị từ chối mà chờ, khớp khi mở cửa T+3 (đếm từ phiên mua KHỚP THẬT, kể cả mã tạm ngừng), HUỶ được tới 09:00 của phiên sẽ khớp. `CAU_T2`, `CAU_LENH_AO`, `cau_da_ghi`, bảng lệnh và khối Telegram nói đúng phiên.
 - **Chữ của agent:** dòng chờ thoát của bản tin thêm *"(sớm nhất phiên dd/mm, chờ cổ phiếu về)"*; ngày không có mã nào bị chờ thì bản tin giống từng byte. Nhật ký vì sao có nhãn riêng cho lệnh cắt lỗ bán ở T+2.
+- **Trần vốn (lỗi 220):** lệnh `CLOSING` mà lệnh bán chưa khớp được ở phiên mở cửa kế tiếp vì cổ phiếu chưa về vẫn tính vào vốn cam kết. `ban_duoc_luc_mo_cua` là chỗ duy nhất cho cả `fill_closing` và `von_dang_cam_ket`; lệnh mua trước mốc và lượt `--khong-t2` như cũ. Chỗ đếm khác đã soát: `paper_metrics.report()` (đếm và bảng chỉ lấy `OPEN` · `PENDING`, đã bỏ sót lệnh chờ bán từ trước, nay lâu hơn tối đa hai phiên; KHÔNG sửa); `run_daily`, `so_voi_agent` và khung alpha của `paper_metrics` đã lấy `CLOSING`; `ban_tin` chỉ nêu lệnh chờ bán ở ngày tín hiệu như trước; sổ người dùng không có trần hay tổng vốn.
 - **Lịch giao dịch không phủ** thì nổ `LichKhongPhu`; `run_daily` in `::warning::` cho mã ấy và đi tiếp.
 - `tools/do41_dem_ban_t2.py` đếm lệnh bán theo bậc T+n cho đối chứng (iii), (iv) của ĐO 41.
 
@@ -32091,7 +32092,7 @@ Cùng lượt, để `CLAUDE.md` dưới trần ký tự, bỏ thêm hai vế: *
 ### Phép kiểm
 
 - `tests/test_luat_t2.py`: từng ô của bảng trên, mã tạm ngừng, ngày lễ xen giữa, lịch không phủ, kịch sàn ở T+2, lệnh mua trước mốc, người dùng bấm bán ở T+1, cờ đi qua `chay` tới cả IS lẫn OOS, câu chữ trên app, bản tin, Telegram, và dụng cụ đếm.
-- Đột biến (`../vibe_logs_347/dot_bien_347.py`, `dot_bien_dem.py`): 49 phát. Lượt đầu 3 sống (cờ không tới OOS; bản tin không xét mốc trước 28/12; dụng cụ đếm coi mọi lệnh T+2 là bán ở giá mở) — thêm hoặc siết kiểm, chạy lại: 49/49 đỏ.
+- Đột biến (`../vibe_logs_347/dot_bien_347.py`, `dot_bien_dem.py`; sau ĐO 41 thêm `dot_bien_tran.py` 10/10 và `dot_bien_do42.py` 10/10 đỏ, phương án bóng 1/1): lượt đầu 49 phát. Lượt đầu 3 sống (cờ không tới OOS; bản tin không xét mốc trước 28/12; dụng cụ đếm coi mọi lệnh T+2 là bán ở giá mở) — thêm hoặc siết kiểm, chạy lại: 49/49 đỏ.
 - Grep người gọi `walkforward`: không workflow nào và không lượt đọc có hẹn nào (`cham_bong`, `cham_xac_nhan`, `dem_moc_tuan`, job tuần, ĐO 27) chạy walk-forward; `tools/san_dau.py` chỉ mượn hàm băm cache của do25.
 
 ### Giới hạn đã biết
@@ -32100,7 +32101,39 @@ Cùng lượt, để `CLAUDE.md` dưới trần ký tự, bỏ thêm hai vế: *
 2. **Chạy lại dụng cụ ĐO cũ nay khác máy:** do2 · do9 · do29 · do30 · do32 đi qua walk-forward nên luật BẬT. Muốn máy cũ thì chạy ở commit trước BƯỚC 347, hoặc truyền `co_t2=False` / `khong_t2=True` ở chỗ gọi (chỉ do1 có cờ `--khong-t2`). Đặt `paper_trading.T2_TU_NGAY` KHÔNG đổi walk-forward. do25 gọi thẳng `run_session` nên theo hằng: dữ liệu quá khứ chạy luật cũ.
 3. Nến ngày không cho biết giờ chạm giá; T+2 lấy phía bất lợi.
 4. Lịch giao dịch chỉ phủ tới hết 2027.
+5. Lệnh chờ bán vì kịch sàn hay mã không nến vẫn KHÔNG tính vào trần vốn (có từ trước BƯỚC 347).
+6. Mô hình lệnh đặt: cắt lỗ chạm ở T+1 mà giá hồi trước phiên T+2 thì không bán.
 
 ### Sổ tay, đánh số, cổng
 
-BƯỚC đổi luật nên hỏi thật sổ tay: câu và phán quyết ở `docs/soat-notebooklm.json`. Sổ tay chỉ ra hai câu vô điều kiện ở bất biến 3 (`NGUYEN-TAC-DO-LUONG.md` nay có ngoại lệ phiên T+2) và hai chỗ sổ sách ở BƯỚC 343 (đã đánh dấu HẾT ĐÚNG). **Đánh số:** BƯỚC 347; **mở ĐO 41**; **mở lỗi 219** (lỗi kế **220**, ĐO kế **42**). Mốc số test (cổng 5): 7568 → 7624. **Năm cổng:** `tools/nam_cong.py --thu-muc-log ../vibe_logs_347/nam_cong` trên đúng commit đẩy lên; kết quả ở mô tả PR.
+BƯỚC đổi luật nên hỏi thật sổ tay: câu và phán quyết ở `docs/soat-notebooklm.json`. Sổ tay chỉ ra hai câu vô điều kiện ở bất biến 3 (`NGUYEN-TAC-DO-LUONG.md` nay có ngoại lệ phiên T+2) và hai chỗ sổ sách ở BƯỚC 343 (đã đánh dấu HẾT ĐÚNG). **Đánh số:** BƯỚC 347; **mở ĐO 41 · 42**; **mở lỗi 219 · 220** (lỗi kế **221**, ĐO kế **43**). Mốc số test (cổng 5): 7568 → số ở `docs/moc_so_test.json`. **Năm cổng:** `tools/nam_cong.py --thu-muc-log ../vibe_logs_347/nam_cong` trên đúng commit đẩy lên; kết quả ở mô tả PR.
+
+### ĐO 41 — kết cục K0: sổ B giữ quá 100% vốn (lỗi 220)
+
+**Kết cục: K0** theo chữ đã ký của kết cục B (*"Thấy sai → K0"*). Không số nào của ĐO này vào `CLAUDE.md`; mọi số dưới đây là **đã nhìn**.
+
+Lượt đầu (25/12, khởi chạy 16:10) bị tắt máy cắt ngang trước khi có kết quả nào; các số dưới là của lượt thứ hai (26/12, 09:04–09:45). QUYẾT ĐỊNH CỦA LEADER: chữ K0 *"một lượt không chạy xong"* nói về lượt được đọc; chạy lại được phép vì chưa đọc gì. Sổ của lượt bị cắt để ở `../vibe_logs_347/do41_dot1/`, không mở.
+
+**Kết quả ĐO 41:**
+
+**Khai ở commit:** `06f124ea0bd68cccd66a77716930ef3fc8e1e3d2`
+**Chạy trên origin/main:** `eb602b24c9991e5fc53acb1611ae4ce5b1402784`
+**Khai trước bằng:** commit cục bộ — vì commit ký đã đẩy lên nhánh `so/luat-t2-347` trước commit mã (lượt CI 51756269506 trên `06f124e`, tạo 2026-12-25T08:35:31Z, đỏ vì gác đòi dòng sổ tay) nhưng PR chưa gộp
+
+Mã chạy: `479eed4`. Log: `../vibe_logs_347/do41_A.log` · `do41_B.log` · `do20_i.log` · `do20_AB.log` · `do41_dem_A.log` · `do41_dem_B.log` · `do41_muoi.log` · `do41_tran_von.log`. Đối chứng (i) A tái lập ĐO 29: 651/651 dòng giống hệt; (ii) băm cache bản gốc và hai bản chép `acf6dca1…` trước và sau; (iii) B: 0 bán ở T+1, 0 bán theo tín hiệu ở T+2; (iv) A có bán ở T+1 và ở giá mở T+2.
+
+### Đã khai (M1, M2) (bằng chứng yếu)
+- **M1** Δalpha = −1,51 − (−1,73) = **+0,22**. A: 650 lệnh, −1,73% [−2,28 ; −1,17]; B: 629 lệnh, −1,51% [−2,05 ; −0,93].
+- **M2** KTC 95% của alpha(B) KHÔNG chứa 0.
+
+### Báo kèm (B1, B2, B3, B4, B5)
+- **B1** A bán ở T+1: 46 (đều cắt lỗ); ở giá mở T+2: 66 (58 theo tín hiệu, 8 cắt lỗ).
+- **B2** B bán ở T+2: 62 (đều cắt lỗ).
+- **B3** A: 650 lệnh đóng, ngưỡng IS 45, 1 `CLOSING`, 13 `HET_DU_LIEU`. B: 629 · 45 · 1 · 13.
+- **B4** Ghép A ↔ B: 485 giống hệt, 110 cùng khoá mà khác, 56 chỉ A, 35 chỉ B.
+- **B5** Dải IS của B (ngưỡng 45 → 62): 919 → 650 lệnh, kỳ vọng −1,31 đến −0,49% mỗi lệnh, lợi nhuận −42,22% đến −19,54%.
+
+### Sau khi nhìn
+- Vốn đỉnh của B: **120,45%** ở OOS (A: 99,90%); B giữ quá 100% ở 21 trên 770 phiên; bảy dòng IS của B đều vượt (100,30–116,70%, `tools/do42_tran_va_b6.py`).
+- Mười lệnh cùng khoá tăng nhiều nhất từ A sang B đúng luật trên nến thô; lỗi không nằm ở đó.
+- Cùng khoá đã đóng ở cả hai: 594 lệnh, 54 tăng, 46 giảm, ròng +117,74 điểm. Theo cách A bán: cắt lỗ T+1 mà B bán ở T+2 19 lệnh −4,91; cắt lỗ T+1 mà B giữ quá T+2 21 lệnh +113,53; cắt lỗ T+2 35 lệnh −14,46; tín hiệu ở giá mở T+2 54 lệnh +23,58.
