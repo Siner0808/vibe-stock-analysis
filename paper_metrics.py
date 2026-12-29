@@ -673,7 +673,11 @@ def report(trades: list[Trade],
     add("=" * 64)
 
     perf = compute(trades)
-    n_open = sum(1 for t in trades if t.status in ("OPEN", "PENDING"))
+    # Lệnh CLOSING (đã có tín hiệu bán, chờ khớp bán) còn giữ vốn, và từ luật T+2 có thể ở trạng thái ấy
+    # nhiều phiên: nó được đếm và liệt kê cùng lệnh mở/chờ (BƯỚC 349).
+    active_trades = [t for t in trades if t.status in ("OPEN", "PENDING", "CLOSING")]
+    n_cho_ban = sum(1 for t in active_trades if t.status == "CLOSING")
+    n_open = f"{len(active_trades)}" + (f" (trong đó chờ bán: {n_cho_ban})" if n_cho_ban else "")
     if perf is None:
         add(f"Chưa có lệnh nào đóng. Đang mở/chờ: {n_open}")
         return "\n".join(out)
@@ -688,11 +692,10 @@ def report(trades: list[Trade],
     # HIỆU như thể đó là ngày vào, và lệnh khớp muộn trông hệt lệnh khớp
     # đúng hạn. Đúng khoảng cách bị che ấy là thứ `docs/STATE.md` BƯỚC 17
     # gọi là "dữ liệu đã có mà chưa ai hỏi".
-    active_trades = [t for t in trades if t.status in ("OPEN", "PENDING")]
     if active_trades:
         add("")
         add("─" * 89)
-        add("📌 DANH SÁCH LỆNH ĐANG MỞ & CHỜ KHỚP (ACTIVE POSITIONS):")
+        add("📌 DANH SÁCH LỆNH ĐANG MỞ, CHỜ KHỚP & CHỜ BÁN (ACTIVE POSITIONS):")
         add("─" * 89)
         add(f"{'MÃ':<6} | {'TRẠNG THÁI':<9} | {'TÍN HIỆU':<10} | "
             f"{'KHỚP':<10} | {'TRỄ':<4} | {'GIÁ VÀO (VNĐ)':<13} | "
@@ -707,6 +710,8 @@ def report(trades: list[Trade],
                 f"{_d['entry_date'] or '—':<10} | {_d['nhan']:<4} | "
                 f"{entry_p:<13} | {sl_p:<10} | {t.size_pct:.0f}%")
         add("─" * 89)
+        if n_cho_ban:
+            add("CLOSING = đã có tín hiệu bán, chờ khớp bán; vốn còn bị giữ")
         add(do_tre_khop.CHU_GIAI)
     add(f"Lãi TB    : {perf.avg_win:+.2f}%   |  Lỗ TB: {perf.avg_loss:+.2f}%")
     add(f"Kỳ vọng   : {perf.expectancy:+.2f}% mỗi lệnh (đã trừ "

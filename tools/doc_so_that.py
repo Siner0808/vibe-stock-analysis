@@ -72,7 +72,7 @@ def tom_tat(trades: list) -> dict:
     """Thống kê thuần trên một danh sách lệnh. Không gọi mạng, không I/O."""
     theo_tt = collections.Counter(getattr(t, "status", "") for t in trades)
     chua_dong = [t for t in trades
-                 if getattr(t, "status", "") in ("OPEN", "PENDING")]
+                 if getattr(t, "status", "") in ("OPEN", "PENDING", "CLOSING")]
     return {"tong": len(trades),
             "theo_trang_thai": dict(theo_tt),
             "chua_dong": chua_dong}

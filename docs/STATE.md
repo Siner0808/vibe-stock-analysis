@@ -32275,3 +32275,58 @@ BƯỚC KHÔNG chạm file luật nên KHÔNG hỏi thật: mục `BƯỚC 348` 
 - **KHÔNG nói:** *"0 câu sai chưa xử lý"* — 12 SAI cũ đã có dấu tại chỗ; 62 SAI MỘT PHẦN và 16 câu ngoài tầm SAI MỘT PHẦN là câu hết đúng theo thời gian còn nằm nguyên văn (ô ⚠️ ở HANDOFF); không nói *"đã sửa lượt quét treo"* (chỉ làm nó nhìn thấy được); không nói *"ĐO 27 đã xong"*; không nói *"agent có lợi thế"*.
 
 **Đánh số:** BƯỚC 348; không mở ĐO; **mở lỗi 222** (số lớn nhất ở `loi-da-mac.md` đọc trước khi viết = 221; lỗi kế **223**; ĐO kế **43**). Mốc số test (cổng 5): 7637 → số ở `docs/moc_so_test.json`.
+
+## BƯỚC 349 — NĂM SỬA NHỎ NGƯỜI DÙNG DUYỆT: NHÃN "TradingView", ĐƯỜNG CACHE GỐC Ở `CLAUDE.md`, T1 CHƯA ĐẠT Ở `docs/LO-TRINH.md`, BÁO CÁO SỔ LỆNH ĐẾM LỆNH CHỜ BÁN, GÁC `_git_biet` HẾT BÁO OAN (29/12/2026)
+
+**Mốc:** quy-trinh — lô sửa nhỏ người dùng duyệt 29/12/2026
+
+Phiên con của leader. Nhánh `lo-sua/nam-cho-349` tạo từ `origin/main` `e99868d`; worktree ngoài repo `vibe_wt_349`; python = `../vibe_preview/.venv/Scripts/python.exe`; kịch bản và nhật ký ở `../vibe_logs_349/`; đề bài `../vibe_logs_349/de_bai_349.md`. Không đổi ngưỡng, điểm số, sổ Sheets; không `run_daily`, không `gh workflow run`, không API trả phí.
+
+### Quyết định (ghi rõ AI quyết)
+
+- **NGƯỜI DÙNG:** ngày 28/12/2026 leader đề xuất một lô năm sửa nhỏ (gồm hai file luật và việc làm tươi sổ tay đi kèm) và hỏi một câu có/không; người dùng đáp ngày 29/12/2026, nguyên văn: *"tiếp đi"*.
+- **QUYẾT ĐỊNH CỦA LEADER** (ủy quyền 22/11/2026): đổi nhãn ở mọi file `.py` nêu tên nguồn; rồi bốn câu của vòng hỏi: (1) sửa luôn `tools/doc_so_that.py` (cùng một sót), `canh_bao_noi_phien.py` chỉ liệt kê; (2) chữ của báo cáo như mục 4; (3) mã thoát git khác 0/1 coi là *không hỏi được*, nhưng đường ra ngoài repo vẫn đỏ; (4) thay cả dòng docstring ở `master_agent.py`.
+
+### 1. Nhãn "TradingView MCP" → "TradingView"
+
+Dữ liệu đi qua thư viện `tradingview_ta`, không có máy chủ MCP nào. Đổi ở `master_agent.py` (hai dòng lý do và docstring `Layer 1A`), `data_collectors.py` (chú thích, docstring, `NAME`), `paper_runner.py` (chú thích), và `tests/test_chu_con_sot_337.py`. Không chỗ nào đọc ngược chuỗi: `TradingViewCollectorAgent.NAME` không ai đọc (`git grep "\.NAME\b"`); `key_reasons` được hiện (`app.py`, `chatbot_agent.py`) hoặc lưu nguyên văn (`paper_trading`, `nhat_ky_vi_sao`, `post_mortem_learning`), không bộ đọc nào khớp chữ "TradingView". `pipeline_diagram.html` và `ui_prototype.html` app không phục vụ: để nguyên. Câu mô tả ở `tests/test_no_fabricated_data.py` về thẻ giả đời cũ giữ làm sử liệu.
+
+**⚠️ Từ BƯỚC này CHỮ của dòng lý do TradingView ghi vào sổ quyết định ĐỔI** (dòng cũ trong sổ vẫn mang chữ cũ): so chuỗi lý do qua mốc này thì phải biết.
+
+**Điểm không đổi** (`../vibe_logs_349/chung_diem.py`, chạy trước và sau khi sửa trên bản CHÉP của cache gốc): 105 kết quả, 7 mã (ACB · FPT · HPG · MWG · SSI · VCB · VNM), nhiều độ dài lịch sử, đủ hai nhánh (đường quét không hỏi TradingView; đường app đã hỏi, `STRONG_BUY` và `NEUTRAL`). 105/105 chỉ khác ĐÚNG một dòng lý do (chữ `MCP` bị bỏ); mọi trường khác (điểm, khuyến nghị, thành phần, lý do còn lại, tranh luận, harness, `data_sources`) bằng nhau.
+
+### 2. Đường cache giá gốc ở `CLAUDE.md`
+
+`scratch/vibe_cache_goc_20260911` → `../vibe_cache_goc_20260911` (thư mục thật cạnh repo; băm đọc hôm nay `acf6dca1…`, 125 tệp, `tools/do25_ke_hoach_vao_lenh.py::bam_thu_muc`). Ghi chú BƯỚC 219 ở HANDOFF (đọc `scratch/<X>` thành `Vibe_Stock_Analysis/<X>`) giữ nguyên cho tài liệu cũ; `docs/TIEU-CHI-DOC-TRUOC.md` (ghi chép ngày 11/09 nêu đường `.gemini/antigravity/scratch/…`) không sửa.
+
+### 3. T1 ở `docs/LO-TRINH.md`: CHƯA ĐẠT
+
+Cùng cách đếm của BƯỚC 319, không đổi chữ nào. Lượt chạy kéo lại bằng `gh run list` (chỉ đọc, `../vibe_logs_349/t1_lay_runs.py`), đếm bằng `../vibe_logs_349/t1_dem_v2.py 2026-12-29` (bản chép của script BƯỚC 348, chỉ đổi đường tệp; đầu ra `t1_dem_v2.out`): 20 phiên 01/12 → 28/12/2026 **19/20 sạch**, chuỗi sạch hiện tại **1**, dài nhất từ 28/09: 30 (kết thúc 24/12); phiên dừng duy nhất 25/12 (lượt cron 51810406453 bị huỷ). Cửa sổ 20 phiên đầu tiên không còn 25/12 kết thúc **25/01/2027** — ƯỚC LƯỢNG, giả định mọi phiên tới đó sạch. Phiên 28/12 sạch chỉ nhờ tác vụ 15:40: hai lượt cron của ngày ấy được tạo 02:20 và 03:45 ICT ngày 29/12 nên luật tính cho ngày 29/12.
+
+### 4. `paper_metrics.report()` và `tools/doc_so_that.py` bỏ sót lệnh `CLOSING`
+
+Lệnh chờ bán còn giữ vốn và, từ luật T+2, có thể nằm ở trạng thái ấy nhiều phiên. Nay số *"Đang mở/chờ"* và bảng vị thế gồm cả nó; có lệnh chờ bán thì số đếm thêm *"(trong đó chờ bán: k)"* và bảng có một dòng chú giải; tiêu đề bảng là *"ĐANG MỞ, CHỜ KHỚP & CHỜ BÁN"*. `tools/doc_so_that.py` xếp nó vào *"vị thế chưa đóng"*. Gác mới: `tests/test_bao_cao_cho_ban.py`. Chỗ khác liệt kê, KHÔNG sửa: `canh_bao_noi_phien.vi_the_dang_mo` chỉ đọc `status = 'OPEN'` (cảnh báo chạm cắt lỗ/chốt lời trong phiên; lệnh đã có tín hiệu bán không được cảnh báo).
+
+### 5. `_git_biet` báo oan khi không hỏi được git
+
+Ngày 26/12 Windows từ chối mở một số tiến trình: ba biến thể của một tên trả lẫn `None` (không hỏi được) và `False`, và bản cũ chỉ lùi về đĩa khi CẢ BA là `None`. Nay MỘT `None` và không `True` là lùi về đĩa. Vòng hỏi tìm thêm một lỗ cùng loại: git thoát 128 (không có kho, lỗi nặng) hay một mã lạ bị đọc thành *"git không biết"* — nay là `None` (đo: tên lạ thoát 1, đường ra ngoài kho thoát 128). Đường ra NGOÀI repo (`../…`, `/…`) bị loại trước khi hỏi git và trước khi nhìn đĩa nên vẫn đỏ: lùi về đĩa thì xanh ở máy có sẵn tệp cạnh repo, đỏ trên CI; hôm nay không tài liệu skill nào nêu đường như thế. Không sửa: `tests/test_phep_do_neu_dung_cu.py` có một `_git_biet` khác (tập `git ls-files`) không kiểm mã thoát.
+
+### Việc đã kiểm được ghi kèm (29/12/2026)
+
+- **Chuyển sàn HUT · MBS · PVS · SHS sang HOSE, lần so thứ nhất** (leader chạy): `tools/kiem_chuyen_san_28_12.py --so ../vibe_logs_leader/chuyen_san/truoc_chuyen_san_2026-12-24.json` lúc 29/12/2026 09:0x ICT: 4/4 ĐẠT, nguồn entrade, mỗi mã 741 nến, nến cuối 2026-12-28, mã thoát 0. Lần so thứ hai sau 15:30 ICT ngày 29/12 còn chờ.
+- **`PYTHONUNBUFFERED` (BƯỚC 348) có tác dụng ở lượt thật:** lượt quét 52258646663 (28/12) in dòng ở 08:40:48, 08:40:51, 08:41:13 và 08:41:14 UTC trong lúc quét, rồi một khối 138 dòng lúc 08:43:37 (đếm từ `../vibe_logs_leader/quet_2812/52258646663.log`), thay vì mọi dòng dồn về cuối.
+- **`WinError 5` trên máy hết sau lần khởi động lại 28/12 08:12** (leader đo): 0 lần bị từ chối trong 12.819 lần mở tiến trình (tỷ lệ cũ cho khoảng 8).
+
+### Phép kiểm
+
+Đột biến trên cây thật (`../vibe_logs_349/dot_bien_349.py`, nhật ký `dot_bien_349.log`): **24/24 đỏ** — `paper_metrics.report` 8/8 (phát đầu là lỗi gốc `("OPEN", "PENDING")`; bỏ hay luôn hiện câu chờ bán, đếm sai trạng thái, bảng bỏ lệnh chờ bán, mất hay luôn hiện chú giải, tiêu đề cũ), `tools/doc_so_that.py` 1/1 (lỗi gốc), `_git_biet`/`_co_that` 13/13 (phát đầu là lỗi gốc *chỉ lùi về đĩa khi cả ba là None*; mã thoát lạ đọc thành False, tiến trình không mở được thì nổ, bỏ hay luôn lùi về đĩa, không loại đường ra ngoài repo, gác chính không gọi `_co_that`), nhãn 2/2 (trả lại chữ cũ ở hai dòng lý do). Gác của `_git_biet` thay lời gọi tiến trình bằng đồ giả và chạy đúng hàm test thật, cả hai chiều (tên đúng không bị báo oan, tên sai thật vẫn đỏ).
+
+**Ước lượng / bước sai của chính phiên này:** bản vá đầu thêm hàm dùng `posixpath` mà chưa nhập (lượt vá thứ hai bị cửa Bash chặn vì backtick trong nháy kép); lượt test kế đỏ ở đúng chỗ ấy.
+
+### Sổ tay, đánh số, cổng
+
+Hỏi thật một lượt (BƯỚC này chạm `CLAUDE.md` và `docs/LO-TRINH.md`): mục `BƯỚC 349` ở `docs/soat-notebooklm.json`. Leader làm tươi nguồn tới `e99868d` và gửi câu; trả lời ÂM (không chỗ nào nói ngược hai kết luận về T1 và đường cache). Tự kiểm: năm chuỗi nó nêu đều KHỚP trên `e99868d`; nó không nhắc `docs/TIEU-CHI-DOC-TRUOC.md` còn một đường `.gemini/antigravity/scratch/…` (ghi chép có ngày, ghi chú HANDOFF đã dạy đọc). Sau câu trả lời, thêm một dòng về menu trang ở `references/soat-cheo-notebooklm.md` (leader quan sát).
+
+**Đánh số:** BƯỚC 349; không mở ĐO, không mở lỗi mới; lỗi kế **223**, ĐO kế **43**. Mốc số test (cổng 5): số ở `docs/moc_so_test.json`.
+
+**KHÔNG nói:** *"T1 đã đạt"* hay *"T1 sẽ đạt ngày 25/01/2027"* (đó là ước lượng có điều kiện); *"nhãn đổi làm agent khác đi"*; *"mọi chỗ hỏi git đã hết báo oan"*.

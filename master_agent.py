@@ -270,9 +270,9 @@ class MasterConsensusAgent:
             f"📍 Vùng giá: {sr_res['position']}",
             f"🛡️ Mức rủi ro: {risk_res['risk_level']}",
             # Đường quét/backtest không hỏi hai nguồn này: "NEUTRAL" và "0 bài" ở đó là mặc định, không phải số đọc được.
-            (f"📡 TradingView MCP: {tv_rec} (Osc: {packet.tv_oscillators} | MA: {packet.tv_moving_averages})"
+            (f"📡 TradingView: {tv_rec} (Osc: {packet.tv_oscillators} | MA: {packet.tv_moving_averages})"
              if da_hoi_nguon(packet, NHAN_TRADINGVIEW)
-             else "📡 TradingView MCP: lượt quét không hỏi TradingView"),
+             else "📡 TradingView: lượt quét không hỏi TradingView"),
             (f"📰 Tin tức: {news_res.get('overall_sentiment','N/A')} ({news_res.get('total_articles',0)} bài)"
              if packet.news_packet or da_hoi_nguon(packet, NHAN_TIN_TUC)
              else "📰 Tin tức: lượt quét không thu tin"),
@@ -354,7 +354,7 @@ def run_full_analysis(symbol: str, start: str, end: str,
                       exchange: str = "HOSE", collect_news: bool = True) -> dict:
     """
     Pipeline 5 tầng:
-      Layer 1A: VNStock + TradingView MCP
+      Layer 1A: giá công khai + TradingView (tradingview_ta)
       Layer 1B: News Agents (5 agents song song)
       Layer 2:  6 Analysis Agents chuyên sâu + Agent Cơ Bản
       Layer 3:  Master Consensus (điểm sơ bộ)
