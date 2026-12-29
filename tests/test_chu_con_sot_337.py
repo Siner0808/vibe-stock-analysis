@@ -278,9 +278,9 @@ def test_co_hoi_chi_noi_pha_cua_xu_huong(xu_huong):
 
 
 # ── 5, 6. Nguồn không được hỏi thì không ghi số của nó ─────────────────────
-KHONG_HOI_TV = "📡 TradingView MCP: lượt quét không hỏi TradingView"
+KHONG_HOI_TV = "📡 TradingView: lượt quét không hỏi TradingView"
 KHONG_THU_TIN = "📰 Tin tức: lượt quét không thu tin"
-TV_TRUNG_TINH = "📡 TradingView MCP: NEUTRAL (Osc: NEUTRAL | MA: NEUTRAL)"
+TV_TRUNG_TINH = "📡 TradingView: NEUTRAL (Osc: NEUTRAL | MA: NEUTRAL)"
 
 
 def _hai_dong(kq):
@@ -318,7 +318,7 @@ def _goi_cua_app(monkeypatch, tv="OK", tin="0 bài", thu_tin=True):
 
 @pytest.mark.parametrize("tv,dong_tv", [
     ("OK", TV_TRUNG_TINH),                  # NEUTRAL THẬT đọc được thì vẫn in
-    ("STRONG_BUY", "📡 TradingView MCP: STRONG_BUY (Osc: NEUTRAL | MA: NEUTRAL)"),
+    ("STRONG_BUY", "📡 TradingView: STRONG_BUY (Osc: NEUTRAL | MA: NEUTRAL)"),
     ("HONG", TV_TRUNG_TINH),                # đã hỏi mà hỏng: giữ dòng cũ (ngoài phạm vi BƯỚC 337)
 ])
 def test_app_da_hoi_TradingView_thi_giu_dong_cu(monkeypatch, tv, dong_tv):

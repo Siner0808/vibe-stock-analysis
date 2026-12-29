@@ -10,7 +10,9 @@ khi ai đó `grep` thử.
 
 File này kiểm mọi thứ skill KHẲNG ĐỊNH là có thật.
 """
+import posixpath
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -57,8 +59,10 @@ def _duong_dan_nhac_toi(src: str) -> set:
 def _git_biet(d: str) -> bool | None:
     """git CÓ BIẾT đường dẫn này không — theo dõi HOẶC cố ý bỏ qua.
 
-    Trả None khi không hỏi được git (bản tải zip): người gọi lùi về kiểm
-    sự tồn tại trên đĩa.
+    Trả None khi KHÔNG HỎI ĐƯỢC git: tiến trình không khởi chạy được
+    (26/12/2026, Windows từ chối mở tiến trình), hoặc git thoát mã khác 0/1
+    (128: bản tải zip không có kho, lỗi nặng; BƯỚC 349). Người gọi lùi về
+    kiểm sự tồn tại trên đĩa.
 
     Vì sao không kiểm `Path.exists()`: máy dev có TRẠNG THÁI CHẠY mà CI
     không có. `sl_pattern_memory.json` được SKILL.md nhắc tới chính vì nó
@@ -68,8 +72,6 @@ def _git_biet(d: str) -> bool | None:
     3.13, CI chạy 3.11", chỉ khác chỗ nó là trạng thái file chứ không phải
     cú pháp.
     """
-    import subprocess
-
     def _chay(lenh):
         try:
             return subprocess.run(lenh, cwd=GOC, capture_output=True,
@@ -78,14 +80,44 @@ def _git_biet(d: str) -> bool | None:
             return None
 
     r = _chay(["git", "ls-files", "--error-unmatch", d])
-    if r is None:
+    if r is None or r.returncode not in (0, 1):
         return None
     if r.returncode == 0:
         return True
     r2 = _chay(["git", "check-ignore", "-q", d])
-    if r2 is None:
+    if r2 is None or r2.returncode not in (0, 1):
         return None
     return r2.returncode == 0
+
+
+def _ra_ngoai_repo(d: str) -> bool:
+    """Đường dẫn (kiểu posix) đi RA NGOÀI gốc repo.
+
+    git thoát mã 128 cho nó, nhưng đó là một tên SAI chứ không phải "không
+    hỏi được": để nó lùi về đĩa thì xanh ở máy có sẵn tệp cạnh repo và đỏ
+    trên CI. Nên nó bị loại trước khi hỏi git và trước khi nhìn đĩa.
+    """
+    n = posixpath.normpath(d)
+    return n == ".." or n.startswith(("../", "/"))
+
+
+def _co_that(d: str) -> bool:
+    """Tên `d` một file skill nhắc tới có trỏ vào thứ CÓ THẬT không."""
+    goc_skill = SKILL.parent.relative_to(GOC)
+    tuong_doi = [x for x in (
+        d,
+        (goc_skill / d).as_posix(),
+        # file tham chiếu nhắc tên trần của file anh em cùng thư mục
+        (goc_skill / "references" / d).as_posix(),
+    ) if not _ra_ngoai_repo(x)]
+    ket = [_git_biet(x) for x in tuong_doi]
+    if any(k is True for k in ket):
+        return True
+    # MỘT chỗ không hỏi được là đủ để lùi về đĩa: trộn None với False từng bị
+    # đọc thành "git không biết tên này" (26/12/2026).
+    if any(k is None for k in ket):
+        return any((GOC / x).exists() for x in tuong_doi)
+    return False
 
 
 def test_moi_file_skill_nhac_toi_deu_CO_THAT():
@@ -98,22 +130,90 @@ def test_moi_file_skill_nhac_toi_deu_CO_THAT():
     thieu = []
     for f in [SKILL] + THAM_CHIEU:
         for d in _duong_dan_nhac_toi(f.read_text(encoding="utf-8")):
-            goc_skill = SKILL.parent.relative_to(GOC)
-            tuong_doi = [
-                d,
-                (goc_skill / d).as_posix(),
-                # file tham chiếu nhắc tên trần của file anh em cùng thư mục
-                (goc_skill / "references" / d).as_posix(),
-            ]
-            ket = [_git_biet(x) for x in tuong_doi]
-            if any(k is True for k in ket):
-                continue
-            if all(k is None for k in ket):     # không có git -> lùi về đĩa
-                if any((GOC / x).exists() for x in tuong_doi):
-                    continue
-            thieu.append(f"{f.name} -> {d}")
+            if not _co_that(d):
+                thieu.append(f"{f.name} -> {d}")
     assert not thieu, "skill trỏ tới file git không biết:\n  " + "\n  ".join(thieu)
     print("PASS  mọi file skill nhắc tới đều được git biết")
+
+
+# ── Gác của chính `_git_biet` (BƯỚC 349): lời gọi tiến trình thay bằng đồ giả ──
+
+def _git_gia(monkeypatch, tra):
+    """`tra(lệnh con, đường)` trả mã thoát của git giả, hoặc một ngoại lệ để ném."""
+    def chay(lenh, **kw):
+        ket = tra(lenh[1], lenh[-1])
+        if isinstance(ket, BaseException):
+            raise ket
+        return subprocess.CompletedProcess(lenh, ket)
+    monkeypatch.setattr(subprocess, "run", chay)
+
+
+@pytest.fixture
+def repo_gia(monkeypatch, tmp_path):
+    """Gốc repo giả: `co_that.py` có trên đĩa, `ten_sai.py` không; một skill nhắc cả hai."""
+    goc = tmp_path / "repo"
+    skill = goc / ".claude" / "skills" / "x" / "SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("Đọc `co_that.py` và `ten_sai.py`.\n", encoding="utf-8")
+    (goc / "co_that.py").write_text("", encoding="utf-8")
+    mo = sys.modules[__name__]
+    monkeypatch.setattr(mo, "GOC", goc)
+    monkeypatch.setattr(mo, "SKILL", skill)
+    monkeypatch.setattr(mo, "THAM_CHIEU", [])
+    return goc
+
+
+@pytest.mark.parametrize("o_lenh", ["ls-files", "check-ignore"])
+@pytest.mark.parametrize("hong", [OSError(5, "Access is denied"), 128, 3221225794],
+                         ids=["khong-khoi-chay-duoc", "git-128", "ma-la"])
+def test_MOT_cho_khong_hoi_duoc_git_thi_lui_ve_dia(monkeypatch, repo_gia, o_lenh, hong):
+    """26/12/2026: một biến thể không hỏi được git, hai biến thể kia git trả "không biết".
+
+    Tên có trên đĩa không bị báo oan; tên sai thật vẫn đỏ.
+    """
+    def tra(lenh, d):
+        if d.startswith(".claude/"):
+            return 1
+        return hong if lenh == o_lenh else 1
+
+    _git_gia(monkeypatch, tra)
+    with pytest.raises(AssertionError) as loi:
+        test_moi_file_skill_nhac_toi_deu_CO_THAT()
+    assert "ten_sai.py" in str(loi.value)
+    assert "co_that.py" not in str(loi.value)
+
+
+def test_git_TRA_LOI_du_ca_thi_dia_khong_cuu_duoc_ten_git_khong_biet(monkeypatch, repo_gia):
+    """Máy có tệp mà git không biết thì CI không có nó: vẫn đỏ."""
+    _git_gia(monkeypatch, lambda lenh, d: 1)
+    with pytest.raises(AssertionError) as loi:
+        test_moi_file_skill_nhac_toi_deu_CO_THAT()
+    assert "co_that.py" in str(loi.value) and "ten_sai.py" in str(loi.value)
+
+
+@pytest.mark.parametrize("o_lenh", ["ls-files", "check-ignore"])
+def test_git_BIET_mot_bien_the_la_du(monkeypatch, repo_gia, o_lenh):
+    """Theo dõi (ls-files) hoặc cố ý bỏ qua (check-ignore): hợp lệ dù đĩa không có tệp."""
+    def tra(lenh, d):
+        return 0 if lenh == o_lenh and not d.startswith(".claude/") else 1
+
+    _git_gia(monkeypatch, tra)
+    test_moi_file_skill_nhac_toi_deu_CO_THAT()
+
+
+def test_duong_RA_NGOAI_repo_van_do_du_tep_co_tren_may(monkeypatch, repo_gia):
+    """git thoát 128 cho đường ra ngoài kho; lùi về đĩa thì xanh ở máy này, đỏ trên CI."""
+    (repo_gia.parent / "ngoai.md").write_text("", encoding="utf-8")
+    _git_gia(monkeypatch, lambda lenh, d: 128 if d.startswith("..") else 1)
+    assert _co_that("../ngoai.md") is False
+
+
+@pytest.mark.parametrize("duong,ngoai", [
+    ("../x.md", True), ("..", True), ("a/../../x.md", True), ("/tmp/x.md", True),
+    ("x.md", False), ("a/../x.md", False), ("..x.md", False), (".claude/skills/x/../y.md", False),
+])
+def test_ra_ngoai_repo(duong, ngoai):
+    assert _ra_ngoai_repo(duong) is ngoai
 
 
 def test_moi_TEST_skill_nhac_toi_deu_CO_THAT(monkeypatch):

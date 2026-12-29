@@ -197,7 +197,7 @@ Alpha là thước quyết định (bất biến 6):
 | TẮT | theo ngày | 45 | 582 | −0,72% | [−1,33 ; −0,07] LOẠI 0 | 58% · 100% |
 
 ⚠️ **Luật đọc bảng (BƯỚC 199):** bốn dòng đo trên cache giá `acf6dca1…` (bản sao DUY NHẤT:
-`scratch/vibe_cache_goc_20260911`, đừng xoá). So một số mới với bảng thì chạy trên CÙNG cache,
+`../vibe_cache_goc_20260911`, đừng xoá). So một số mới với bảng thì chạy trên CÙNG cache,
 hoặc nêu băm cache của cả hai (`docs/STATE.md` BƯỚC 199).
 
 **Máy đo hiện hành (cache `acf6dca1…`, ngưỡng IS 45):** sổ ảo không khớp ở phiên kịch trần/sàn một giá

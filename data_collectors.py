@@ -16,7 +16,7 @@ class MarketDataPacket:
     # Dữ liệu thô từ VNStock
     ohlcv_df: Optional[pd.DataFrame] = None
     
-    # Dữ liệu phân tích kỹ thuật từ TradingView MCP
+    # Dữ liệu phân tích kỹ thuật từ TradingView
     tv_summary: dict = field(default_factory=dict)
     tv_indicators: dict = field(default_factory=dict)
     tv_oscillators: str = "NEUTRAL"
@@ -129,8 +129,8 @@ class VNStockCollectorAgent:
 
 
 class TradingViewCollectorAgent:
-    """Agent thu thập chỉ báo kỹ thuật thời gian thực từ TradingView MCP"""
-    NAME = "TradingView MCP Collector Agent"
+    """Agent thu thập chỉ báo kỹ thuật thời gian thực từ TradingView (thư viện tradingview_ta)"""
+    NAME = "TradingView Collector Agent"
 
     def collect(self, symbol: str, exchange: str = "HOSE") -> dict:
         from tradingview_ta import TA_Handler, Interval
@@ -314,7 +314,7 @@ class DataOrchestrator:
             packet.data_quality = "FAILED"
 
         # TỰ ĐỘNG TÍNH TOÁN CHỈ BÁO LOCAL TỪ OHLCV (Cực kỳ quan trọng cho Backtest)
-        # TradingView MCP luôn trả về dữ liệu realtime hiện tại -> Gây sai lệch trong quá khứ.
+        # TradingView luôn trả về dữ liệu realtime hiện tại -> Gây sai lệch trong quá khứ.
         # Ta cần tính các chỉ báo này từ chính OHLCV lịch sử để đưa vào tv_indicators.
         if packet.ohlcv_df is not None and len(packet.ohlcv_df) >= 20:
             local_inds = self._compute_local_indicators(packet.ohlcv_df)

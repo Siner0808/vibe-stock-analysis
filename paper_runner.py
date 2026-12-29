@@ -225,7 +225,7 @@ def _analyze(symbol: str, history: pd.DataFrame, exchange: str = "HOSE",
             as_of=session_date or last_time).level.name,
     )
     
-    # BẮT BUỘC: Tính toán indicator cho backtest (vì TradingView MCP không hỗ trợ quá khứ)
+    # BẮT BUỘC: Tính toán indicator cho backtest (vì TradingView không hỗ trợ quá khứ)
     if packet.ohlcv_df is not None and len(packet.ohlcv_df) >= 20:
         orchestrator = DataOrchestrator(symbol, "", "")
         local_inds = orchestrator._compute_local_indicators(packet.ohlcv_df)
